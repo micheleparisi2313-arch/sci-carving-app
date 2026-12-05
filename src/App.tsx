@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { analizza, DURATA_MAX_S, type Analisi } from './analyze';
-import { EDGES, loadPose } from './pose';
+import { EDGES, fotogrammaNero, loadPose } from './pose';
 import { trovaCurve } from './turns';
 import { CURVE_CLASSIFICA, CURVE_MINIME, carvingScore, giudizio7, punteggioClassifica, punteggioCurva, giudicaCurva, giudicaRitmo, priorita, punteggi, riconosciArco, simmetria, type Arco, type Esito, type Giudizio, type Livello } from './rules';
 import { aggiornaSkiIq, caricaStorico, salvaNelloStorico, type VoceStorico } from './storage';
@@ -34,6 +34,9 @@ export default function App() {
   const [errore, setErrore] = useState<string | null>(null);
   const [analisi, setAnalisi] = useState<Analisi | null>(null);
   const [durata, setDurata] = useState(1);
+  // stato del video caricato: 'pronto' = si vede un fotogramma, 'fermo' = il browser non lo mostra da solo,
+  // 'illeggibile' = il browser non sa decodificare il video (tipico dei video HEVC dell'iPhone su PC/Android)
+  const [statoVideo, setStatoVideo] = useState<'carico' | 'pronto' | 'fermo' | 'illeggibile'>('carico');
   const [storico, setStorico] = useState<VoceStorico[]>(caricaStorico);
   const [clip, setClip] = useState<{ stato: 'idle' | 'rec' | 'fatto'; p: number; msg?: string }>({ stato: 'idle', p: 0 });
   const videoRef = useRef<HTMLVideoElement>(null);
@@ -114,18 +117,43 @@ export default function App() {
 
   // iPhone (Safari) non disegna il video finché non parte o non viene spostato: resta nero.
   // Lo avvio un attimo senza audio e lo fermo su un fotogramma, così lo sciatore si vede subito.
+  // Se il telefono blocca l'avvio automatico (es. risparmio energetico), compare il bottone "Mostra il video".
   function mostraPrimoFotogramma(v: HTMLVideoElement) {
     setDurata(Number.isFinite(v.duration) && v.duration > 0 ? v.duration : 1);
+    v.muted = true; // React non sempre imposta l'attributo: senza, iPhone rifiuta l'avvio automatico
     const t = esempio && analisi ? analisi.campioni[0]?.t ?? 0 : Math.min(0.05, v.duration / 2 || 0);
     const ferma = () => { v.pause(); try { v.currentTime = t; } catch { /* ignore */ } };
     const p = v.play();
     if (p && typeof p.then === 'function') p.then(ferma, ferma); else ferma();
+    // dopo un attimo verifico che il video si veda davvero; altrimenti spiego cosa fare
+    const src = v.currentSrc;
+    window.setTimeout(() => {
+      if (videoRef.current !== v || v.currentSrc !== src) return;
+      const stato = diagnosi(v);
+      setStatoVideo((s) => (s === 'pronto' && stato !== 'illeggibile' ? s : stato));
+    }, 2500);
+  }
+
+  function videoPronto(v: HTMLVideoElement) {
+    if (v.videoWidth > 0 && v.readyState >= 2 && !fotogrammaNero(v)) setStatoVideo('pronto');
+  }
+
+  /** Avvio dentro un tocco dell'utente: su iPhone funziona anche quando l'avvio automatico è bloccato. */
+  function sbloccaVideo() {
+    const v = videoRef.current;
+    if (!v) return;
+    v.muted = true;
+    const t = v.currentTime || 0.05;
+    const ferma = () => { v.pause(); try { v.currentTime = t; } catch { /* ignore */ } window.setTimeout(() => setStatoVideo(diagnosi(v)), 600); };
+    const p = v.play();
+    if (p && typeof p.then === 'function') p.then(ferma, () => setStatoVideo(diagnosi(v))); else ferma();
   }
 
   function scegliFile(f: File | undefined) {
     if (!f) return;
-    if (url && !esempio) URL.revokeObjectURL(url);
-    setUrl(URL.createObjectURL(f)); setNome(f.name); setEsempio(false);
+    if (url && !esempio) URL.revokeObjectURL(url.split('#')[0]);
+    // "#t=0.001" chiede al browser (soprattutto Safari su iPhone) di preparare subito il primo fotogramma
+    setUrl(`${URL.createObjectURL(f)}#t=0.001`); setNome(f.name); setEsempio(false); setStatoVideo('carico');
     setTap(null); setAnalisi(null); setErrore(null); setClip({ stato: 'idle', p: 0 }); setFase('tocco');
     loadPose().catch(() => { /* riprovo quando parte l'analisi */ }); // il modello si scarica mentre si sceglie il momento
     setTimeout(() => stageRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' }), 200);
@@ -137,8 +165,8 @@ export default function App() {
       const r = await fetch(`${import.meta.env.BASE_URL}esempio/esempio.json`);
       if (!r.ok) throw new Error(`esempio non trovato (${r.status})`);
       const a = (await r.json()) as Analisi;
-      if (url && !esempio) URL.revokeObjectURL(url);
-      setAnalisi(a); setEsempio(true); setNome('Referto di esempio');
+      if (url && !esempio) URL.revokeObjectURL(url.split('#')[0]);
+      setAnalisi(a); setEsempio(true); setStatoVideo('carico'); setNome('Referto di esempio');
       setTap({ x: 0, y: 0, t: a.campioni[0]?.t ?? 0 });
       setUrl(`${import.meta.env.BASE_URL}esempio/esempio.mp4`); setClip({ stato: 'idle', p: 0 }); setFase('referto');
       setTimeout(() => refertoRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' }), 150);
@@ -160,6 +188,7 @@ export default function App() {
 
   async function avvia() {
     if (!tap || !videoRef.current) return;
+    if (statoVideo === 'illeggibile') { setErrore(MSG_ILLEGGIBILE); return; }
     setFase('analisi'); setProgress(0); setErrore(null); setInizioAnalisi(performance.now());
     const lock = await schermoAcceso();
     try {
@@ -244,9 +273,24 @@ export default function App() {
         <section className="card video-card" ref={stageRef}>
           {esempio && <p className="badge">Esempio · una sciata già analizzata</p>}
           <div className="stage">
-            <video ref={videoRef} src={url} onLoadedMetadata={(e) => mostraPrimoFotogramma(e.currentTarget)} playsInline controls={fase !== 'tocco'} muted preload="auto" />
+            <video ref={videoRef} src={url} onLoadedMetadata={(e) => mostraPrimoFotogramma(e.currentTarget)}
+              onLoadedData={(e) => videoPronto(e.currentTarget)} onSeeked={(e) => videoPronto(e.currentTarget)}
+              onError={() => setStatoVideo('illeggibile')}
+              playsInline controls={fase !== 'tocco'} muted preload="auto" />
             <canvas ref={overlayRef} className={fase === 'tocco' ? 'tap' : 'over'} onPointerDown={tocca} />
-            {fase === 'tocco' && <span className="stage-hint">{tap ? 'Sciatore scelto' : 'Tocca lo sciatore'}</span>}
+            {fase === 'tocco' && (statoVideo === 'pronto' || statoVideo === 'carico') && <span className="stage-hint">{tap ? 'Sciatore scelto' : 'Tocca lo sciatore'}</span>}
+            {statoVideo === 'fermo' && (
+              <div className="stage-avviso">
+                <p>Il telefono non mostra ancora il video.</p>
+                <button onClick={sbloccaVideo}>Mostra il video</button>
+              </div>
+            )}
+            {statoVideo === 'illeggibile' && (
+              <div className="stage-avviso">
+                <p><b>Questo browser non riesce a leggere il video.</b></p>
+                <p>{MSG_ILLEGGIBILE}</p>
+              </div>
+            )}
           </div>
           {fase === 'tocco' && (
             <>
@@ -376,6 +420,17 @@ export default function App() {
       <footer className="piede">Prototipo · l'analisi avviene sul telefono</footer>
     </main>
   );
+}
+
+const MSG_ILLEGGIBILE = "Succede con i video HEVC/HDR dell'iPhone aperti su computer o Android. Apri l'app direttamente dall'iPhone con Safari, oppure sull'iPhone imposta Impostazioni > Fotocamera > Formati > Più compatibile e disattiva Registrazione video > Video HDR, poi filma di nuovo.";
+
+/** Il video si vede? Controlla errori, dimensioni, dati caricati e che il fotogramma non sia tutto nero. */
+function diagnosi(v: HTMLVideoElement): 'pronto' | 'fermo' | 'illeggibile' {
+  if (v.error) return 'illeggibile';
+  // metadati letti ma nessuna immagine: il browser ha l'audio ma non sa decodificare il video
+  if (v.readyState >= 1 && v.videoWidth === 0) return v.readyState >= 2 ? 'illeggibile' : 'fermo';
+  if (v.readyState < 2) return 'fermo';
+  return fotogrammaNero(v) ? 'fermo' : 'pronto';
 }
 
 /** Interruttore a pillole, più comodo di un menu sul telefono. */

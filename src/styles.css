@@ -185,3 +185,7 @@ td { font-family: var(--mono); }
   * { transition: none !important; }
   .mast-traccia path { animation: none; stroke-dashoffset: 0; }
 }
+.stage-avviso { position: absolute; inset: auto 12px 12px 12px; padding: 14px 16px; border-radius: 14px; background: rgba(15, 23, 20, .86);
+  color: #fff; font: 400 14px/1.45 var(--body); display: grid; gap: 8px; }
+.stage-avviso p { margin: 0; }
+.stage-avviso button { width: auto; justify-self: start; }
