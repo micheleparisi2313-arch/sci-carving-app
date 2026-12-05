@@ -1,6 +1,6 @@
 // Analisi del video: segue lo sciatore toccato dall'utente e misura ogni fotogramma.
 
-import { bodyBox, detectIn, loadPose, type Pose } from './pose';
+import { bodyBox, detectIn, fotogrammaNero, loadPose, type Pose } from './pose';
 import { frameMetrics } from './metrics';
 import type { Campione } from './turns';
 
@@ -44,12 +44,25 @@ export async function analizza(
   await loadPose();
   const w = video.videoWidth, h = video.videoHeight;
   // ritaglio direttamente dal video: niente copia del fotogramma intero (un video 4K da iPhone pesa 33 MB a fotogramma)
-  const grab = (t: number) => seek(video, t);
+  // se dopo lo spostamento il fotogramma è ancora nero (Safari non l'ha ancora presentato), aspetto un po' di più
+  const grab = async (t: number) => {
+    await seek(video, t);
+    for (let i = 0; i < 4 && (video.readyState < 2 || fotogrammaNero(video)); i++) await new Promise((r) => setTimeout(r, 120));
+  };
   const box = (cx: number, cy: number, half: number) => ({ x0: cx - half, y0: cy - half, x1: cx + half, y1: cy + half });
   const minDim = Math.min(w, h);
 
   // 1. aggancio: provo riquadri di grandezza crescente attorno al punto toccato
   await grab(tap.t);
+  if (!video.videoWidth || video.readyState < 2 || fotogrammaNero(video)) {
+    // ultimo tentativo: un attimo di riproduzione senza audio sblocca la decodifica su iPhone
+    video.muted = true;
+    try { await video.play(); } catch { /* bloccato */ }
+    video.pause();
+    await grab(tap.t);
+    if (!video.videoWidth || fotogrammaNero(video))
+      throw new Error("Il browser mostra il video nero e non riesco a leggere i fotogrammi. Succede con i video HEVC/HDR dell'iPhone aperti su computer o Android: apri l'app dall'iPhone con Safari, oppure sull'iPhone imposta Fotocamera > Formati > Più compatibile e disattiva Video HDR.");
+  }
   let prev: { cx: number; cy: number; size: number } | null = null;
   let best = Infinity;
   for (const f of [0.12, 0.2, 0.32, 0.5]) {
