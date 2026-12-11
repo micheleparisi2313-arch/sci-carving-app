@@ -1,6 +1,17 @@
 import { Component, StrictMode, type ReactNode } from 'react';
 import { createRoot } from 'react-dom/client';
 import App from './App';
+// caratteri ospitati dall'app (non da Google Fonts): nessun dato del visitatore va a Google (GDPR); licenza SIL OFL
+import '@fontsource/besley/latin-500.css';
+import '@fontsource/besley/latin-600.css';
+import '@fontsource/besley/latin-700.css';
+import '@fontsource/besley/latin-500-italic.css';
+import '@fontsource/ibm-plex-mono/latin-400.css';
+import '@fontsource/ibm-plex-mono/latin-500.css';
+import '@fontsource/ibm-plex-mono/latin-600.css';
+import '@fontsource/instrument-sans/latin-400.css';
+import '@fontsource/instrument-sans/latin-500.css';
+import '@fontsource/instrument-sans/latin-600.css';
 import './styles.css';
 
 /** Se qualcosa si rompe, mostra cosa è successo invece di una pagina vuota. */

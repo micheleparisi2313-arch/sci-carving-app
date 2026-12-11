@@ -5,6 +5,7 @@ export type VoceStorico = {
   nome: string;
   curve: number;
   score?: number;          // Carving Score
+  scala?: 'carv';          // dall'11/12/2026 score e classifica sono sulla scala Carv; prima erano su 100
   valido?: boolean;
   classifica?: number;     // migliori 5 curve di fila: vale per la classifica con gli amici
   skiIq?: number;          // Ski:IQ di Carv della giornata, inserito a mano (facoltativo)

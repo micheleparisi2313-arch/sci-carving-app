@@ -161,10 +161,11 @@ button.share { margin-top: 20px; background: var(--larice); color: #fff; }
 /* Progressi */
 .chart { width: 100%; height: auto; margin: 4px 0 10px; }
 table { width: 100%; border-collapse: collapse; font-size: 13px; display: block; overflow-x: auto; }
-th, td { padding: 7px 8px; border-bottom: 1px solid var(--line); text-align: left; white-space: nowrap; }
+th, td { padding: 7px 6px; border-bottom: 1px solid var(--line); text-align: left; white-space: nowrap; }
 th { font: 500 11px var(--mono); text-transform: uppercase; letter-spacing: .08em; color: var(--roccia); }
 td { font-family: var(--mono); }
-.iq { width: 96px; padding: 4px 6px; border: 1px solid var(--line); border-radius: 6px; background: var(--card); color: var(--text); }
+.iq { width: 64px; padding: 4px 6px; border: 1px solid var(--line); border-radius: 6px; background: var(--card); color: var(--text); }
+@media (max-width: 480px) { .col-curve { display: none; } th { letter-spacing: .02em; } th, td { padding: 7px 4px; } .iq { width: 54px; } }
 .piede { margin: 28px 0 0; text-align: center; font: 500 11px var(--mono); letter-spacing: .06em; color: var(--muted); }
 
 /* Guida alle riprese */
@@ -185,3 +186,7 @@ td { font-family: var(--mono); }
   * { transition: none !important; }
   .mast-traccia path { animation: none; stroke-dashoffset: 0; }
 }
+.stage-avviso { position: absolute; inset: auto 12px 12px 12px; padding: 14px 16px; border-radius: 14px; background: rgba(15, 23, 20, .86);
+  color: #fff; font: 400 14px/1.45 var(--body); display: grid; gap: 8px; }
+.stage-avviso p { margin: 0; }
+.stage-avviso button { width: auto; justify-self: start; }

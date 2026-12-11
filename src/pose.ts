@@ -29,6 +29,20 @@ export type Box = { x0: number; y0: number; x1: number; y1: number };
 export type Pose = { pts: P2[]; world: P3[] };
 
 const crop = document.createElement('canvas');
+const sonda = document.createElement('canvas');
+
+/** true se il fotogramma attuale del video, disegnato su canvas, è tutto nero (non ancora presentato o non decodificato). */
+export function fotogrammaNero(v: HTMLVideoElement): boolean {
+  try {
+    sonda.width = 32; sonda.height = 32;
+    const ctx = sonda.getContext('2d', { willReadFrequently: true })!;
+    ctx.drawImage(v, 0, 0, 32, 32);
+    const d = ctx.getImageData(0, 0, 32, 32).data;
+    let max = 0;
+    for (let i = 0; i < d.length; i += 4) max = Math.max(max, d[i], d[i + 1], d[i + 2]);
+    return max < 12;
+  } catch { return false; }
+}
 
 /** Cerca la postura dentro un riquadro del fotogramma, ingrandito a `size` pixel. */
 export function detectIn(src: CanvasImageSource, w: number, h: number, box: Box, size = 384): Pose | null {

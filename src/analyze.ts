@@ -1,6 +1,6 @@
 // Analisi del video: segue lo sciatore toccato dall'utente e misura ogni fotogramma.
 
-import { bodyBox, detectIn, loadPose, type Pose } from './pose';
+import { bodyBox, detectIn, fotogrammaNero, loadPose, type Pose } from './pose';
 import { frameMetrics } from './metrics';
 import type { Campione } from './turns';
 
@@ -35,6 +35,13 @@ function seek(video: HTMLVideoElement, t: number): Promise<void> {
 /** Quanti secondi di sciata analizzare al massimo: bastano per 8-15 curve e tengono l'attesa sotto controllo. */
 export const DURATA_MAX_S = 25;
 
+/**
+ * Grandezza minima dello sciatore (in pixel) per misurarne la postura.
+ * Si guarda il lato corto del video, così un video verticale da telefono vale quanto uno orizzontale:
+ * nel video di Michele dell'11/12 (verticale 1080x1920) lo sciatore lontano è alto 45-65 px e lo scheletro è ancora affidabile.
+ */
+export const dimMinima = (w: number, h: number) => Math.max(40, 0.045 * Math.min(w, h));
+
 export async function analizza(
   video: HTMLVideoElement,
   tap: { x: number; y: number; t: number },
@@ -44,12 +51,25 @@ export async function analizza(
   await loadPose();
   const w = video.videoWidth, h = video.videoHeight;
   // ritaglio direttamente dal video: niente copia del fotogramma intero (un video 4K da iPhone pesa 33 MB a fotogramma)
-  const grab = (t: number) => seek(video, t);
+  // se dopo lo spostamento il fotogramma è ancora nero (Safari non l'ha ancora presentato), aspetto un po' di più
+  const grab = async (t: number) => {
+    await seek(video, t);
+    for (let i = 0; i < 4 && (video.readyState < 2 || fotogrammaNero(video)); i++) await new Promise((r) => setTimeout(r, 120));
+  };
   const box = (cx: number, cy: number, half: number) => ({ x0: cx - half, y0: cy - half, x1: cx + half, y1: cy + half });
   const minDim = Math.min(w, h);
 
   // 1. aggancio: provo riquadri di grandezza crescente attorno al punto toccato
   await grab(tap.t);
+  if (!video.videoWidth || video.readyState < 2 || fotogrammaNero(video)) {
+    // ultimo tentativo: un attimo di riproduzione senza audio sblocca la decodifica su iPhone
+    video.muted = true;
+    try { await video.play(); } catch { /* bloccato */ }
+    video.pause();
+    await grab(tap.t);
+    if (!video.videoWidth || fotogrammaNero(video))
+      throw new Error("Il browser mostra il video nero e non riesco a leggere i fotogrammi. Succede con i video HEVC/HDR dell'iPhone aperti su computer o Android: apri l'app dall'iPhone con Safari, oppure sull'iPhone imposta Fotocamera > Formati > Più compatibile e disattiva Video HDR.");
+  }
   let prev: { cx: number; cy: number; size: number } | null = null;
   let best = Infinity;
   for (const f of [0.12, 0.2, 0.32, 0.5]) {
@@ -59,7 +79,7 @@ export async function analizza(
     const d = Math.hypot(b.cx - tap.x, b.cy - tap.y);
     if (d < b.size * 0.8 && d < best) { best = d; prev = b; }
   }
-  if (!prev) throw new Error('Non trovo lo sciatore nel punto toccato. Prova a toccare il centro del corpo, in un momento in cui si vede bene.');
+  if (!prev) throw new Error('Non trovo lo sciatore nel punto toccato. Tocca il centro del corpo, in un momento in cui si vede bene e intero. Se nel video è molto piccolo o lontano, il programma non riesce a leggerne la postura: serve una ripresa più vicina (sciatore alto almeno un terzo dello schermo, vedi "Come filmare").');
 
   // 2. inseguimento in avanti dal momento toccato
   const campioni: Analisi['campioni'] = [];
@@ -79,7 +99,7 @@ export async function analizza(
       found = p; prev = b; break;
     }
     if (found) lost = 0; else lost++;
-    const usable = found && bodyBox(found.pts).size >= Math.max(50, 0.07 * h) && visib(found) >= 0.5;
+    const usable = found && bodyBox(found.pts).size >= dimMinima(w, h) && visib(found) >= 0.5;
     campioni.push({ t, pose: found, m: usable ? frameMetrics(found!.pts, found!.world) : null });
     onProgress((t - tap.t) / Math.max(0.001, end - tap.t));
     if (lost > fps * 2) break; // sciatore uscito dall'inquadratura per più di 2 secondi
