@@ -60,10 +60,20 @@ export const SOGLIE_ARCO_MEDIO = {
  *  che salta quando il tracciamento perde una curva. */
 export const SOGLIA_ARCO_MEDIO_S = 0.85;
 
-/** Riconosce il tipo di arco dal ritmo: durata mediana delle curve. */
+/** Tempo tra due apici di curve consecutive (destra-sinistra) oltre il quale l'arco è medio.
+ *  Livello 7: arco corto 0,7-0,9 s, arco medio da 1,2 s in su. */
+export const SOGLIA_CICLO_MEDIO_S = 1.05;
+
+/** Riconosce il tipo di arco dal ritmo: tempo tra un apice e l'altro se ci sono curve di fila,
+ *  altrimenti la durata mediana delle curve (la durata da sola è ingannevole: la parte di curva
+ *  con lo spigolo poco caricato non conta, e un arco medio sembrava corto). */
 export function riconosciArco(curve: Curva[]): Arco {
   const d = curve.map((c) => c.fine - c.inizio);
   if (!d.length) return 'medio';
+  const cicli = curve.slice(1)
+    .map((c, i) => (c.lato !== curve[i].lato ? c.apice - curve[i].apice : NaN))
+    .filter((x) => Number.isFinite(x) && x < 3);
+  if (cicli.length >= 2) return median(cicli) > SOGLIA_CICLO_MEDIO_S ? 'medio' : 'corto';
   return median(d) > SOGLIA_ARCO_MEDIO_S ? 'medio' : 'corto';
 }
 
@@ -250,31 +260,56 @@ export function simmetria(curve: Curva[], giudizi: Giudizio[][]): { destra: numb
     esito: grade(Math.abs(destra - sinistra), SOGLIE.simmetria.ok, SOGLIE.simmetria.attenzione) };
 }
 
+/**
+ * Scala Carv. Il punteggio interno 0-100 (media dei criteri) viene riportato sulla scala dello Ski:IQ di Carv,
+ * così gli allievi che usano Carv leggono numeri confrontabili.
+ * Scala Carv (getcarv.com): sciatore medio ~100, mediana degli utenti Carv 115-120, intermedio 110-125,
+ * esperto 125-140, professionista 140+.
+ * Ancora: video di Michele dell'11/12/2026 (5 curve, arco medio) = 92 interno, Carv gli ha dato 156.
+ * Sopra i 90 la scala sale più ripida: le misure dal video si saturano vicino al 100, mentre Carv distingue ancora.
+ */
+export const ANCORE_CARV: [number, number][] = [
+  [0, 60], [40, 100], [55, 115], [70, 130], [82, 142], [92, 156], [100, 172],
+];
+export function scalaCarv(x: number): number {
+  if (!valido(x)) return NaN;
+  const v = Math.max(0, Math.min(100, x));
+  for (let i = 1; i < ANCORE_CARV.length; i++) {
+    const [x0, y0] = ANCORE_CARV[i - 1], [x1, y1] = ANCORE_CARV[i];
+    if (v <= x1) return Math.round(y0 + ((v - x0) / (x1 - x0)) * (y1 - y0));
+  }
+  return ANCORE_CARV[ANCORE_CARV.length - 1][1];
+}
+
+/** Fasce sulla scala Carv (stessi confini dello Ski:IQ). */
 export const FASCE = [
-  { min: 85, nome: 'Maestro' },
-  { min: 72, nome: 'Esperto' },
-  { min: 58, nome: 'Avanzato' },
-  { min: 42, nome: 'Intermedio' },
+  { min: 155, nome: 'Maestro' },
+  { min: 140, nome: 'Esperto' },
+  { min: 125, nome: 'Avanzato' },
+  { min: 110, nome: 'Intermedio' },
   { min: 0, nome: 'In crescita' },
 ];
+export const fasciaCarv = (punti: number) =>
+  valido(punti) ? (FASCE.find((f) => punti >= f.min) ?? FASCE[FASCE.length - 1]).nome : 'Non valutabile';
 export const CURVE_MINIME = 4;        // Carving Score valido
 export const CURVE_CLASSIFICA = 5;    // punteggio per la classifica con gli amici
 
 /**
- * Carving Score 0-100: 70% i criteri del maestro, 30% le metriche degli sci.
+ * Carving Score: 70% i criteri del maestro, 30% le metriche degli sci, sulla scala Carv.
+ * `base` è lo stesso punteggio su 0-100 (serve per il giudizio a 7 livelli).
  * È "valido" solo con almeno 4 curve analizzate: il video è la prova, niente punteggi gonfiati.
  */
 export function carvingScore(p: { gruppo: Gruppo; punti: number }[], nCurve: number) {
   const m = avg(p.filter((x) => x.gruppo === 'maestro' && !Number.isNaN(x.punti)).map((x) => x.punti));
   const s = avg(p.filter((x) => x.gruppo === 'sci' && !Number.isNaN(x.punti)).map((x) => x.punti));
   const score = Number.isNaN(s) ? m : Number.isNaN(m) ? s : 0.7 * m + 0.3 * s;
-  const punti = Math.round(score);
+  const base = Math.round(score);
+  const punti = scalaCarv(base);
   // senza curve non c'è punteggio: niente fascia, invece di bloccare l'app
-  const fascia = valido(punti) ? (FASCE.find((f) => punti >= f.min) ?? FASCE[FASCE.length - 1]).nome : 'Non valutabile';
-  return { punti, fascia, valido: nCurve >= CURVE_MINIME };
+  return { punti, base, fascia: fasciaCarv(punti), valido: nCurve >= CURVE_MINIME };
 }
 
-/** Punteggio di una singola curva, con lo stesso peso del Carving Score. */
+/** Punteggio di una singola curva su 0-100, con lo stesso peso del Carving Score. */
 export function punteggioCurva(gs: Giudizio[]): number {
   const v = (g: Gruppo) => avg(gs.filter((x) => x.gruppo === g).map((x) => x.punti).filter((x) => !Number.isNaN(x)));
   const m = v('maestro'), s = v('sci');
@@ -282,7 +317,7 @@ export function punteggioCurva(gs: Giudizio[]): number {
 }
 
 /**
- * Punteggio per la classifica: la media delle migliori 5 curve consecutive.
+ * Punteggio per la classifica, sulla scala Carv: la media delle migliori 5 curve consecutive.
  * Con meno di 5 curve non si entra in classifica.
  */
 export function punteggioClassifica(perCurva: number[]): number | null {
@@ -291,7 +326,7 @@ export function punteggioClassifica(perCurva: number[]): number | null {
   for (let i = 0; i + CURVE_CLASSIFICA <= perCurva.length; i++) {
     best = Math.max(best, avg(perCurva.slice(i, i + CURVE_CLASSIFICA)));
   }
-  return Math.round(best);
+  return scalaCarv(Math.round(best));
 }
 
 /** Le 2-3 correzioni più importanti: prima i criteri del maestro, poi le voci peggiori. */

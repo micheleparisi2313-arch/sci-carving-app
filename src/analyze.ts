@@ -35,6 +35,13 @@ function seek(video: HTMLVideoElement, t: number): Promise<void> {
 /** Quanti secondi di sciata analizzare al massimo: bastano per 8-15 curve e tengono l'attesa sotto controllo. */
 export const DURATA_MAX_S = 25;
 
+/**
+ * Grandezza minima dello sciatore (in pixel) per misurarne la postura.
+ * Si guarda il lato corto del video, così un video verticale da telefono vale quanto uno orizzontale:
+ * nel video di Michele dell'11/12 (verticale 1080x1920) lo sciatore lontano è alto 45-65 px e lo scheletro è ancora affidabile.
+ */
+export const dimMinima = (w: number, h: number) => Math.max(40, 0.045 * Math.min(w, h));
+
 export async function analizza(
   video: HTMLVideoElement,
   tap: { x: number; y: number; t: number },
@@ -92,7 +99,7 @@ export async function analizza(
       found = p; prev = b; break;
     }
     if (found) lost = 0; else lost++;
-    const usable = found && bodyBox(found.pts).size >= Math.max(50, 0.07 * h) && visib(found) >= 0.5;
+    const usable = found && bodyBox(found.pts).size >= dimMinima(w, h) && visib(found) >= 0.5;
     campioni.push({ t, pose: found, m: usable ? frameMetrics(found!.pts, found!.world) : null });
     onProgress((t - tap.t) / Math.max(0.001, end - tap.t));
     if (lost > fps * 2) break; // sciatore uscito dall'inquadratura per più di 2 secondi

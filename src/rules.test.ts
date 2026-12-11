@@ -14,11 +14,12 @@ describe('misure', () => {
   });
 });
 
-import { carvingScore } from './rules';
+import { carvingScore, scalaCarv, fasciaCarv } from './rules';
 describe('Carving Score', () => {
   it('pesa 70% maestro e 30% sci', () => {
     const r = carvingScore([{ gruppo: 'maestro', punti: 100 }, { gruppo: 'sci', punti: 0 }], 6);
-    expect(r.punti).toBe(70);
+    expect(r.base).toBe(70);
+    expect(r.punti).toBe(scalaCarv(70));
     expect(r.valido).toBe(true);
   });
   it('è provvisorio con meno di 4 curve', () => {
@@ -32,7 +33,7 @@ describe('classifica', () => {
     expect(punteggioClassifica([80, 80, 80, 80])).toBeNull();
   });
   it('prende le migliori 5 curve di fila', () => {
-    expect(punteggioClassifica([20, 90, 90, 90, 90, 90, 20])).toBe(90);
+    expect(punteggioClassifica([20, 90, 90, 90, 90, 90, 20])).toBe(scalaCarv(90));
   });
 });
 
@@ -81,5 +82,36 @@ describe('robustezza (iPhone)', () => {
     const sc = carvingScore([], 0);
     expect(sc.fascia).toBe('Non valutabile');
     expect(sc.valido).toBe(false);
+  });
+});
+
+describe('scala Carv (taratura sul video di Michele, Ski:IQ 156)', () => {
+  it('il video di Michele (92 su 100) vale 156', () => {
+    expect(scalaCarv(92)).toBe(156);
+    expect(fasciaCarv(156)).toBe('Maestro');
+  });
+  it('rispetta le fasce di Carv: medio ~100, esperto 125-140, professionista 140+', () => {
+    expect(scalaCarv(40)).toBe(100);
+    expect(scalaCarv(70)).toBe(130);
+    expect(scalaCarv(82)).toBeGreaterThanOrEqual(140);
+    expect(scalaCarv(100)).toBeGreaterThan(165);
+  });
+  it('cresce sempre', () => {
+    for (let x = 1; x <= 100; x++) expect(scalaCarv(x)).toBeGreaterThanOrEqual(scalaCarv(x - 1));
+  });
+});
+
+import { trovaCurve } from './turns';
+describe('curve', () => {
+  const m = (g: number | null) => (g === null ? null : ({ gambeIncl: g } as never));
+  const serie = (gs: (number | null)[]) => gs.map((g, i) => ({ t: i / 15, m: m(g) }));
+  it('un buco breve non spezza una curva in due', () => {
+    const gs = [...Array(10).fill(-30), null, null, null, ...Array(10).fill(-60), ...Array(10).fill(50)];
+    const c = trovaCurve(serie(gs));
+    expect(c.map((x) => x.lato)).toEqual(['sinistra', 'destra']);
+  });
+  it("l'arco medio si riconosce dal tempo tra gli apici (video di Michele)", () => {
+    const c = [0.8, 2.2, 3.8, 5.1, 6.8].map((a, i) => ({ inizio: a - 0.3, fine: a + 0.3, apice: a, lato: i % 2 ? 'destra' : 'sinistra' }));
+    expect(riconosciArco(c as never)).toBe('medio');
   });
 });
