@@ -2,7 +2,7 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { analizza, DURATA_MAX_S, type Analisi } from './analyze';
 import { EDGES, loadPose } from './pose';
 import { trovaCurve } from './turns';
-import { CURVE_CLASSIFICA, CURVE_MINIME, carvingScore, giudizio7, punteggioClassifica, punteggioCurva, giudicaCurva, giudicaRitmo, priorita, punteggi, riconosciArco, simmetria, type Arco, type Esito, type Giudizio, type Livello } from './rules';
+import { CURVE_CLASSIFICA, CURVE_MINIME, carvingScore, giudizio7, punteggioClassifica, punteggioCurva, giudicaCurva, giudicaRitmo, priorita, punteggi, riconosciArco, scalaCarv, simmetria, type Arco, type Esito, type Giudizio, type Livello } from './rules';
 import { aggiornaSkiIq, caricaStorico, salvaNelloStorico, type VoceStorico } from './storage';
 import { condividi, creaClip } from './share';
 import { Progressi } from './Progressi';
@@ -172,7 +172,7 @@ export default function App() {
       const p = punteggi(gs);
       const sc = carvingScore(p, curve.length);
       const cl = punteggioClassifica(gs.map(punteggioCurva));
-      if (curve.length) setStorico(salvaNelloStorico({ data: new Date().toISOString(), nome, curve: curve.length, score: sc.punti, valido: sc.valido, classifica: cl ?? undefined, punti: p }));
+      if (curve.length) setStorico(salvaNelloStorico({ data: new Date().toISOString(), nome, curve: curve.length, score: sc.punti, scala: 'carv', valido: sc.valido, classifica: cl ?? undefined, punti: p }));
       setTimeout(() => refertoRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' }), 150);
     } catch (err) {
       setErrore(err instanceof Error ? err.message : String(err)); setFase('tocco');
@@ -186,7 +186,7 @@ export default function App() {
     setClip({ stato: 'rec', p: 0 });
     try {
       const f = await creaClip(videoRef.current, analisi, `Carving Score ${referto.score.punti}`,
-        `${referto.score.fascia} · ${giudizio7(referto.score.punti)} · ${referto.curve.length} ${referto.curve.length === 1 ? "curva" : "curve"}`, (p) => setClip({ stato: 'rec', p }));
+        `${referto.score.fascia} · ${giudizio7(referto.score.base)} · ${referto.curve.length} ${referto.curve.length === 1 ? "curva" : "curve"}`, (p) => setClip({ stato: 'rec', p }));
       const esito = await condividi(f);
       setClip({ stato: 'fatto', p: 1, msg: esito === 'condivisa' ? 'Clip condivisa.' : 'Clip salvata nei download.' });
     } catch (err) {
@@ -284,11 +284,11 @@ export default function App() {
             <>
               <div className="hero">
                 <div className="hero-num">
-                  <span className="label">Carving Score</span>
+                  <span className="label">Carving Score · scala Carv</span>
                   <span className="big">{referto.score.punti}</span>
                 </div>
                 <div className="hero-txt">
-                  <span className={`voto v-${slug(giudizio7(referto.score.punti))}`}>{giudizio7(referto.score.punti)}</span>
+                  <span className={`voto v-${slug(giudizio7(referto.score.base))}`}>{giudizio7(referto.score.base)}</span>
                   <div className="fascia">{referto.score.fascia}</div>
                   <div className="sub">
                     {referto.curve.length} {referto.curve.length === 1 ? "curva" : "curve"}, arco {referto.arco}{sceltaArco === 'auto' ? ' (dal ritmo)' : ''}.{' '}
@@ -303,6 +303,7 @@ export default function App() {
               </div>
 
               <Traccia curve={referto.curve} punti={referto.perCurva} onSelect={vaiA} />
+              <p className="note">Punteggi sulla scala dello Ski:IQ di Carv: sciatore medio 100, esperto 125-140, professionista 140+. I criteri qui sotto restano su 100.</p>
 
               {referto.top.length > 0 && (
                 <>
@@ -330,7 +331,7 @@ export default function App() {
               <div className="turns">
                 {referto.curve.map((c, i) => (
                   <button key={i} className="turn" onClick={() => vaiA(c.apice)}>
-                    <span className="t-top"><span>Curva {i + 1}<small>a {c.lato} · {c.apice.toFixed(1)} s</small></span><b>{referto.perCurva[i]}</b></span>
+                    <span className="t-top"><span>Curva {i + 1}<small>a {c.lato} · {c.apice.toFixed(1)} s</small></span><b>{scalaCarv(referto.perCurva[i])}</b></span>
                     <span className={`voto v-${slug(giudizio7(referto.perCurva[i]))}`}>{giudizio7(referto.perCurva[i])}</span>
                     <span className="t-voci">
                       {referto.giudizi[i].map((g) => (
@@ -358,9 +359,9 @@ export default function App() {
               {storico.map((s) => (
                 <tr key={s.data}>
                   <td>{new Date(s.data).toLocaleDateString('it-IT')}</td>
-                  <td>{s.score ?? '–'}{s.valido === false ? ' (provv.)' : ''}</td>
+                  <td>{s.score === undefined ? '–' : s.scala === 'carv' ? s.score : scalaCarv(s.score)}{s.valido === false ? ' (provv.)' : ''}</td>
                   <td>{s.curve}</td>
-                  <td>{s.classifica ?? '–'}</td>
+                  <td>{s.classifica === undefined ? '–' : s.scala === 'carv' ? s.classifica : scalaCarv(s.classifica)}</td>
                   <td>
                     <input className="iq" inputMode="numeric" placeholder="facoltativo" defaultValue={s.skiIq ?? ''}
                       aria-label="Ski:IQ di Carv della giornata"
@@ -370,7 +371,7 @@ export default function App() {
               ))}
             </tbody>
           </table>
-          <p className="note">Hai Carv? Inserisci lo Ski:IQ della giornata per vedere tutto in un posto. Per ora lo storico resta solo su questo telefono.</p>
+          <p className="note">Hai Carv? Inserisci lo Ski:IQ della giornata: il Carving Score è sulla stessa scala, la linea tratteggiata nel grafico è il tuo Ski:IQ. Per ora lo storico resta solo su questo telefono.</p>
         </section>
       )}
       <footer className="piede">Prototipo · l'analisi avviene sul telefono</footer>
@@ -438,7 +439,7 @@ function pannello(ctx: CanvasRenderingContext2D, cw: number, ch: number, oy: num
   ctx.fillStyle = '#ffffff'; ctx.font = '600 14px "Instrument Sans", system-ui, sans-serif'; ctx.textAlign = 'left';
   ctx.fillText(`Curva ${i + 1} a ${lato}`, x + 12, y + 22);
   ctx.textAlign = 'right'; ctx.fillStyle = '#e0913a'; ctx.font = '600 14px "IBM Plex Mono", monospace';
-  ctx.fillText(`${giudizio7(punti)} ${punti}`, x + w - 12, y + 22);
+  ctx.fillText(`${giudizio7(punti)} ${scalaCarv(punti)}`, x + w - 12, y + 22);
   ctx.strokeStyle = 'rgba(255,255,255,.18)'; ctx.beginPath(); ctx.moveTo(x + 12, y + 32); ctx.lineTo(x + w - 12, y + 32); ctx.stroke();
   righe.forEach((g, k) => {
     const yy = y + 50 + k * rh;

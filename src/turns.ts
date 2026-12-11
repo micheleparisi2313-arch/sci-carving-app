@@ -15,6 +15,9 @@ function smoothSeries(v: (number | null)[], k = 5): (number | null)[] {
   });
 }
 
+/** Pausa massima dentro una curva, in secondi (Michele, video del 11/12: una curva lenta a costruirsi veniva spezzata in due). */
+export const GAP_S = 0.4;
+
 export function trovaCurve(campioni: Campione[], minDurata = 0.3): Curva[] {
   const g = smoothSeries(campioni.map((c) => c.m?.gambeIncl ?? null));
   const curve: Curva[] = [];
@@ -26,8 +29,18 @@ export function trovaCurve(campioni: Campione[], minDurata = 0.3): Curva[] {
     let j = i;
     while (j < campioni.length) {
       const gj = g[j];
-      if (gj === null || Math.sign(gj) !== sgn || Math.abs(gj) < 8) break;
-      j++;
+      if (gj !== null && Math.sign(gj) === sgn && Math.abs(gj) >= 8) { j++; continue; }
+      // buco breve (sciatore perso per qualche fotogramma o spigolo che si costruisce piano):
+      // se entro GAP_S la curva riprende dallo stesso lato senza che ci sia stata una curva opposta, è la stessa curva
+      let k = j, ripresa = -1;
+      while (k < campioni.length && campioni[k].t - campioni[j].t <= GAP_S) {
+        const gk = g[k];
+        if (gk !== null && Math.sign(gk) !== sgn && Math.abs(gk) >= 12) break;
+        if (gk !== null && Math.sign(gk) === sgn && Math.abs(gk) >= 12) { ripresa = k; break; }
+        k++;
+      }
+      if (ripresa < 0) break;
+      j = ripresa;
     }
     const seg = campioni.slice(i, j);
     if (seg.length >= 3 && seg[seg.length - 1].t - seg[0].t >= minDurata) {

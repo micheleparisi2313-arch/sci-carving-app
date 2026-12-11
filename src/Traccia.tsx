@@ -1,4 +1,4 @@
-import type { Curva } from './rules';
+import { scalaCarv, type Curva } from './rules';
 
 /**
  * La firma visiva dell'app: la traccia lasciata sulla neve da una sciata in carving.
@@ -27,12 +27,12 @@ export function Traccia({ curve, punti, onSelect }: { curve: Curva[]; punti: num
           const x = padX + (i + 0.5) * step;
           const yLab = c.lato === 'destra' ? mid - amp - 2 : mid + amp + 26;
           return (
-            <g key={i} className="arco" tabIndex={0} role="button" aria-label={`Curva ${i + 1}, ${p} punti`}
+            <g key={i} className="arco" tabIndex={0} role="button" aria-label={`Curva ${i + 1}, ${scalaCarv(p)} punti`}
               onClick={() => onSelect(c.apice)} onKeyDown={(e) => (e.key === 'Enter' || e.key === ' ') && onSelect(c.apice)}>
               <path d={arc(i, 0)} className="hit" />
               <path d={arc(i, -3.5)} className="binario" style={{ opacity: forza }} />
               <path d={arc(i, 3.5)} className="binario" style={{ opacity: forza }} />
-              <text x={x} y={yLab} textAnchor="middle" className="pt">{p}</text>
+              <text x={x} y={yLab} textAnchor="middle" className="pt">{scalaCarv(p)}</text>
             </g>
           );
         })}
