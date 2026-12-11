@@ -151,6 +151,12 @@ export default function App() {
 
   function scegliFile(f: File | undefined) {
     if (!f) return;
+    // un file che non è un video (foto, documento) darebbe il messaggio sbagliato sui video HEVC
+    if (!/^video\//.test(f.type) && !/\.(mov|mp4|m4v|webm|3gp|avi|mkv)$/i.test(f.name)) {
+      if (url && !esempio) URL.revokeObjectURL(url.split('#')[0]);
+      setUrl(null); setAnalisi(null); setTap(null); setFase('scelta');
+      setErrore('Il file scelto non è un video. Scegli un video della sciata (.mp4 o .mov).'); return;
+    }
     if (url && !esempio) URL.revokeObjectURL(url.split('#')[0]);
     // "#t=0.001" chiede al browser (soprattutto Safari su iPhone) di preparare subito il primo fotogramma
     setUrl(`${URL.createObjectURL(f)}#t=0.001`); setNome(f.name); setEsempio(false); setStatoVideo('carico');
@@ -201,7 +207,7 @@ export default function App() {
       const p = punteggi(gs);
       const sc = carvingScore(p, curve.length);
       const cl = punteggioClassifica(gs.map(punteggioCurva));
-      if (curve.length) setStorico(salvaNelloStorico({ data: new Date().toISOString(), nome, curve: curve.length, score: sc.punti, scala: 'carv', valido: sc.valido, classifica: cl ?? undefined, punti: p }));
+      if (curve.length && Number.isFinite(sc.punti)) setStorico(salvaNelloStorico({ data: new Date().toISOString(), nome, curve: curve.length, score: sc.punti, scala: 'carv', valido: sc.valido, classifica: cl ?? undefined, punti: p }));
       setTimeout(() => refertoRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' }), 150);
     } catch (err) {
       setErrore(err instanceof Error ? err.message : String(err)); setFase('tocco');
@@ -398,18 +404,24 @@ export default function App() {
           <h2>I tuoi progressi</h2>
           <Progressi storico={storico} />
           <table>
-            <thead><tr><th>Data</th><th>Score</th><th>Curve</th><th>Classifica</th><th>Ski:IQ Carv</th></tr></thead>
+            <thead><tr><th>Data</th><th>Score</th><th className="col-curve">Curve</th><th>Classif.</th><th title="Ski:IQ di Carv della giornata">Ski:IQ</th></tr></thead>
             <tbody>
               {storico.map((s) => (
                 <tr key={s.data}>
-                  <td>{new Date(s.data).toLocaleDateString('it-IT')}</td>
-                  <td>{s.score === undefined ? '–' : s.scala === 'carv' ? s.score : scalaCarv(s.score)}{s.valido === false ? ' (provv.)' : ''}</td>
-                  <td>{s.curve}</td>
+                  <td>{new Date(s.data).toLocaleDateString('it-IT', { day: '2-digit', month: '2-digit', year: '2-digit' })}</td>
+                  <td>{s.score === undefined ? '–' : s.scala === 'carv' ? s.score : scalaCarv(s.score)}{s.valido === false ? <small title="provvisorio: meno di 4 curve"> provv.</small> : ''}</td>
+                  <td className="col-curve">{s.curve}</td>
                   <td>{s.classifica === undefined ? '–' : s.scala === 'carv' ? s.classifica : scalaCarv(s.classifica)}</td>
                   <td>
-                    <input className="iq" inputMode="numeric" placeholder="facoltativo" defaultValue={s.skiIq ?? ''}
+                    <input className="iq" inputMode="numeric" placeholder="—" defaultValue={s.skiIq ?? ''}
                       aria-label="Ski:IQ di Carv della giornata"
-                      onBlur={(e) => { const n = parseInt(e.target.value, 10); setStorico(aggiornaSkiIq(s.data, Number.isNaN(n) ? undefined : n)); }} />
+                      onBlur={(e) => {
+                        const n = parseInt(e.target.value, 10);
+                        // lo Ski:IQ di Carv va più o meno da 60 a 200: un valore fuori scala è un errore di battitura
+                        const ok = Number.isFinite(n) && n >= 40 && n <= 250;
+                        if (!ok) e.target.value = '';
+                        setStorico(aggiornaSkiIq(s.data, ok ? n : undefined));
+                      }} />
                   </td>
                 </tr>
               ))}

@@ -79,7 +79,7 @@ export async function analizza(
     const d = Math.hypot(b.cx - tap.x, b.cy - tap.y);
     if (d < b.size * 0.8 && d < best) { best = d; prev = b; }
   }
-  if (!prev) throw new Error('Non trovo lo sciatore nel punto toccato. Prova a toccare il centro del corpo, in un momento in cui si vede bene.');
+  if (!prev) throw new Error('Non trovo lo sciatore nel punto toccato. Tocca il centro del corpo, in un momento in cui si vede bene e intero. Se nel video è molto piccolo o lontano, il programma non riesce a leggerne la postura: serve una ripresa più vicina (sciatore alto almeno un terzo dello schermo, vedi "Come filmare").');
 
   // 2. inseguimento in avanti dal momento toccato
   const campioni: Analisi['campioni'] = [];
