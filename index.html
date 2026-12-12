@@ -6,6 +6,8 @@
     <meta name="theme-color" content="#1e3a2f" />
     <link rel="manifest" href="./manifest.webmanifest" />
     <link rel="icon" href="./icon.svg" type="image/svg+xml" />
+    <!-- privacy: la pagina non si collega a nessun server esterno (blocca anche la telemetria di MediaPipe verso Google) -->
+    <meta http-equiv="Content-Security-Policy" content="connect-src 'self' blob: data:" />
     <title>Sci Carving</title>
   </head>
   <body>

@@ -2,6 +2,8 @@
 // Gruppo "maestro": i 5 criteri di correzione di Michele.
 // Gruppo "sci": le metriche che Carv misura con i sensori, ricavate qui dal video.
 // Le soglie sono una prima taratura sui video di prova del 19/11/2026: si cambiano qui.
+// 12/12/2026: Michele chiede una valutazione MOLTO PIÙ RIGIDA (prima aveva chiesto clemenza):
+// soglie più strette, niente "zona perfetta" larga, giudizi a 7 livelli più esigenti e il criterio peggiore pesa sul voto.
 
 import type { FrameMetrics } from './metrics';
 
@@ -22,24 +24,24 @@ export type Curva = {
 export type Giudizio = { voce: string; gruppo: Gruppo; esito: Esito; punti: number; misura: string; consiglio?: string };
 
 export const SOGLIE = {
-  bustoSci: { ok: 50, attenzione: 65 },          // gradi (stima sperimentale, Michele: 49° era buono)
+  bustoSci: { ok: 35, attenzione: 55 },          // gradi (stima sperimentale; rigido dal 12/12: prima 50/65)
   // gradi. Livello 7 (riferimento di Michele): in cambio di curva il ginocchio arriva a 145-165°
-  ginocchioMax: { attenzione: 160, errore: 172 },
-  anca: { min: 95, max: 160 },                   // gradi
+  ginocchioMax: { attenzione: 155, errore: 168 },
+  anca: { min: 100, max: 155 },                  // gradi
   // gradi dall'orizzontale; la tolleranza cresce con l'inclinazione delle gambe
   // (tarato con Michele sui video degli istruttori nazionali: spalle a 23-36° con gambe a 40-67° = "buono, quasi molto buono")
-  spalle: { ok: 10, attenzione: 22, perGradoGambe: { ok: 0.25, attenzione: 0.4 } },
-  seduto: { ok: 25, attenzione: 50 },            // punteggio: anche dietro i piedi + busto-coscia chiuso (tarato sul livello 7)
-  spigolo: { ok: 0.5, attenzione: 0.65 },        // frazione della curva
-  ritmo: { ok: 0.25, attenzione: 0.4 },          // variazione della durata delle curve
+  spalle: { ok: 10, attenzione: 20, perGradoGambe: { ok: 0.22, attenzione: 0.35 } },
+  seduto: { ok: 20, attenzione: 40 },            // punteggio: anche dietro i piedi + busto-coscia chiuso (tarato sul livello 7)
+  spigolo: { ok: 0.4, attenzione: 0.55 },        // frazione della curva
+  ritmo: { ok: 0.18, attenzione: 0.32 },         // variazione della durata delle curve
   // gradi all'apice: [ok, attenzione, top = 100 punti]. Livello 7: 45-50°
-  inclinazione: { avanzato: [40, 28, 50], intermedio: [32, 20, 42] } as Record<Livello, [number, number, number]>,
+  inclinazione: { avanzato: [45, 32, 56], intermedio: [36, 24, 48] } as Record<Livello, [number, number, number]>,
   // gradi di differenza tra le tibie: da davanti la gamba interna è più piegata, livello 7 = 8-13°.
-  // La misura dal video è rumorosa: Michele chiede di essere clementi e punire solo errori gravi.
-  tibie: { ok: 18, attenzione: 30 },
-  flessione: { ok: 25, attenzione: 15 },         // gradi di escursione del ginocchio nella curva
-  angolazione: { ok: 15, attenzione: 5 },        // gambe più inclinate del busto, in gradi
-  simmetria: { ok: 10, attenzione: 20 },         // punti di differenza tra curve a destra e a sinistra
+  // La misura dal video è rumorosa: resta un po' di margine, ma meno di prima (era 18/30).
+  tibie: { ok: 14, attenzione: 25 },
+  flessione: { ok: 35, attenzione: 20 },         // gradi di escursione del ginocchio nella curva
+  angolazione: { ok: 20, attenzione: 8 },        // gambe più inclinate del busto, in gradi
+  simmetria: { ok: 8, attenzione: 15 },          // punti di differenza tra curve a destra e a sinistra
 };
 
 /**
@@ -49,11 +51,11 @@ export const SOGLIE = {
  */
 export type Arco = 'corto' | 'medio';
 export const SOGLIE_ARCO_MEDIO = {
-  ginocchioMax: { attenzione: 170, errore: 180 },
-  anca: { min: 85, max: 165 },
-  seduto: { ok: 45, attenzione: 70 },
-  spalle: { ok: 12, attenzione: 25, perGradoGambe: { ok: 0.3, attenzione: 0.45 } },
-  inclinazione: { avanzato: [50, 35, 62], intermedio: [40, 28, 52] } as Record<Livello, [number, number, number]>,
+  ginocchioMax: { attenzione: 165, errore: 176 },
+  anca: { min: 95, max: 160 },
+  seduto: { ok: 35, attenzione: 60 },
+  spalle: { ok: 11, attenzione: 22, perGradoGambe: { ok: 0.22, attenzione: 0.38 } },
+  inclinazione: { avanzato: [56, 42, 68], intermedio: [45, 32, 58] } as Record<Livello, [number, number, number]>,
 };
 /** Durata mediana di una curva (da quando lo spigolo è caricato a quando si molla) oltre la quale l'arco è medio.
  *  Livello 7: arco corto 0,5-0,7 s, arco medio 0,9-2,3 s. La durata è più robusta della distanza tra curve,
@@ -76,6 +78,9 @@ export function riconosciArco(curve: Curva[]): Arco {
   if (cicli.length >= 2) return median(cicli) > SOGLIA_CICLO_MEDIO_S ? 'medio' : 'corto';
   return median(d) > SOGLIA_ARCO_MEDIO_S ? 'medio' : 'corto';
 }
+
+/** Inclinazione oltre la quale la misura è un errore di lettura (gambe o busto quasi orizzontali). */
+export const INCLINAZIONE_MAX_CREDIBILE = 85;
 
 export function soglie(arco: Arco) {
   return arco === 'medio' ? { ...SOGLIE, ...SOGLIE_ARCO_MEDIO } : SOGLIE;
@@ -129,36 +134,38 @@ function grade(x: number, ok: number, att: number): Esito {
   return x <= ok ? 'ok' : x <= att ? 'attenzione' : 'da correggere';
 }
 
-/** Punti 0-100 quando "meno è meglio": alla soglia ok = 80, alla soglia di attenzione = 55. */
+/** Punti 0-100 quando "meno è meglio": alla soglia ok = 75, alla soglia di attenzione = 50.
+ *  Valutazione rigida (12/12/2026): il 100 si prende solo sotto un quarto della soglia ok. */
 export function puntiBasso(x: number, ok: number, att: number): number {
   const v = Math.max(0, x);
-  // fino a metà della soglia "ok" è perfetto: le misure dal video non distinguono di più
-  if (v <= ok / 2) return 100;
-  if (v <= ok) return 100 - 20 * ((v - ok / 2) / (ok / 2));
-  if (v <= att) return 80 - 25 * ((v - ok) / (att - ok));
-  return Math.max(10, 55 - 35 * ((v - att) / (att - ok)));
+  // sotto un quarto della soglia "ok" la misura dal video non distingue di più
+  if (v <= ok / 4) return 100;
+  if (v <= ok) return 100 - 25 * ((v - ok / 4) / (ok * 0.75));
+  if (v <= att) return 75 - 25 * ((v - ok) / (att - ok));
+  return Math.max(5, 50 - 40 * ((v - att) / (att - ok)));
 }
 /** Spalle in bolla: più le gambe sono inclinate, più tolleranza sulle spalle. */
 export function puntiSpalle(spalle: number, gambe: number, arco: Arco = 'corto'): number {
   const { ok, attenzione, perGradoGambe: k } = soglie(arco).spalle;
   return puntiBasso(spalle, ok + k.ok * gambe, attenzione + k.attenzione * gambe);
 }
-/** Punti 0-100 quando "più è meglio". */
+/** Punti 0-100 quando "più è meglio": alla soglia ok = 75, al top = 100, alla soglia di attenzione = 50. */
 export function puntiAlto(x: number, ok: number, att: number, top = 2 * ok): number {
-  if (x >= ok) return Math.min(100, 80 + 20 * ((x - ok) / (top - ok)));
-  if (x >= att) return 55 + 25 * ((x - att) / (ok - att));
-  return Math.max(10, 55 - 35 * ((att - x) / (ok - att)));
+  if (x >= ok) return Math.min(100, 75 + 25 * ((x - ok) / (top - ok)));
+  if (x >= att) return 50 + 25 * ((x - att) / (ok - att));
+  return Math.max(5, 50 - 40 * ((att - x) / (ok - att)));
 }
-const esitoDa = (p: number): Esito => (p >= 80 ? 'ok' : p >= 55 ? 'attenzione' : 'da correggere');
+/** Esito di un criterio: "ok" solo da 80 in su, sotto 60 è da correggere. */
+const esitoDa = (p: number): Esito => (p >= 80 ? 'ok' : p >= 60 ? 'attenzione' : 'da correggere');
 
 /** La scala a 7 giudizi del maestro. */
 export const SCALA = [
-  { min: 95, nome: 'perfetto' },
-  { min: 85, nome: 'ottimo' },
-  { min: 75, nome: 'molto buono' },
-  { min: 65, nome: 'buono' },
-  { min: 55, nome: 'discreto' },
-  { min: 45, nome: 'sufficiente' },
+  { min: 97, nome: 'perfetto' },
+  { min: 90, nome: 'ottimo' },
+  { min: 82, nome: 'molto buono' },
+  { min: 72, nome: 'buono' },
+  { min: 62, nome: 'discreto' },
+  { min: 50, nome: 'sufficiente' },
   { min: 0, nome: 'insufficiente' },
 ];
 const valido = (x: unknown): x is number => typeof x === 'number' && Number.isFinite(x);
@@ -192,7 +199,7 @@ export function giudicaCurva(c: Curva, livello: Livello, arco: Arco = 'corto'): 
   const an = median(f.map((x) => x.anca));
   const pG = puntiBasso(gMax - 120, S.ginocchioMax.attenzione - 120, S.ginocchioMax.errore - 120);
   const fuori = an < S.anca.min ? S.anca.min - an : an > S.anca.max ? an - S.anca.max : 0;
-  const pA = fuori === 0 ? 90 : Math.max(10, 80 - fuori * 2.5);
+  const pA = fuori === 0 ? 90 : Math.max(5, 75 - fuori * 3);
   add('Posizione pronta', 'maestro', 'posizione', Math.min(pG, pA), `ginocchio fino a ${gMax.toFixed(0)}°, busto-coscia ${an.toFixed(0)}°`);
 
   const sp = Math.abs(c.apiceFrame.spalleIncl);
@@ -208,8 +215,12 @@ export function giudicaCurva(c: Curva, livello: Livello, arco: Arco = 'corto'): 
 
   // --- Le metriche degli sci (quelle di Carv), stimate dal corpo ---
   const incl = Math.abs(c.apiceFrame.gambeIncl);
+  // oltre 85° le gambe sarebbero sdraiate sulla neve: è un errore di lettura dello scheletro, non dello sciatore.
+  // Con la valutazione rigida il criterio peggiore pesa sul voto, quindi una misura impossibile non deve contare.
+  const inclAffidabile = incl <= INCLINAZIONE_MAX_CREDIBILE;
   const [iOk, iAtt, iTop] = S.inclinazione[livello];
-  add('Angolo di spigolo', 'sci', 'inclinazione', puntiAlto(incl, iOk, iAtt, iTop), `gambe inclinate di ${incl.toFixed(0)}° all'apice`);
+  add('Angolo di spigolo', 'sci', 'inclinazione', inclAffidabile ? puntiAlto(incl, iOk, iAtt, iTop) : null,
+    inclAffidabile ? `gambe inclinate di ${incl.toFixed(0)}° all'apice` : 'misura non affidabile in questa curva');
 
   const tib = median(f.map((x) => x.tibieDiff));
   add('Sci paralleli', 'sci', 'tibie', lato ? null : puntiBasso(tib, SOGLIE.tibie.ok, SOGLIE.tibie.attenzione),
@@ -220,8 +231,9 @@ export function giudicaCurva(c: Curva, livello: Livello, arco: Arco = 'corto'): 
     `ginocchio da ${Math.min(...ginocchi).toFixed(0)}° a ${gMax.toFixed(0)}°`);
 
   const ango = incl - Math.abs(c.apiceFrame.bustoIncl);
-  add('Angolazione', 'sci', 'angolazione', puntiAlto(ango, SOGLIE.angolazione.ok, SOGLIE.angolazione.attenzione),
-    `gambe ${ango >= 0 ? 'più' : 'meno'} inclinate del busto di ${Math.abs(ango).toFixed(0)}°`);
+  const angoAffidabile = inclAffidabile && Math.abs(c.apiceFrame.bustoIncl) <= INCLINAZIONE_MAX_CREDIBILE;
+  add('Angolazione', 'sci', 'angolazione', angoAffidabile ? puntiAlto(ango, SOGLIE.angolazione.ok, SOGLIE.angolazione.attenzione) : null,
+    angoAffidabile ? `gambe ${ango >= 0 ? 'più' : 'meno'} inclinate del busto di ${Math.abs(ango).toFixed(0)}°` : 'misura non affidabile in questa curva');
 
   return out;
 }
@@ -265,11 +277,13 @@ export function simmetria(curve: Curva[], giudizi: Giudizio[][]): { destra: numb
  * così gli allievi che usano Carv leggono numeri confrontabili.
  * Scala Carv (getcarv.com): sciatore medio ~100, mediana degli utenti Carv 115-120, intermedio 110-125,
  * esperto 125-140, professionista 140+.
- * Ancora: video di Michele dell'11/12/2026 (5 curve, arco medio) = 92 interno, Carv gli ha dato 156.
- * Sopra i 90 la scala sale più ripida: le misure dal video si saturano vicino al 100, mentre Carv distingue ancora.
+ * Prima ancora (11/12/2026): video di Michele = Carv 156. Dal 12/12/2026 la valutazione è molto più rigida
+ * (richiesta di Michele): il Livello 7 (dimostrazione nazionale, quasi perfetta) vale 75 interno = 140,
+ * la soglia dei professionisti; per andare oltre serve una sciata senza errori in ogni curva.
+ * Sopra gli 85 la scala sale più ripida: le misure dal video si saturano vicino al 100, mentre Carv distingue ancora.
  */
 export const ANCORE_CARV: [number, number][] = [
-  [0, 60], [40, 100], [55, 115], [70, 130], [82, 142], [92, 156], [100, 172],
+  [0, 60], [40, 100], [55, 115], [65, 127], [75, 140], [85, 153], [100, 172],
 ];
 export function scalaCarv(x: number): number {
   if (!valido(x)) return NaN;
@@ -295,15 +309,12 @@ export const CURVE_MINIME = 4;        // Carving Score valido
 export const CURVE_CLASSIFICA = 5;    // punteggio per la classifica con gli amici
 
 /**
- * Carving Score: 70% i criteri del maestro, 30% le metriche degli sci, sulla scala Carv.
+ * Carving Score: 70% i criteri del maestro, 30% le metriche degli sci, col criterio peggiore che pesa per il 25%, sulla scala Carv.
  * `base` è lo stesso punteggio su 0-100 (serve per il giudizio a 7 livelli).
  * È "valido" solo con almeno 4 curve analizzate: il video è la prova, niente punteggi gonfiati.
  */
 export function carvingScore(p: { gruppo: Gruppo; punti: number }[], nCurve: number) {
-  const m = avg(p.filter((x) => x.gruppo === 'maestro' && !Number.isNaN(x.punti)).map((x) => x.punti));
-  const s = avg(p.filter((x) => x.gruppo === 'sci' && !Number.isNaN(x.punti)).map((x) => x.punti));
-  const score = Number.isNaN(s) ? m : Number.isNaN(m) ? s : 0.7 * m + 0.3 * s;
-  const base = Math.round(score);
+  const base = Math.round(conAnelloDebole(p));
   const punti = scalaCarv(base);
   // senza curve non c'è punteggio: niente fascia, invece di bloccare l'app
   return { punti, base, fascia: fasciaCarv(punti), valido: nCurve >= CURVE_MINIME };
@@ -311,9 +322,21 @@ export function carvingScore(p: { gruppo: Gruppo; punti: number }[], nCurve: num
 
 /** Punteggio di una singola curva su 0-100, con lo stesso peso del Carving Score. */
 export function punteggioCurva(gs: Giudizio[]): number {
-  const v = (g: Gruppo) => avg(gs.filter((x) => x.gruppo === g).map((x) => x.punti).filter((x) => !Number.isNaN(x)));
+  return Math.round(conAnelloDebole(gs));
+}
+
+/** Quanto pesa il criterio peggiore sul voto (valutazione rigida): un errore grave non si nasconde nella media. */
+export const PESO_PEGGIORE = 0.25;
+
+/** 70% criteri del maestro + 30% sci, poi il criterio peggiore pesa per PESO_PEGGIORE. */
+export function conAnelloDebole(p: { gruppo: Gruppo; punti: number }[]): number {
+  const v = (g: Gruppo) => avg(p.filter((x) => x.gruppo === g && !Number.isNaN(x.punti)).map((x) => x.punti));
   const m = v('maestro'), s = v('sci');
-  return Math.round(Number.isNaN(s) ? m : Number.isNaN(m) ? s : 0.7 * m + 0.3 * s);
+  const media = Number.isNaN(s) ? m : Number.isNaN(m) ? s : 0.7 * m + 0.3 * s;
+  const tutti = p.map((x) => x.punti).filter((x) => !Number.isNaN(x));
+  if (!tutti.length || Number.isNaN(media)) return media;
+  const peggiore = Math.min(...tutti);
+  return peggiore < media ? (1 - PESO_PEGGIORE) * media + PESO_PEGGIORE * peggiore : media;
 }
 
 /**
