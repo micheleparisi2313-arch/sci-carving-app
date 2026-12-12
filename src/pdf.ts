@@ -34,7 +34,12 @@ const colorePunti = (p: number): [number, number, number] =>
 function seek(v: HTMLVideoElement, t: number): Promise<void> {
   return new Promise((res) => {
     const timer = setTimeout(res, 2500);
-    v.addEventListener('seeked', () => { clearTimeout(timer); setTimeout(res, 60); }, { once: true });
+    // Safari su iPhone segnala "seeked" prima di avere il fotogramma pronto: aspetto che venga presentato
+    const vv = v as HTMLVideoElement & { requestVideoFrameCallback?: (cb: () => void) => number };
+    v.addEventListener('seeked', () => {
+      clearTimeout(timer);
+      if (vv.requestVideoFrameCallback) { vv.requestVideoFrameCallback(() => res()); setTimeout(res, 250); } else setTimeout(res, 80);
+    }, { once: true });
     v.currentTime = t;
   });
 }
