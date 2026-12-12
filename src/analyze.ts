@@ -50,6 +50,7 @@ export async function analizza(
   tap: { x: number; y: number; t: number },
   onProgress: (p: number) => void,
   fps = 15,
+  onPosa?: (pts: Pose['pts'] | null) => void, // per mostrare i puntini del tronco mentre l'analisi procede
 ): Promise<Analisi> {
   await loadPose();
   const w = video.videoWidth, h = video.videoHeight;
@@ -106,6 +107,7 @@ export async function analizza(
     if (found) lost = 0; else lost++;
     const usable = found && bodyBox(found.pts).size >= dimMinima(w, h) && visib(found) >= 0.5;
     campioni.push({ t, pose: found, m: usable ? frameMetrics(found!.pts, found!.world) : null });
+    onPosa?.(found?.pts ?? null);
     onProgress((t - tap.t) / Math.max(0.001, end - tap.t));
     if (lost > fps * 2) break; // sciatore uscito dall'inquadratura per più di 2 secondi
   }

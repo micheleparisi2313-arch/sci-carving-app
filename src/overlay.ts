@@ -1,0 +1,112 @@
+// Disegno sopra il video: scheletro e, sempre in evidenza, i puntini dell'allineamento del tronco
+// (spalle e anche), con la linea delle spalle confrontata con l'orizzontale ("in bolla").
+// Lo stesso disegno serve per il lettore, per il video scaricato e per le immagini del referto PDF.
+
+import type { Analisi } from './analyze';
+import type { P2 } from './metrics';
+import { EDGES } from './pose';
+import { lineTilt } from './metrics';
+import { giudizio7, scalaCarv, type Giudizio } from './rules';
+
+/** Oltre questa distanza nel tempo un campione non vale più per il fotogramma mostrato. */
+export const TOLLERANZA_POSA_S = 0.25;
+
+/** Il campione con la postura più vicino all'istante `t` (entro la tolleranza). */
+export function posaVicina(a: Analisi, t: number): P2[] | null {
+  let best: Analisi['campioni'][number] | null = null;
+  for (const c of a.campioni) {
+    if (!c.pose) continue;
+    if (!best || Math.abs(c.t - t) < Math.abs(best.t - t)) best = c;
+  }
+  return best?.pose && Math.abs(best.t - t) <= TOLLERANZA_POSA_S ? best.pose.pts : null;
+}
+
+/** Colore della linea delle spalle: verde in bolla, arancio inclinata, rosso molto inclinata. */
+export function coloreSpalle(gradi: number): string {
+  const g = Math.abs(gradi);
+  return g <= 8 ? '#34c759' : g <= 18 ? '#ff9f0a' : '#ff3b30';
+}
+
+/**
+ * Disegna lo sciatore. `map` porta un punto del video (pixel) nel canvas.
+ * `k` = scala dei pixel (1 sul telefono, di più nel video esportato ad alta risoluzione).
+ */
+export function disegnaPosa(ctx: CanvasRenderingContext2D, p: P2[], map: (q: P2) => { x: number; y: number }, k = 1) {
+  const q = p.map(map);
+  // grandezza dello sciatore sullo schermo: spessori in proporzione, ma sempre ben visibili
+  const ys = q.slice(11, 29).map((z) => z.y);
+  const alto = Math.max(...ys) - Math.min(...ys);
+  const lw = Math.max(1.5 * k, Math.min(3 * k, alto / 60));
+  const rad = Math.max(2 * k, Math.min(4 * k, alto / 45));
+  ctx.save();
+  ctx.lineCap = 'round';
+
+  // scheletro
+  ctx.strokeStyle = 'rgba(255, 214, 10, .9)'; ctx.lineWidth = lw;
+  for (const [a, b] of EDGES) { ctx.beginPath(); ctx.moveTo(q[a].x, q[a].y); ctx.lineTo(q[b].x, q[b].y); ctx.stroke(); }
+  ctx.fillStyle = '#ff3b30';
+  for (let i = 25; i < 33; i++) { ctx.beginPath(); ctx.arc(q[i].x, q[i].y, rad * 0.8, 0, Math.PI * 2); ctx.fill(); }
+
+  // allineamento del tronco: spalle (11, 12) e anche (23, 24)
+  const ls = q[11], rs = q[12], lh = q[23], rh = q[24];
+  const sm = { x: (ls.x + rs.x) / 2, y: (ls.y + rs.y) / 2 }, hm = { x: (lh.x + rh.x) / 2, y: (lh.y + rh.y) / 2 };
+  const larg = Math.max(Math.hypot(rs.x - ls.x, rs.y - ls.y), alto * 0.18);
+  const tilt = lineTilt(p[11], p[12]);
+  // orizzontale di riferimento, tratteggiata: la "livella"
+  ctx.setLineDash([5 * k, 4 * k]); ctx.strokeStyle = 'rgba(255,255,255,.85)'; ctx.lineWidth = Math.max(1 * k, lw * 0.7);
+  ctx.beginPath(); ctx.moveTo(sm.x - larg * 0.9, sm.y); ctx.lineTo(sm.x + larg * 0.9, sm.y); ctx.stroke();
+  ctx.setLineDash([]);
+  // asse del busto (anche → spalle)
+  ctx.strokeStyle = 'rgba(255,255,255,.9)'; ctx.lineWidth = lw;
+  ctx.beginPath(); ctx.moveTo(hm.x, hm.y); ctx.lineTo(sm.x, sm.y); ctx.stroke();
+  // linea delle anche e linea delle spalle (colorata secondo la bolla)
+  ctx.strokeStyle = '#5ac8fa'; ctx.lineWidth = lw * 1.3;
+  ctx.beginPath(); ctx.moveTo(lh.x, lh.y); ctx.lineTo(rh.x, rh.y); ctx.stroke();
+  const col = coloreSpalle(tilt);
+  ctx.strokeStyle = col; ctx.lineWidth = lw * 1.6;
+  ctx.beginPath(); ctx.moveTo(ls.x, ls.y); ctx.lineTo(rs.x, rs.y); ctx.stroke();
+  // i puntini: grandi, con il bordo bianco, sempre sopra a tutto
+  const punto = (z: { x: number; y: number }, c: string, r: number) => {
+    ctx.beginPath(); ctx.arc(z.x, z.y, r, 0, Math.PI * 2); ctx.fillStyle = c; ctx.fill();
+    ctx.lineWidth = Math.max(1.2 * k, r * 0.35); ctx.strokeStyle = '#fff'; ctx.stroke();
+  };
+  const R = rad * 1.6;
+  punto(ls, col, R); punto(rs, col, R);
+  punto(lh, '#5ac8fa', R); punto(rh, '#5ac8fa', R);
+  punto(sm, '#fff', R * 0.6); punto(hm, '#fff', R * 0.6);
+  // gradi delle spalle accanto alla linea
+  const fs = Math.max(11 * k, Math.min(15 * k, alto / 9));
+  ctx.font = `600 ${fs}px "IBM Plex Mono", ui-monospace, monospace`;
+  const txt = `${Math.abs(tilt).toFixed(0)}°`;
+  const tx = Math.max(ls.x, rs.x) + R + 4 * k, ty = sm.y - R;
+  ctx.lineWidth = 3 * k; ctx.strokeStyle = 'rgba(0,0,0,.7)'; ctx.strokeText(txt, tx, ty);
+  ctx.fillStyle = col; ctx.fillText(txt, tx, ty);
+  ctx.restore();
+}
+
+const TINTA: Record<string, string> = { ok: '#7fd39b', attenzione: '#f0a94e', 'da correggere': '#f08273', 'non valutabile': '#9aa3a0' };
+
+/** Riquadro sopra il video: giudizio a 7 livelli e punti per ogni criterio della curva in corso. */
+export function pannello(ctx: CanvasRenderingContext2D, cw: number, ch: number, oy: number, sotto: boolean, i: number, lato: string, punti: number, gs: Giudizio[]) {
+  const righe = gs.filter((g) => g.esito !== 'non valutabile');
+  // video orizzontale: il pannello va nella banda nera sopra il video, più compatto, così non copre la sciata
+  const banda = oy > 150;
+  const rh = banda ? 17 : 19, h = 46 + righe.length * rh, w = Math.min(cw - 20, 300);
+  // in basso lascia spazio ai comandi del video
+  const x = 10, y = banda ? Math.max(6, oy - h - 6) : sotto ? Math.max(10, ch - h - 64) : 10;
+  ctx.fillStyle = 'rgba(15, 23, 20, 0.78)';
+  ctx.beginPath(); if (ctx.roundRect) ctx.roundRect(x, y, w, h, 10); else ctx.rect(x, y, w, h); ctx.fill(); // roundRect manca su Safari < 16.4
+  ctx.fillStyle = '#ffffff'; ctx.font = '600 14px "Instrument Sans", system-ui, sans-serif'; ctx.textAlign = 'left';
+  ctx.fillText(`Curva ${i + 1} a ${lato}`, x + 12, y + 22);
+  ctx.textAlign = 'right'; ctx.fillStyle = '#e0913a'; ctx.font = '600 14px "IBM Plex Mono", monospace';
+  ctx.fillText(`${giudizio7(punti)} ${scalaCarv(punti)}`, x + w - 12, y + 22);
+  ctx.strokeStyle = 'rgba(255,255,255,.18)'; ctx.beginPath(); ctx.moveTo(x + 12, y + 32); ctx.lineTo(x + w - 12, y + 32); ctx.stroke();
+  righe.forEach((g, k) => {
+    const yy = y + 50 + k * rh;
+    ctx.textAlign = 'left'; ctx.fillStyle = 'rgba(255,255,255,.88)'; ctx.font = '12px "Instrument Sans", system-ui, sans-serif';
+    ctx.fillText(g.voce, x + 12, yy);
+    ctx.textAlign = 'right'; ctx.fillStyle = TINTA[g.esito]; ctx.font = '500 12px "IBM Plex Mono", monospace';
+    ctx.fillText(`${giudizio7(g.punti)} ${g.punti}`, x + w - 12, yy);
+  });
+  ctx.textAlign = 'left';
+}

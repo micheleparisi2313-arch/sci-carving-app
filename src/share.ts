@@ -1,7 +1,11 @@
 // Crea una clip verticale da condividere: video, scheletro, Carving Score e nome dell'app.
 
 import type { Analisi } from './analyze';
-import { EDGES } from './pose';
+import { disegnaPosa, pannello, posaVicina } from './overlay';
+import type { Curva, Giudizio } from './rules';
+
+/** Per il video analizzato: i giudizi di ogni curva, mostrati nel riquadro mentre la curva scorre. */
+export type DatiCurve = { curve: Curva[]; perCurva: number[]; giudizi: Giudizio[][] };
 
 function pickMime(): string {
   const options = ['video/mp4;codecs=avc1', 'video/mp4', 'video/webm;codecs=vp9', 'video/webm'];
@@ -14,16 +18,23 @@ export async function creaClip(
   titolo: string,
   sottotitolo: string,
   onProgress: (p: number) => void,
+  dati?: DatiCurve,
+  nomeFile = 'sci-carving',
 ): Promise<File> {
   const mime = pickMime();
   if (!mime) throw new Error('Questo browser non può registrare la clip. Prova con Chrome o Safari aggiornati.');
   const vw = video.videoWidth, vh = video.videoHeight;
-  const scale = Math.min(1, 720 / vw);
-  const W = Math.round(vw * scale), H = Math.round(vh * scale);
+  // video orizzontale con i giudizi: il riquadro va in una banda sotto il video, così non copre la sciata
+  const orizzontale = !!dati && vw > vh;
+  const scale = Math.min(1, (orizzontale ? 960 : 720) / vw);
+  const W = Math.round(vw * scale), Hv = Math.round(vh * scale);
+  const k = Math.max(1, Math.min(W, Hv) / 400); // scala di spessori e scritte rispetto allo schermo del telefono
+  const righe = dati ? Math.max(0, ...dati.giudizi.map((g) => g.filter((x) => x.esito !== 'non valutabile').length)) : 0;
+  const banda = orizzontale ? Math.round((46 + righe * 19 + 20) * k) : 0;
+  const H = Hv + banda + ((Hv + banda) % 2); // dimensioni pari: le richiede il codificatore H.264
   const canvas = document.createElement('canvas');
   canvas.width = W; canvas.height = H;
   const ctx = canvas.getContext('2d')!;
-  const cs = analisi.campioni.filter((c) => c.pose);
   const t0 = analisi.campioni[0]?.t ?? 0;
   const t1 = analisi.campioni[analisi.campioni.length - 1]?.t ?? video.duration;
 
@@ -33,16 +44,28 @@ export async function creaClip(
   rec.ondataavailable = (e) => e.data.size && chunks.push(e.data);
   const stopped = new Promise<void>((r) => (rec.onstop = () => r()));
 
-  const fs = Math.round(W / 16);
+  const fs = Math.round(Math.min(W, Hv) / 16);
   const draw = () => {
-    ctx.drawImage(video, 0, 0, W, H);
+    if (banda) { ctx.fillStyle = '#0f1714'; ctx.fillRect(0, Hv, W, banda); }
+    ctx.drawImage(video, 0, 0, W, Hv);
     const t = video.currentTime;
-    let best: (typeof cs)[number] | null = null;
-    for (const c of cs) if (!best || Math.abs(c.t - t) < Math.abs(best.t - t)) best = c;
-    if (best?.pose && Math.abs(best.t - t) < 0.15) {
-      const p = best.pose.pts;
-      ctx.strokeStyle = '#ffd60a'; ctx.lineWidth = Math.max(2, W / 200);
-      for (const [a, b] of EDGES) { ctx.beginPath(); ctx.moveTo(p[a].x * scale, p[a].y * scale); ctx.lineTo(p[b].x * scale, p[b].y * scale); ctx.stroke(); }
+    // i puntini dell'allineamento del tronco, sempre
+    const pts = posaVicina(analisi, t);
+    if (pts) disegnaPosa(ctx, pts, (q) => ({ x: q.x * scale, y: q.y * scale }), k);
+    if (dati) {
+      const i = dati.curve.findIndex((c) => t >= c.inizio - 0.15 && t <= c.fine + 0.15);
+      if (i >= 0 && orizzontale) {
+        ctx.save(); ctx.translate(0, Hv); ctx.scale(k, k);
+        pannello(ctx, W / k, banda / k, 0, false, i, dati.curve[i].lato, dati.perCurva[i], dati.giudizi[i]);
+        ctx.restore();
+      } else if (i >= 0) {
+        const sotto = pts ? ((pts[23].y + pts[24].y) / 2) * scale < Hv / 2 : false;
+        ctx.save(); ctx.scale(k, k);
+        // il riquadro dei giudizi sta sotto il titolo, dal lato opposto allo sciatore
+        ctx.translate(0, sotto ? 0 : (fs * 3.2) / k);
+        pannello(ctx, W / k, Hv / k - (sotto ? 0 : (fs * 3.2) / k), 0, sotto, i, dati.curve[i].lato, dati.perCurva[i], dati.giudizi[i]);
+        ctx.restore();
+      }
     }
     const g = ctx.createLinearGradient(0, 0, 0, fs * 3.4);
     g.addColorStop(0, 'rgba(0,0,0,.65)'); g.addColorStop(1, 'rgba(0,0,0,0)');
@@ -71,7 +94,7 @@ export async function creaClip(
   await stopped;
   onProgress(1);
   const ext = mime.startsWith('video/mp4') ? 'mp4' : 'webm';
-  return new File(chunks, `sci-carving.${ext}`, { type: mime.split(';')[0] });
+  return new File(chunks, `${nomeFile}.${ext}`, { type: mime.split(';')[0] });
 }
 
 /** Condivide la clip (WhatsApp, Instagram...) o, se non si può, la scarica. */

@@ -1,7 +1,10 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { analizza, DURATA_MAX_S, FotogrammiNeri, type Analisi } from './analyze';
 import { convertiVideo, DURATA_MAX_CONVERSIONE_S } from './converti';
-import { EDGES, fotogrammaNero, loadPose } from './pose';
+import { fotogrammaNero, loadPose } from './pose';
+import { disegnaPosa, pannello, posaVicina } from './overlay';
+import { creaPdf, fotogrammiApice, scarica } from './pdf';
+import type { P2 } from './metrics';
 import { trovaCurve } from './turns';
 import { CURVE_CLASSIFICA, CURVE_MINIME, carvingScore, giudizio7, punteggioClassifica, punteggioCurva, giudicaCurva, giudicaRitmo, priorita, punteggi, riconosciArco, scalaCarv, simmetria, type Arco, type Esito, type Giudizio, type Livello } from './rules';
 import { aggiornaSkiIq, caricaStorico, salvaNelloStorico, type VoceStorico } from './storage';
@@ -46,10 +49,13 @@ export default function App() {
   const tentativoRef = useRef(0);
   const [storico, setStorico] = useState<VoceStorico[]>(caricaStorico);
   const [clip, setClip] = useState<{ stato: 'idle' | 'rec' | 'fatto'; p: number; msg?: string }>({ stato: 'idle', p: 0 });
+  // download: referto PDF e video analizzato, creati sul telefono
+  const [scarico, setScarico] = useState<{ cosa: 'pdf' | 'video' | null; p: number; msg?: string }>({ cosa: null, p: 0 });
   const videoRef = useRef<HTMLVideoElement>(null);
   const overlayRef = useRef<HTMLCanvasElement>(null);
   const refertoRef = useRef<HTMLElement>(null);
   const stageRef = useRef<HTMLElement>(null);
+  const posaLive = useRef<P2[] | null>(null);
 
   useEffect(() => { scrivi('livello', livello); }, [livello]);
   useEffect(() => { scrivi('arco', sceltaArco); }, [sceltaArco]);
@@ -90,25 +96,14 @@ export default function App() {
         ctx.fillStyle = '#e0913a';
         ctx.beginPath(); ctx.arc(ox + tap.x * s, oy + tap.y * s, 4, 0, Math.PI * 2); ctx.fill();
       }
+      const map = (q: { x: number; y: number }) => ({ x: ox + q.x * s, y: oy + q.y * s });
+      // durante l'analisi: i puntini sul fotogramma che il programma sta leggendo in quel momento
+      if (fase === 'analisi' && posaLive.current) disegnaPosa(ctx, posaLive.current, map);
       if (fase === 'referto' && analisi) {
-        const cs = analisi.campioni;
-        let best = null as (typeof cs)[number] | null;
-        for (const x of cs) if (!best || Math.abs(x.t - v.currentTime) < Math.abs(best.t - v.currentTime)) best = x;
-        let skierY = NaN;
-        if (best?.pose && Math.abs(best.t - v.currentTime) < 0.15) {
-          const p = best.pose.pts;
-          skierY = oy + ((p[23].y + p[24].y) / 2) * s;
-          // spessori in proporzione allo sciatore: uno sciatore piccolo non viene coperto dai pallini
-          const body = p.slice(11, 29).map((q) => q.y);
-          const alto = (Math.max(...body) - Math.min(...body)) * s;
-          const lw = Math.max(1.5, Math.min(3, alto / 60)), rad = Math.max(1.5, Math.min(3.5, alto / 50));
-          ctx.strokeStyle = '#ffd60a'; ctx.lineWidth = lw; ctx.lineCap = 'round';
-          for (const [a, b] of EDGES) {
-            ctx.beginPath(); ctx.moveTo(ox + p[a].x * s, oy + p[a].y * s); ctx.lineTo(ox + p[b].x * s, oy + p[b].y * s); ctx.stroke();
-          }
-          ctx.fillStyle = '#ff3b30';
-          for (let i = 11; i < 33; i++) { ctx.beginPath(); ctx.arc(ox + p[i].x * s, oy + p[i].y * s, rad, 0, Math.PI * 2); ctx.fill(); }
-        }
+        // i puntini dell'allineamento del tronco restano sempre sopra il video
+        const pts = posaVicina(analisi, v.currentTime);
+        const skierY = pts ? oy + ((pts[23].y + pts[24].y) / 2) * s : NaN;
+        if (pts) disegnaPosa(ctx, pts, map);
         // giudizi in tempo reale sulla curva in corso
         if (referto) {
           const t = v.currentTime;
@@ -222,7 +217,7 @@ export default function App() {
     }
     fileRef.current = f; tentativoRef.current = 0; setDettaglio('');
     cambiaUrl(URL.createObjectURL(f)); setNome(f.name); setEsempio(false); setStatoVideo('carico');
-    setTap(null); setAnalisi(null); setErrore(null); setClip({ stato: 'idle', p: 0 }); setFase('tocco');
+    setTap(null); setAnalisi(null); setErrore(null); setClip({ stato: 'idle', p: 0 }); setScarico({ cosa: null, p: 0 }); setFase('tocco');
     loadPose().catch(() => { /* riprovo quando parte l'analisi */ }); // il modello si scarica mentre si sceglie il momento
     setTimeout(() => stageRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' }), 200);
   }
@@ -236,7 +231,7 @@ export default function App() {
       fileRef.current = null;
       setAnalisi(a); setEsempio(true); setStatoVideo('carico'); setNome('Referto di esempio');
       setTap({ x: 0, y: 0, t: a.campioni[0]?.t ?? 0 });
-      cambiaUrl(`${import.meta.env.BASE_URL}esempio/esempio.mp4`); setClip({ stato: 'idle', p: 0 }); setFase('referto');
+      cambiaUrl(`${import.meta.env.BASE_URL}esempio/esempio.mp4`); setClip({ stato: 'idle', p: 0 }); setScarico({ cosa: null, p: 0 }); setFase('referto');
       setTimeout(() => refertoRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' }), 150);
     } catch (err) {
       setErrore(`Non riesco ad aprire l'esempio: ${err instanceof Error ? err.message : String(err)}. Controlla la connessione.`);
@@ -262,7 +257,8 @@ export default function App() {
     setFase('analisi'); setProgress(0); setErrore(null); setInizioAnalisi(performance.now());
     const lock = await schermoAcceso();
     try {
-      const a = await analizza(videoRef.current, tap, setProgress);
+      posaLive.current = null;
+      const a = await analizza(videoRef.current, tap, setProgress, undefined, (pts) => { posaLive.current = pts; });
       setAnalisi(a); setFase('referto');
       videoRef.current.currentTime = tap.t;
       const curve = trovaCurve(a.campioni);
@@ -310,6 +306,43 @@ export default function App() {
       setClip({ stato: 'fatto', p: 1, msg: esito === 'condivisa' ? 'Clip condivisa.' : 'Clip salvata nei download.' });
     } catch (err) {
       setClip({ stato: 'idle', p: 0, msg: err instanceof Error ? err.message : String(err) });
+    }
+  }
+
+  async function scaricaPdf() {
+    const v = videoRef.current;
+    if (!v || !analisi || !referto || scarico.cosa) return;
+    setScarico({ cosa: 'pdf', p: 0 });
+    try {
+      // un fotogramma all'apice di ogni curva (al massimo 12), con i puntini del tronco
+      const curve = referto.curve.slice(0, 12);
+      const foto = await fotogrammiApice(v, analisi, curve.map((c) => c.apice));
+      const f = await creaPdf({
+        nome: esempio ? 'Referto di esempio' : nome || 'video', data: new Date(), livello, arco: referto.arco,
+        score: referto.score, classifica: referto.classifica, curve: referto.curve, perCurva: referto.perCurva,
+        giudizi: referto.giudizi, punti: referto.punti, top: referto.top, ritmo: referto.ritmo, simm: referto.simm,
+      }, foto.map((x, i) => ({ ...x, didascalia: `Curva ${i + 1} a ${curve[i].lato} · ${giudizio7(referto.perCurva[i])} ${scalaCarv(referto.perCurva[i])}` })));
+      scarica(f);
+      setScarico({ cosa: null, p: 1, msg: `Referto salvato: ${f.name}` });
+    } catch (err) {
+      setScarico({ cosa: null, p: 0, msg: `Non riesco a creare il PDF: ${err instanceof Error ? err.message : String(err)}` });
+    }
+  }
+
+  async function scaricaVideo() {
+    const v = videoRef.current;
+    if (!v || !analisi || !referto || scarico.cosa) return;
+    setScarico({ cosa: 'video', p: 0 });
+    try {
+      const f = await creaClip(v, analisi, `Carving Score ${referto.score.punti}`,
+        `${referto.score.fascia} · ${giudizio7(referto.score.base)} · ${referto.curve.length} ${referto.curve.length === 1 ? 'curva' : 'curve'}`,
+        (p) => setScarico({ cosa: 'video', p }),
+        { curve: referto.curve, perCurva: referto.perCurva, giudizi: referto.giudizi },
+        `video-analizzato-sci-carving-${new Date().toISOString().slice(0, 10)}`);
+      scarica(f);
+      setScarico({ cosa: null, p: 1, msg: `Video salvato: ${f.name}` });
+    } catch (err) {
+      setScarico({ cosa: null, p: 0, msg: `Non riesco a creare il video: ${err instanceof Error ? err.message : String(err)}` });
     }
   }
 
@@ -463,7 +496,19 @@ export default function App() {
                 {referto.simm && <p>Simmetria <b style={{ color: COLORE[referto.simm.esito] }}>{referto.simm.esito}</b><small>destra {referto.simm.destra}, sinistra {referto.simm.sinistra}</small></p>}
               </div>
 
-              <button className="share" disabled={clip.stato === 'rec'} onClick={faiClip}>
+              <h3>Scarica</h3>
+              <div className="scarica">
+                <button disabled={!!scarico.cosa || clip.stato === 'rec'} onClick={scaricaPdf}>
+                  {scarico.cosa === 'pdf' ? 'Preparo il PDF…' : 'Referto PDF'}
+                </button>
+                <button disabled={!!scarico.cosa || clip.stato === 'rec'} onClick={scaricaVideo}>
+                  {scarico.cosa === 'video' ? `Preparo il video, ${Math.round(scarico.p * 100)}%` : 'Video analizzato'}
+                </button>
+              </div>
+              <p className="note">{scarico.msg ?? "Il PDF ha punteggi, correzioni, curva per curva e i fotogrammi chiave. Il video ha i puntini del tronco e i giudizi di ogni curva. Tutto creato qui sul telefono: niente viene caricato online."}</p>
+              {scarico.cosa === 'video' && <p className="sub">Il video si registra mentre scorre: tieni l'app aperta.</p>}
+
+              <button className="share" disabled={clip.stato === 'rec' || !!scarico.cosa} onClick={faiClip}>
                 {clip.stato === 'rec' ? `Preparo la clip, ${Math.round(clip.p * 100)}%` : 'Crea la clip da condividere'}
               </button>
               {clip.msg && <p className="sub">{clip.msg}</p>}
@@ -485,7 +530,7 @@ export default function App() {
                   </button>
                 ))}
               </div>
-              <p className="note">Prototipo: le misure sono stime dal video e dipendono dall'angolo di ripresa. Le soglie sono tarate dal maestro sul livello 7.</p>
+              <p className="note">Prototipo: le misure sono stime dal video e dipendono dall'angolo di ripresa. Valutazione rigida: le soglie sono tarate dal maestro sul livello 7.</p>
             </>
           )}
         </section>
@@ -581,31 +626,4 @@ function fit(v: HTMLVideoElement, w: number, h: number) {
   const vw = v.videoWidth || 1, vh = v.videoHeight || 1;
   const s = Math.min(w / vw, h / vh);
   return { s, ox: (w - vw * s) / 2, oy: (h - vh * s) / 2 };
-}
-
-const TINTA: Record<string, string> = { ok: '#7fd39b', attenzione: '#f0a94e', 'da correggere': '#f08273', 'non valutabile': '#9aa3a0' };
-
-/** Riquadro sopra il video: giudizio a 7 livelli e punti per ogni criterio della curva in corso. */
-function pannello(ctx: CanvasRenderingContext2D, cw: number, ch: number, oy: number, sotto: boolean, i: number, lato: string, punti: number, gs: Giudizio[]) {
-  const righe = gs.filter((g) => g.esito !== 'non valutabile');
-  // video orizzontale: il pannello va nella banda nera sopra il video, più compatto, così non copre la sciata
-  const banda = oy > 150;
-  const rh = banda ? 17 : 19, h = 46 + righe.length * rh, w = Math.min(cw - 20, 300);
-  // in basso lascia spazio ai comandi del video
-  const x = 10, y = banda ? Math.max(6, oy - h - 6) : sotto ? Math.max(10, ch - h - 64) : 10;
-  ctx.fillStyle = 'rgba(15, 23, 20, 0.78)';
-  ctx.beginPath(); if (ctx.roundRect) ctx.roundRect(x, y, w, h, 10); else ctx.rect(x, y, w, h); ctx.fill(); // roundRect manca su Safari < 16.4
-  ctx.fillStyle = '#ffffff'; ctx.font = '600 14px "Instrument Sans", system-ui, sans-serif'; ctx.textAlign = 'left';
-  ctx.fillText(`Curva ${i + 1} a ${lato}`, x + 12, y + 22);
-  ctx.textAlign = 'right'; ctx.fillStyle = '#e0913a'; ctx.font = '600 14px "IBM Plex Mono", monospace';
-  ctx.fillText(`${giudizio7(punti)} ${scalaCarv(punti)}`, x + w - 12, y + 22);
-  ctx.strokeStyle = 'rgba(255,255,255,.18)'; ctx.beginPath(); ctx.moveTo(x + 12, y + 32); ctx.lineTo(x + w - 12, y + 32); ctx.stroke();
-  righe.forEach((g, k) => {
-    const yy = y + 50 + k * rh;
-    ctx.textAlign = 'left'; ctx.fillStyle = 'rgba(255,255,255,.88)'; ctx.font = '12px "Instrument Sans", system-ui, sans-serif';
-    ctx.fillText(g.voce, x + 12, yy);
-    ctx.textAlign = 'right'; ctx.fillStyle = TINTA[g.esito]; ctx.font = '500 12px "IBM Plex Mono", monospace';
-    ctx.fillText(`${giudizio7(g.punti)} ${g.punti}`, x + w - 12, yy);
-  });
-  ctx.textAlign = 'left';
 }

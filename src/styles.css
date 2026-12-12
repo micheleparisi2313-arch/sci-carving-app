@@ -192,3 +192,6 @@ td { font-family: var(--mono); }
 .stage-avviso button { width: auto; justify-self: start; }
 .stage-avviso .progress { margin: 2px 0; }
 .stage-avviso .dettaglio { font: 400 11px/1.4 var(--mono, monospace); opacity: .7; word-break: break-word; }
+/* download del referto: due bottoni affiancati */
+.scarica { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 8px; }
+.scarica button { background: var(--abete); color: var(--on-primary); }
