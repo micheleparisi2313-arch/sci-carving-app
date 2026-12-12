@@ -190,3 +190,5 @@ td { font-family: var(--mono); }
   color: #fff; font: 400 14px/1.45 var(--body); display: grid; gap: 8px; }
 .stage-avviso p { margin: 0; }
 .stage-avviso button { width: auto; justify-self: start; }
+.stage-avviso .progress { margin: 2px 0; }
+.stage-avviso .dettaglio { font: 400 11px/1.4 var(--mono, monospace); opacity: .7; word-break: break-word; }

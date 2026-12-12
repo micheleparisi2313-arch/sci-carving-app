@@ -1,6 +1,6 @@
 // Analisi del video: segue lo sciatore toccato dall'utente e misura ogni fotogramma.
 
-import { bodyBox, detectIn, fotogrammaNero, loadPose, type Pose } from './pose';
+import { bodyBox, detectIn, fotogrammaNero, loadPose, ultimoRitaglioNero, type Pose } from './pose';
 import { frameMetrics } from './metrics';
 import type { Campione } from './turns';
 
@@ -31,6 +31,9 @@ function seek(video: HTMLVideoElement, t: number): Promise<void> {
     video.currentTime = t;
   });
 }
+
+/** Il browser mostra il video ma i fotogrammi letti sono neri: va convertito. */
+export class FotogrammiNeri extends Error {}
 
 /** Quanti secondi di sciata analizzare al massimo: bastano per 8-15 curve e tengono l'attesa sotto controllo. */
 export const DURATA_MAX_S = 25;
@@ -68,7 +71,7 @@ export async function analizza(
     video.pause();
     await grab(tap.t);
     if (!video.videoWidth || fotogrammaNero(video))
-      throw new Error("Il browser mostra il video nero e non riesco a leggere i fotogrammi. Succede con i video HEVC/HDR dell'iPhone aperti su computer o Android: apri l'app dall'iPhone con Safari, oppure sull'iPhone imposta Fotocamera > Formati > Più compatibile e disattiva Video HDR.");
+      throw new FotogrammiNeri("Il browser mostra il video nero e non riesco a leggere i fotogrammi, nemmeno dopo averlo convertito. Prova a scegliere di nuovo il video o ad aggiornare il browser.");
   }
   let prev: { cx: number; cy: number; size: number } | null = null;
   let best = Infinity;
@@ -79,6 +82,8 @@ export async function analizza(
     const d = Math.hypot(b.cx - tap.x, b.cy - tap.y);
     if (d < b.size * 0.8 && d < best) { best = d; prev = b; }
   }
+  // ritaglio nero: il browser mostra il video ma non lo lascia leggere (va convertito)
+  if (!prev && ultimoRitaglioNero()) throw new FotogrammiNeri('Il browser non riesce a leggere i fotogrammi di questo video, nemmeno dopo averlo convertito. Prova a scegliere di nuovo il video o ad aggiornare il browser.');
   if (!prev) throw new Error('Non trovo lo sciatore nel punto toccato. Tocca il centro del corpo, in un momento in cui si vede bene e intero. Se nel video è molto piccolo o lontano, il programma non riesce a leggerne la postura: serve una ripresa più vicina (sciatore alto almeno un terzo dello schermo, vedi "Come filmare").');
 
   // 2. inseguimento in avanti dal momento toccato

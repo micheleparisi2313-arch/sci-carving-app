@@ -44,6 +44,19 @@ export function fotogrammaNero(v: HTMLVideoElement): boolean {
   } catch { return false; }
 }
 
+/** true se l'ultimo ritaglio passato al modello era tutto nero (fotogramma non leggibile). */
+export function ultimoRitaglioNero(): boolean {
+  if (!crop.width || !crop.height) return false;
+  try {
+    sonda.width = 32; sonda.height = 32;
+    const ctx = sonda.getContext('2d', { willReadFrequently: true })!;
+    ctx.drawImage(crop, 0, 0, 32, 32);
+    const d = ctx.getImageData(0, 0, 32, 32).data;
+    for (let i = 0; i < d.length; i += 4) if (d[i] >= 12 || d[i + 1] >= 12 || d[i + 2] >= 12) return false;
+    return true;
+  } catch { return false; }
+}
+
 /** Cerca la postura dentro un riquadro del fotogramma, ingrandito a `size` pixel. */
 export function detectIn(src: CanvasImageSource, w: number, h: number, box: Box, size = 384): Pose | null {
   const x0 = Math.max(0, Math.floor(box.x0)), y0 = Math.max(0, Math.floor(box.y0));

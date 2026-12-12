@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { analizza, DURATA_MAX_S, type Analisi } from './analyze';
+import { analizza, DURATA_MAX_S, FotogrammiNeri, type Analisi } from './analyze';
+import { convertiVideo, DURATA_MAX_CONVERSIONE_S } from './converti';
 import { EDGES, fotogrammaNero, loadPose } from './pose';
 import { trovaCurve } from './turns';
 import { CURVE_CLASSIFICA, CURVE_MINIME, carvingScore, giudizio7, punteggioClassifica, punteggioCurva, giudicaCurva, giudicaRitmo, priorita, punteggi, riconosciArco, scalaCarv, simmetria, type Arco, type Esito, type Giudizio, type Livello } from './rules';
@@ -36,7 +37,13 @@ export default function App() {
   const [durata, setDurata] = useState(1);
   // stato del video caricato: 'pronto' = si vede un fotogramma, 'fermo' = il browser non lo mostra da solo,
   // 'illeggibile' = il browser non sa decodificare il video (tipico dei video HEVC dell'iPhone su PC/Android)
-  const [statoVideo, setStatoVideo] = useState<'carico' | 'pronto' | 'fermo' | 'illeggibile'>('carico');
+  const [statoVideo, setStatoVideo] = useState<'carico' | 'pronto' | 'fermo' | 'converto' | 'illeggibile'>('carico');
+  const [conversione, setConversione] = useState<{ p: number; metodo: string }>({ p: 0, metodo: '' });
+  const [dettaglio, setDettaglio] = useState('');
+  // il file scelto e i tentativi fatti per mostrarlo: 0 = file così com'è, 1 = stesso file dichiarato come mp4,
+  // 2 = video convertito sul telefono in un MP4 H.264 che ogni browser legge
+  const fileRef = useRef<File | null>(null);
+  const tentativoRef = useRef(0);
   const [storico, setStorico] = useState<VoceStorico[]>(caricaStorico);
   const [clip, setClip] = useState<{ stato: 'idle' | 'rec' | 'fatto'; p: number; msg?: string }>({ stato: 'idle', p: 0 });
   const videoRef = useRef<HTMLVideoElement>(null);
@@ -130,8 +137,57 @@ export default function App() {
     window.setTimeout(() => {
       if (videoRef.current !== v || v.currentSrc !== src) return;
       const stato = diagnosi(v);
-      setStatoVideo((s) => (s === 'pronto' && stato !== 'illeggibile' ? s : stato));
+      if (stato === 'illeggibile') return nonLeggibile(v, src);
+      setStatoVideo((s) => (s === 'pronto' || s === 'converto' || s === 'illeggibile' ? s : stato));
     }, 2500);
+  }
+
+  /** Il video attuale non si legge: passo al tentativo successivo, fino alla conversione sul telefono. */
+  function nonLeggibile(v: HTMLVideoElement | null, src: string) {
+    const f = fileRef.current;
+    if (!v || esempio || !f || (src && v.currentSrc && v.currentSrc !== src)) return;
+    const err = v.error ? `errore ${v.error.code}${v.error.message ? ` ${v.error.message}` : ''}` : 'nessun errore';
+    setDettaglio(`${f.type || 'tipo ?'} · ${(f.size / 1e6).toFixed(1)} MB · ${err} · ${v.videoWidth}x${v.videoHeight} · stato ${v.readyState}`);
+    if (tentativoRef.current === 0) {
+      tentativoRef.current = 1;
+      setStatoVideo('carico');
+      cambiaUrl(URL.createObjectURL(new Blob([f], { type: 'video/mp4' })));
+    } else if (tentativoRef.current === 1) {
+      void converti();
+    } else if (tentativoRef.current >= 2) {
+      setStatoVideo('illeggibile');
+    }
+  }
+
+  function cambiaUrl(nuovo: string | null) {
+    const vecchio = url;
+    setUrl(nuovo);
+    // libero la memoria del vecchio video quando il nuovo è già al suo posto
+    if (vecchio?.startsWith('blob:')) setTimeout(() => URL.revokeObjectURL(vecchio), 2000);
+  }
+
+  /** Converte il video sul telefono (HEVC/HDR → MP4 H.264 720p) e lo rimette nel lettore. */
+  async function converti(): Promise<boolean> {
+    const f = fileRef.current;
+    if (!f || tentativoRef.current >= 2) return false;
+    tentativoRef.current = 2;
+    setStatoVideo('converto'); setConversione({ p: 0, metodo: '' });
+    const lock = await schermoAcceso();
+    try {
+      const b = await convertiVideo(f, (p, metodo) => setConversione({ p, metodo }));
+      if (fileRef.current !== f) return false; // nel frattempo è stato scelto un altro video
+      setStatoVideo('carico');
+      cambiaUrl(URL.createObjectURL(b));
+      return true;
+    } catch (err) {
+      if (fileRef.current === f) {
+        setDettaglio((d) => `${d}${d ? ' · ' : ''}${err instanceof Error ? err.message : String(err)}`);
+        setStatoVideo('illeggibile');
+      }
+      return false;
+    } finally {
+      lock?.release().catch(() => { /* già rilasciato */ });
+    }
   }
 
   function videoPronto(v: HTMLVideoElement) {
@@ -144,22 +200,28 @@ export default function App() {
     if (!v) return;
     v.muted = true;
     const t = v.currentTime || 0.05;
-    const ferma = () => { v.pause(); try { v.currentTime = t; } catch { /* ignore */ } window.setTimeout(() => setStatoVideo(diagnosi(v)), 600); };
+    // se anche dopo il tocco il video resta nero, lo converto
+    const verifica = () => { const d = diagnosi(v); if (d === 'pronto') setStatoVideo('pronto'); else nonLeggibileDopoTocco(v); };
+    const ferma = () => { v.pause(); try { v.currentTime = t; } catch { /* ignore */ } window.setTimeout(verifica, 800); };
     const p = v.play();
-    if (p && typeof p.then === 'function') p.then(ferma, () => setStatoVideo(diagnosi(v))); else ferma();
+    if (p && typeof p.then === 'function') p.then(ferma, () => window.setTimeout(verifica, 300)); else ferma();
+  }
+
+  function nonLeggibileDopoTocco(v: HTMLVideoElement) {
+    if (esempio || !fileRef.current) { setStatoVideo(diagnosi(v)); return; }
+    if (tentativoRef.current < 2) { tentativoRef.current = 1; nonLeggibile(v, ''); } else setStatoVideo('illeggibile');
   }
 
   function scegliFile(f: File | undefined) {
     if (!f) return;
     // un file che non è un video (foto, documento) darebbe il messaggio sbagliato sui video HEVC
     if (!/^video\//.test(f.type) && !/\.(mov|mp4|m4v|webm|3gp|avi|mkv)$/i.test(f.name)) {
-      if (url && !esempio) URL.revokeObjectURL(url.split('#')[0]);
-      setUrl(null); setAnalisi(null); setTap(null); setFase('scelta');
+      fileRef.current = null;
+      cambiaUrl(null); setAnalisi(null); setTap(null); setFase('scelta');
       setErrore('Il file scelto non è un video. Scegli un video della sciata (.mp4 o .mov).'); return;
     }
-    if (url && !esempio) URL.revokeObjectURL(url.split('#')[0]);
-    // "#t=0.001" chiede al browser (soprattutto Safari su iPhone) di preparare subito il primo fotogramma
-    setUrl(`${URL.createObjectURL(f)}#t=0.001`); setNome(f.name); setEsempio(false); setStatoVideo('carico');
+    fileRef.current = f; tentativoRef.current = 0; setDettaglio('');
+    cambiaUrl(URL.createObjectURL(f)); setNome(f.name); setEsempio(false); setStatoVideo('carico');
     setTap(null); setAnalisi(null); setErrore(null); setClip({ stato: 'idle', p: 0 }); setFase('tocco');
     loadPose().catch(() => { /* riprovo quando parte l'analisi */ }); // il modello si scarica mentre si sceglie il momento
     setTimeout(() => stageRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' }), 200);
@@ -171,10 +233,10 @@ export default function App() {
       const r = await fetch(`${import.meta.env.BASE_URL}esempio/esempio.json`);
       if (!r.ok) throw new Error(`esempio non trovato (${r.status})`);
       const a = (await r.json()) as Analisi;
-      if (url && !esempio) URL.revokeObjectURL(url.split('#')[0]);
+      fileRef.current = null;
       setAnalisi(a); setEsempio(true); setStatoVideo('carico'); setNome('Referto di esempio');
       setTap({ x: 0, y: 0, t: a.campioni[0]?.t ?? 0 });
-      setUrl(`${import.meta.env.BASE_URL}esempio/esempio.mp4`); setClip({ stato: 'idle', p: 0 }); setFase('referto');
+      cambiaUrl(`${import.meta.env.BASE_URL}esempio/esempio.mp4`); setClip({ stato: 'idle', p: 0 }); setFase('referto');
       setTimeout(() => refertoRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' }), 150);
     } catch (err) {
       setErrore(`Non riesco ad aprire l'esempio: ${err instanceof Error ? err.message : String(err)}. Controlla la connessione.`);
@@ -192,9 +254,11 @@ export default function App() {
     setTap({ x, y, t: v.currentTime });
   }
 
-  async function avvia() {
+  async function avvia(scelto = tap) {
+    const tap = scelto;
     if (!tap || !videoRef.current) return;
-    if (statoVideo === 'illeggibile') { setErrore(MSG_ILLEGGIBILE); return; }
+    if (statoVideo === 'illeggibile' || statoVideo === 'converto') return;
+    let riprova = false;
     setFase('analisi'); setProgress(0); setErrore(null); setInizioAnalisi(performance.now());
     const lock = await schermoAcceso();
     try {
@@ -210,9 +274,29 @@ export default function App() {
       if (curve.length && Number.isFinite(sc.punti)) setStorico(salvaNelloStorico({ data: new Date().toISOString(), nome, curve: curve.length, score: sc.punti, scala: 'carv', valido: sc.valido, classifica: cl ?? undefined, punti: p }));
       setTimeout(() => refertoRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' }), 150);
     } catch (err) {
-      setErrore(err instanceof Error ? err.message : String(err)); setFase('tocco');
+      // fotogrammi neri: il browser mostra il video ma non lo lascia leggere (succede con l'HDR dell'iPhone).
+      // Lo converto e riparto da solo dallo stesso punto.
+      riprova = err instanceof FotogrammiNeri && !!fileRef.current && tentativoRef.current < 2;
+      if (!riprova) { setErrore(err instanceof Error ? err.message : String(err)); }
+      setFase('tocco');
     } finally {
       lock?.release().catch(() => { /* già rilasciato */ });
+    }
+    if (riprova) {
+      const v = videoRef.current!;
+      const w0 = v.videoWidth || 1, h0 = v.videoHeight || 1;
+      if (!(await converti())) return;
+      const pronto = await new Promise<boolean>((res) => {
+        const ok = () => { pulisci(); res(v.videoWidth > 0); };
+        const ko = () => { pulisci(); res(false); };
+        const pulisci = () => { v.removeEventListener('loadedmetadata', ok); v.removeEventListener('error', ko); clearTimeout(t); };
+        const t = setTimeout(ko, 15000);
+        v.addEventListener('loadedmetadata', ok); v.addEventListener('error', ko);
+      });
+      if (!pronto) { setStatoVideo('illeggibile'); return; }
+      const nuovo = { x: (tap.x * v.videoWidth) / w0, y: (tap.y * v.videoHeight) / h0, t: Math.min(tap.t, DURATA_MAX_CONVERSIONE_S - 1) };
+      setTap(nuovo); setStatoVideo('pronto');
+      await avvia(nuovo);
     }
   }
 
@@ -281,7 +365,7 @@ export default function App() {
           <div className="stage">
             <video ref={videoRef} src={url} onLoadedMetadata={(e) => mostraPrimoFotogramma(e.currentTarget)}
               onLoadedData={(e) => videoPronto(e.currentTarget)} onSeeked={(e) => videoPronto(e.currentTarget)}
-              onError={() => setStatoVideo('illeggibile')}
+              onError={(e) => nonLeggibile(e.currentTarget, e.currentTarget.currentSrc)}
               playsInline controls={fase !== 'tocco'} muted preload="auto" />
             <canvas ref={overlayRef} className={fase === 'tocco' ? 'tap' : 'over'} onPointerDown={tocca} />
             {fase === 'tocco' && (statoVideo === 'pronto' || statoVideo === 'carico') && <span className="stage-hint">{tap ? 'Sciatore scelto' : 'Tocca lo sciatore'}</span>}
@@ -291,10 +375,18 @@ export default function App() {
                 <button onClick={sbloccaVideo}>Mostra il video</button>
               </div>
             )}
+            {statoVideo === 'converto' && (
+              <div className="stage-avviso" aria-live="polite">
+                <p><b>Preparo il video, {Math.round(conversione.p * 100)}%</b></p>
+                <div className="progress"><div style={{ width: `${Math.round(conversione.p * 100)}%` }} /></div>
+                <p>Questo video (HEVC/HDR dell'iPhone) va convertito per l'analisi. Lo faccio qui sul telefono, una volta sola{conversione.metodo === 'compatibile' ? ': in modalità compatibile ci vuole qualche minuto' : ''}. Tieni l'app aperta.</p>
+              </div>
+            )}
             {statoVideo === 'illeggibile' && (
               <div className="stage-avviso">
-                <p><b>Questo browser non riesce a leggere il video.</b></p>
+                <p><b>Non riesco a leggere questo video.</b></p>
                 <p>{MSG_ILLEGGIBILE}</p>
+                {dettaglio && <p className="dettaglio">Dettagli per Michele: {dettaglio}</p>}
               </div>
             )}
           </div>
@@ -305,7 +397,7 @@ export default function App() {
               <p className="hint">Scorri fino a quando lo sciatore si vede bene e intero, poi <b>toccalo</b>. L'analisi parte da quel momento e dura al massimo {DURATA_MAX_S} secondi di video.</p>
               {errore && <p className="err">{errore}</p>}
               <div className="azione">
-                <button disabled={!tap} onClick={avvia}>{tap ? 'Analizza la sciata' : 'Prima tocca lo sciatore'}</button>
+                <button disabled={!tap || statoVideo === 'converto' || statoVideo === 'illeggibile'} onClick={() => avvia()}>{tap ? 'Analizza la sciata' : 'Prima tocca lo sciatore'}</button>
               </div>
             </>
           )}
@@ -435,7 +527,7 @@ export default function App() {
   );
 }
 
-const MSG_ILLEGGIBILE = "Succede con i video HEVC/HDR dell'iPhone aperti su computer o Android. Apri l'app direttamente dall'iPhone con Safari, oppure sull'iPhone imposta Impostazioni > Fotocamera > Formati > Più compatibile e disattiva Registrazione video > Video HDR, poi filma di nuovo.";
+const MSG_ILLEGGIBILE = "Ho provato anche a convertirlo sul telefono, senza riuscirci. Prova ad aggiornare il browser o a scegliere un altro video; se il problema resta, manda uno screenshot di questo messaggio a Michele.";
 
 /** Il video si vede? Controlla errori, dimensioni, dati caricati e che il fotogramma non sia tutto nero. */
 function diagnosi(v: HTMLVideoElement): 'pronto' | 'fermo' | 'illeggibile' {

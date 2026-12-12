@@ -13,3 +13,8 @@ npm install
 npm run dev
 npm test
 ```
+
+## Video dell'iPhone (HEVC/HDR)
+Se il browser non riesce a mostrare un video, l'app lo converte sul telefono in un MP4 H.264 (lato corto max 1080 px, max 90 s):
+prima con WebCodecs ([Mediabunny](https://github.com/Vanilagy/mediabunny), MPL-2.0), altrimenti con
+[ffmpeg.wasm](https://github.com/ffmpegwasm/ffmpeg.wasm) (core GPL, incl. x264/x265; sorgenti al link). Nessun video lascia il telefono.
