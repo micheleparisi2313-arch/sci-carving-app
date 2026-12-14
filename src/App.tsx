@@ -1,6 +1,6 @@
-import { MAESTRO, LOGO_NERO } from './brand';
+import { MAESTRO, LOGO_NERO, LOGO_BIANCO, FOTO } from './brand';
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { analizza, DURATA_MAX_S, FotogrammiNeri, MSG_NON_TROVATO, trovaSciatore, type Analisi } from './analyze';
+import { analizza, Annullata, DURATA_MAX_S, FotogrammiNeri, MSG_NON_TROVATO, trovaSciatore, type Analisi } from './analyze';
 import { convertiVideo, DURATA_MAX_CONVERSIONE_S } from './converti';
 import { fotogrammaNero, loadPose } from './pose';
 import { disegnaPosa, pannello, posaVicina } from './overlay';
@@ -8,7 +8,7 @@ import { creaPdf, fotogrammiApice, scarica } from './pdf';
 import type { P2 } from './metrics';
 import { trovaCurve } from './turns';
 import { creaCamera } from './zoom';
-import { CURVE_CLASSIFICA, CURVE_MINIME, carvingScore, giudizio7, punteggioClassifica, punteggioCurva, giudicaCurva, giudicaRitmo, priorita, punteggi, riconosciArco, scalaCarv, simmetria, type Esito, type Giudizio, type Livello } from './rules';
+import { CURVE_CLASSIFICA, CURVE_MINIME, carvingScore, giudizio7, punteggioClassifica, punteggioCurva, giudicaCurva, giudicaRitmo, priorita, punteggi, riconosciArco, scalaCarv, simmetria, type Curva, type Esito, type Giudizio, type Livello } from './rules';
 import { caricaStorico, salvaNelloStorico, type VoceStorico } from './storage';
 import { creaClip } from './share';
 import { Progressi } from './Progressi';
@@ -42,6 +42,7 @@ export default function App() {
   const [durata, setDurata] = useState(1);
   // stato del video caricato: 'pronto' = si vede un fotogramma, 'fermo' = il browser non lo mostra da solo,
   // 'illeggibile' = il browser non sa decodificare il video (tipico dei video HEVC dell'iPhone su PC/Android)
+  const annullaRef = useRef<AbortController | null>(null);
   const [statoVideo, setStatoVideo] = useState<'carico' | 'pronto' | 'fermo' | 'converto' | 'illeggibile'>('carico');
   const [conversione, setConversione] = useState<{ p: number; metodo: string }>({ p: 0, metodo: '' });
   const [dettaglio, setDettaglio] = useState('');
@@ -83,6 +84,17 @@ export default function App() {
       simm: simmetria(curve, giudizi), score: carvingScore(punti, curve.length), arco,
     };
   }, [analisi, livello]);
+
+  // Michele 14/12: "tante volte il video non riesce a caricarsi". Se dopo 10 s il telefono non ha ancora letto
+  // nemmeno la durata del video, non resto ad aspettare: passo al tentativo successivo (fino alla conversione).
+  useEffect(() => {
+    if (statoVideo !== 'carico' || !url) return;
+    const v = videoRef.current, src = v?.currentSrc ?? '';
+    const id = window.setTimeout(() => {
+      if (videoRef.current === v && v && v.readyState < 1 && (!src || v.currentSrc === src)) nonLeggibile(v, v.currentSrc);
+    }, 10_000);
+    return () => clearTimeout(id);
+  }, [statoVideo, url]);
 
   // disegna lo scheletro sopra il video, sincronizzato con il tempo
   useEffect(() => {
@@ -276,11 +288,12 @@ export default function App() {
     if (!tap || !videoRef.current) return;
     if (statoVideo === 'illeggibile' || statoVideo === 'converto') return;
     let riprova = false;
+    const ctrl = new AbortController(); annullaRef.current = ctrl;
     setFase('analisi'); setProgress(0); setErrore(null); setInizioAnalisi(performance.now());
     const lock = await schermoAcceso();
     try {
       posaLive.current = null;
-      const a = await analizza(videoRef.current, tap, setProgress, { file: sorgenteRef.current, onPosa: (pts, t) => { if (Math.abs((videoRef.current?.currentTime ?? -1) - t) < 0.02) posaLive.current = { pts, t }; } });
+      const a = await analizza(videoRef.current, tap, setProgress, { file: sorgenteRef.current, annulla: ctrl.signal, onPosa: (pts, t) => { if (Math.abs((videoRef.current?.currentTime ?? -1) - t) < 0.02) posaLive.current = { pts, t }; } });
       setAnalisi(a); setFase('referto');
       if (location.search.includes('debug')) (window as unknown as { __analisi: unknown }).__analisi = a; // banco di prova
       videoRef.current.currentTime = tap.t;
@@ -296,7 +309,7 @@ export default function App() {
       // fotogrammi neri: il browser mostra il video ma non lo lascia leggere (succede con l'HDR dell'iPhone).
       // Lo converto e riparto da solo dallo stesso punto.
       riprova = err instanceof FotogrammiNeri && !!fileRef.current && tentativoRef.current < 2;
-      if (!riprova) { setErrore(err instanceof Error ? err.message : String(err)); }
+      if (!riprova && !(err instanceof Annullata)) { setErrore(err instanceof Error ? err.message : String(err)); }
       setFase('tocco');
     } finally {
       lock?.release().catch(() => { /* già rilasciato */ });
@@ -370,13 +383,18 @@ export default function App() {
   return (
     <main>
       <header className="mast">
-        <svg className="mast-traccia" viewBox="0 0 160 300" aria-hidden="true" preserveAspectRatio="xMidYMin meet">
-          <path d="M120 0 C40 40 40 80 100 110 C160 140 150 190 80 215 C20 238 40 280 90 300" />
-          <path d="M128 0 C48 40 48 80 108 110 C168 140 158 190 88 215 C28 238 48 280 98 300" />
-        </svg>
-        <p className="firma"><img src={LOGO_NERO} alt="MP" width="36" height="23" /><span>di <b>{MAESTRO.nome}</b>, maestro di sci</span></p>
-        <p className="eyebrow">Metodo, cura, costanza.</p>
-        <h1>Sci <span>Carving</span></h1>
+        <div className="mast-foto">
+          <img src={FOTO} alt={`${MAESTRO.nome} in curva sulla neve battuta`} width="1200" height="798" fetchPriority="high" />
+          <svg className="mast-traccia" viewBox="0 0 160 300" aria-hidden="true" preserveAspectRatio="xMidYMin meet">
+            <path d="M120 0 C40 40 40 80 100 110 C160 140 150 190 80 215 C20 238 40 280 90 300" />
+            <path d="M128 0 C48 40 48 80 108 110 C168 140 158 190 88 215 C28 238 48 280 98 300" />
+          </svg>
+          <div className="mast-testo">
+            <img className="mast-logo" src={LOGO_BIANCO} alt="MP" width="56" height="36" />
+            <h1>Sci <span>Carving</span></h1>
+            <p className="firma">di <b>{MAESTRO.nome}</b>, maestro di sci</p>
+          </div>
+        </div>
         <p className="lede">Carica una tua sciata. Ricevi le correzioni del maestro, curva per curva.</p>
         <ol className="passi" aria-label="Come funziona">
           {['Scegli il video', 'Tocca lo sciatore', 'Leggi il referto'].map((t, i) => (
@@ -390,7 +408,7 @@ export default function App() {
           <span className="campo-nome">Il tuo livello</span>
           <Scelta valore={livello} onChange={setLivello} opzioni={[['avanzato', 'Avanzato'], ['intermedio', 'Intermedio']]} />
         </div>
-        <label className="file">
+        <label className="file" onPointerDown={() => { loadPose().catch(() => { /* riprovo dopo */ }); }}>
           <input type="file" accept="video/*" onChange={(e) => { scegliFile(e.target.files?.[0]); e.target.value = ''; }} />
           <span>{url ? 'Cambia video' : 'Scegli o registra un video'}</span>
         </label>
@@ -460,11 +478,17 @@ export default function App() {
               <button type="button" className={zoom ? 'on' : ''} aria-pressed={zoom} onClick={() => setZoom((z) => !z)}>Zoom</button>
             </div>
           )}
+          {fase === 'referto' && analisi && referto && referto.curve.length > 0 && (
+            <LineaCurve curve={referto.curve} punti={referto.perCurva} ora={lettore.ora}
+              t0={analisi.campioni[0]?.t ?? 0} t1={analisi.campioni.at(-1)?.t ?? durata}
+              onVai={(t) => { const v = videoRef.current; if (v) { v.pause(); v.currentTime = t; } }} />
+          )}
           {fase === 'analisi' && (
             <div className="attesa" aria-live="polite">
               <div className="progress"><div style={{ width: `${pct}%` }} /></div>
               <p className="attesa-riga"><b>{pct}%</b>{restano !== null ? ` · circa ${restano < 60 ? `${restano} s` : `${Math.ceil(restano / 60)} min`}` : ' · preparo il modello'}</p>
               <p className="note">Tieni lo schermo acceso e l'app aperta: l'analisi gira tutta sul telefono, il video non viene caricato da nessuna parte.</p>
+              <button type="button" className="secondario" onClick={() => annullaRef.current?.abort()}>Annulla</button>
             </div>
           )}
         </section>
@@ -484,13 +508,11 @@ export default function App() {
           ) : (
             <>
               <div className="hero">
-                <div className="hero-num">
-                  <span className="label">Carving Score · scala Carv</span>
-                  <span className="big">{referto.score.punti}</span>
-                </div>
+                <Quadrante punti={referto.score.punti} />
                 <div className="hero-txt">
-                  <span className={`voto v-${slug(giudizio7(referto.score.base))}`}>{giudizio7(referto.score.base)}</span>
+                  <span className="label">Carving Score · scala Carv</span>
                   <div className="fascia">{referto.score.fascia}</div>
+                  <span className={`voto v-${slug(giudizio7(referto.score.base))}`}>{giudizio7(referto.score.base)}</span>
                   <div className="sub">
                     {referto.curve.length} {referto.curve.length === 1 ? "curva" : "curve"}, arco {referto.arco}.{' '}
                     {referto.score.valido ? 'Punteggio valido.' : `Provvisorio: servono ${CURVE_MINIME} curve.`}
@@ -582,7 +604,20 @@ export default function App() {
           <p className="note">Il Carving Score è sulla scala dello Ski:IQ di Carv. Per ora lo storico resta solo su questo telefono.</p>
         </section>
       )}
-      <footer className="piede">Prototipo · l'analisi avviene sul telefono</footer>
+      <section className="card maestro" aria-labelledby="maestro-titolo">
+        <img className="maestro-foto" src={FOTO} alt="" width="1200" height="798" loading="lazy" />
+        <div className="maestro-testo">
+          <p className="label">Il tuo maestro</p>
+          <h2 id="maestro-titolo">{MAESTRO.nome}</h2>
+          <p className="maestro-ruolo">{MAESTRO.ruolo}</p>
+          <p>{MAESTRO.chi}</p>
+          <a className="correzione" href={MAESTRO.whatsappLink} target="_blank" rel="noopener noreferrer">
+            <img src={LOGO_NERO} alt="" width="30" height="19" />
+            <span><b>Chiedimi una correzione video</b><small>WhatsApp {MAESTRO.whatsapp}</small></span>
+          </a>
+        </div>
+      </section>
+      <footer className="piede"><img src={LOGO_NERO} alt="" width="28" height="18" /><span>{MAESTRO.nome} · {MAESTRO.tagline}</span><small>L'analisi avviene sul telefono: il video non lascia il tuo dispositivo.</small></footer>
     </main>
   );
 }
@@ -623,6 +658,48 @@ function scrivi(k: string, v: string) { try { localStorage.setItem(k, v); } catc
 async function schermoAcceso(): Promise<{ release: () => Promise<void> } | null> {
   const nav = navigator as Navigator & { wakeLock?: { request: (t: 'screen') => Promise<{ release: () => Promise<void> }> } };
   try { return (await nav.wakeLock?.request('screen')) ?? null; } catch { return null; }
+}
+
+/** Il punteggio su un quadrante come lo Ski:IQ: arco da 60 a 180, diviso nelle fasce, con l'ago sul punteggio. */
+function Quadrante({ punti }: { punti: number }) {
+  const MIN = 60, MAX = 180, R = 80, cx = 100, cy = 96;
+  const ang = (v: number) => Math.PI * (1 - (Math.min(MAX, Math.max(MIN, v)) - MIN) / (MAX - MIN));
+  const pt = (v: number, r = R) => [cx + r * Math.cos(ang(v)), cy - r * Math.sin(ang(v))] as const;
+  const arco = (a: number, b: number) => { const [x0, y0] = pt(a), [x1, y1] = pt(b); return `M${x0.toFixed(1)} ${y0.toFixed(1)} A${R} ${R} 0 0 1 ${x1.toFixed(1)} ${y1.toFixed(1)}`; };
+  const fasce = [60, 110, 125, 140, 155, 180];
+  const ok = Number.isFinite(punti);
+  return (
+    <svg className="quadrante" viewBox="0 0 200 118" role="img" aria-label={`Carving Score ${ok ? punti : 'non valutabile'} su una scala da 60 a 180`}>
+      {fasce.slice(0, -1).map((f, i) => <path key={f} d={arco(f + 0.6, fasce[i + 1] - 0.6)} className={`q-fascia q-${i}`} />)}
+      {ok && <path d={arco(MIN, punti)} className="q-valore" />}
+      {ok && (() => { const [x, y] = pt(punti, R); return <circle cx={x} cy={y} r="7" className="q-ago" />; })()}
+      <text x={cx} y={cy - 8} textAnchor="middle" className="q-num">{ok ? punti : '–'}</text>
+      <text x={cx - R} y={cy + 18} textAnchor="middle" className="q-min">60</text>
+      <text x={cx + R} y={cy + 18} textAnchor="middle" className="q-min">180</text>
+    </svg>
+  );
+}
+
+/** Linea del tempo delle curve sotto il video, come in Carv: ogni curva è un tratto colorato dal suo punteggio. */
+function LineaCurve({ curve, punti, ora, t0, t1, onVai }: { curve: Curva[]; punti: number[]; ora: number; t0: number; t1: number; onVai: (t: number) => void }) {
+  const d = Math.max(0.1, t1 - t0);
+  const x = (t: number) => `${(100 * (t - t0)) / d}%`;
+  const attiva = curve.findIndex((c) => ora >= c.inizio - 0.15 && ora <= c.fine + 0.15);
+  return (
+    <div className="linea-curve" role="group" aria-label="Curve nel video">
+      <div className="lc-pista">
+        {curve.map((c, i) => (
+          <button key={i} type="button" className={`lc-curva v-${slug(giudizio7(punti[i]))}${i === attiva ? ' on' : ''}`}
+            style={{ left: x(c.inizio), width: `${(100 * (c.fine - c.inizio)) / d}%` }}
+            aria-label={`Curva ${i + 1} a ${c.lato}, ${giudizio7(punti[i])} ${scalaCarv(punti[i])}`} onClick={() => onVai(c.apice)}>
+            <span>{i + 1}</span>
+          </button>
+        ))}
+        <i className="lc-ora" style={{ left: x(Math.min(t1, Math.max(t0, ora))) }} />
+      </div>
+      <p className="lc-nota">{attiva >= 0 ? <>Curva {attiva + 1} a {curve[attiva].lato} · <b>{giudizio7(punti[attiva])} {scalaCarv(punti[attiva])}</b></> : 'Tocca una curva per rivederla nel punto di massimo spigolo'}</p>
+    </div>
+  );
 }
 
 function Barre({ punti }: { punti: { voce: string; punti: number }[] }) {

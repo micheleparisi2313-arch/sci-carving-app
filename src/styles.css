@@ -35,21 +35,25 @@ a { color: var(--abete); }
 :focus-visible { outline: 2px solid var(--larice); outline-offset: 2px; }
 button { -webkit-tap-highlight-color: transparent; }
 
-/* Testata: la traccia di due sci scende lungo il lato, come su una pista appena battuta */
-.mast { position: relative; padding: 22px 2px 4px; overflow: hidden; }
-.firma { position: relative; display: flex; align-items: center; gap: 10px; margin: 0 0 14px; font-size: 14px; color: var(--roccia); }
-.firma img { height: 23px; width: auto; }
-.firma b { color: var(--abete); font-weight: 600; }
-@media (prefers-color-scheme: dark) { .firma img { filter: invert(1); } }
-.mast-traccia { position: absolute; right: -4px; top: -6px; width: 104px; height: 200px; pointer-events: none; }
-.mast-traccia path { fill: none; stroke: var(--larice); stroke-width: 2.4; stroke-linecap: round; opacity: .55;
+/* Testata: Michele in curva, a tutta larghezza; la traccia dei due sci scende sulla neve della foto */
+.mast { position: relative; padding: 0 0 4px; }
+.mast-foto { position: relative; margin: -8px -16px 0; aspect-ratio: 4 / 3.1; max-height: 56vh; overflow: hidden; background: #2b3330; }
+@media (min-width: 680px) { .mast-foto { margin: 0; border-radius: 0 0 22px 22px; } }
+.mast-foto > img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 55% 45%; }
+.mast-foto::after { content: ''; position: absolute; inset: 0; background: linear-gradient(180deg, rgba(12, 20, 17, .55) 0%, rgba(12, 20, 17, 0) 34%, rgba(12, 20, 17, 0) 52%, rgba(12, 20, 17, .82) 100%); }
+.mast-testo { position: absolute; z-index: 1; left: 18px; right: 18px; top: 16px; bottom: 16px; display: flex; flex-direction: column; justify-content: space-between; color: #fff; }
+.mast-logo { width: 56px; height: auto; }
+.mast h1 { margin: auto 0 4px; font: 700 clamp(46px, 14vw, 68px)/.92 var(--display); letter-spacing: -.02em; color: #fff; text-shadow: 0 2px 18px rgba(0, 0, 0, .35); }
+.mast h1 span { font-style: italic; font-weight: 500; color: #f0a650; }
+.firma { margin: 0; font-size: 15px; color: rgba(255, 255, 255, .86); }
+.firma b { color: #fff; font-weight: 600; }
+.mast-traccia { position: absolute; z-index: 1; right: 6%; bottom: -4%; width: 30%; height: 70%; pointer-events: none; }
+.mast-traccia path { fill: none; stroke: #f0a650; stroke-width: 2.6; stroke-linecap: round; opacity: .8;
   stroke-dasharray: 520; stroke-dashoffset: 520; animation: traccia 2.2s cubic-bezier(.3, .6, .2, 1) .15s forwards; }
 .mast-traccia path + path { animation-delay: .3s; }
 @keyframes traccia { to { stroke-dashoffset: 0; } }
 .eyebrow { margin: 0; font: 500 12px/1 var(--mono); letter-spacing: .12em; text-transform: uppercase; color: var(--roccia); }
-.mast h1 { position: relative; margin: 12px 0 8px; font: 700 clamp(44px, 13vw, 60px)/.95 var(--display); color: var(--abete); letter-spacing: -.02em; }
-.mast h1 span { display: block; font-style: italic; font-weight: 500; color: var(--larice); }
-.lede { position: relative; margin: 0; color: var(--roccia); font-size: 17px; max-width: 27ch; }
+.lede { position: relative; margin: 16px 0 0; color: var(--roccia); font-size: 17px; max-width: 34ch; }
 
 /* I tre passi: sono davvero una sequenza, il numero dice dove sei */
 .passi { list-style: none; display: flex; gap: 6px; padding: 0; margin: 20px 0 0; font-size: 13px; }
@@ -108,7 +112,16 @@ button:disabled { opacity: .45; cursor: default; transform: none; }
 
 /* Referto */
 .referto, .video-card { scroll-margin-top: 12px; }
-.hero { display: flex; gap: 18px; align-items: center; }
+.hero { display: flex; gap: 14px; align-items: center; flex-wrap: wrap; }
+.quadrante { flex: none; width: min(230px, 58vw); height: auto; }
+.q-fascia { fill: none; stroke-width: 13; stroke-linecap: butt; }
+.q-0 { stroke: var(--soft); } .q-1 { stroke: #d9d2c7; } .q-2 { stroke: #cbbfae; } .q-3 { stroke: #dfb784; } .q-4 { stroke: #e7a35a; }
+@media (prefers-color-scheme: dark) { .q-1 { stroke: #2c3833; } .q-2 { stroke: #3a4741; } .q-3 { stroke: #6e5435; } .q-4 { stroke: #8f6230; } }
+.q-valore { fill: none; stroke: var(--larice); stroke-width: 13; stroke-linecap: round; opacity: .9; }
+.q-ago { fill: var(--card); stroke: var(--abete); stroke-width: 3.5; }
+.q-num { font: 700 54px/1 var(--display); fill: var(--abete); letter-spacing: -.03em; }
+.q-min { font: 500 10px var(--mono); fill: var(--muted); }
+@media (prefers-reduced-motion: no-preference) { .q-valore { stroke-dasharray: 400; stroke-dashoffset: 400; animation: traccia 1.4s cubic-bezier(.3, .6, .2, 1) .1s forwards; } }
 .hero-num { display: flex; flex-direction: column; }
 .label { font: 500 11px/1 var(--mono); text-transform: uppercase; letter-spacing: .12em; color: var(--roccia); }
 .big { font: 700 96px/.9 var(--display); color: var(--abete); letter-spacing: -.04em; font-variant-numeric: lining-nums; margin-top: 6px; }
@@ -170,7 +183,28 @@ th, td { padding: 7px 6px; border-bottom: 1px solid var(--line); text-align: lef
 th { font: 500 11px var(--mono); text-transform: uppercase; letter-spacing: .08em; color: var(--roccia); }
 td { font-family: var(--mono); }
 @media (max-width: 480px) { .col-curve { display: none; } th { letter-spacing: .02em; } th, td { padding: 7px 4px; } }
-.piede { margin: 28px 0 0; text-align: center; font: 500 11px var(--mono); letter-spacing: .06em; color: var(--muted); }
+.piede { display: flex; flex-direction: column; align-items: center; gap: 6px; margin: 28px 0 0; text-align: center; font-size: 14px; color: var(--roccia); }
+.piede img { height: 18px; width: auto; opacity: .85; }
+.piede small { font-size: 12px; color: var(--muted); }
+@media (prefers-color-scheme: dark) { .piede img { filter: invert(1); } }
+
+/* Il tuo maestro */
+.maestro { padding: 0; overflow: hidden; }
+.maestro-foto { display: block; width: 100%; aspect-ratio: 16 / 9; object-fit: cover; object-position: 55% 50%; }
+.maestro-testo { padding: 18px; }
+.maestro h2 { margin: 6px 0 2px; font: 700 28px/1.1 var(--display); color: var(--abete); }
+.maestro-ruolo { margin: 0 0 10px; color: var(--larice); font-weight: 600; }
+
+/* Linea del tempo delle curve, sotto il video del referto */
+.linea-curve { margin-top: 10px; }
+.lc-pista { position: relative; height: 40px; border-radius: 12px; background: var(--soft); }
+.lc-curva { position: absolute; top: 5px; bottom: 5px; min-width: 22px; padding: 0; border: 0; border-radius: 8px; color: #fff; font: 600 12px var(--mono); box-shadow: none; opacity: .78; }
+.lc-curva.on { opacity: 1; outline: 2.5px solid var(--abete); outline-offset: 1px; }
+.lc-curva.v-insufficiente { background: var(--g1); } .lc-curva.v-sufficiente { background: var(--g2); } .lc-curva.v-discreto { background: var(--g3); }
+.lc-curva.v-buono { background: var(--g4); } .lc-curva.v-molto-buono { background: var(--g5); } .lc-curva.v-ottimo { background: var(--g6); } .lc-curva.v-perfetto { background: var(--g7); }
+.lc-ora { position: absolute; top: -3px; bottom: -3px; width: 3px; margin-left: -1.5px; border-radius: 2px; background: var(--abete); pointer-events: none; }
+.lc-nota { margin: 6px 0 0; font-size: 14px; color: var(--roccia); min-height: 1.5em; }
+.secondario { margin-top: 10px; background: var(--soft); color: var(--abete); box-shadow: none; }
 
 /* Guida alle riprese */
 .back { display: inline-block; margin-top: 14px; font-size: 14px; }
@@ -207,3 +241,4 @@ td { font-family: var(--mono); }
 .correzione b { display: block; color: var(--abete); }
 .correzione small { color: var(--roccia); }
 @media (prefers-color-scheme: dark) { .correzione img { filter: invert(1); } }
+input[type=range] { accent-color: var(--larice); }

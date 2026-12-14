@@ -6,7 +6,7 @@
 // - l'inseguimento prevede dove va lo sciatore (velocità), ne ricorda la grandezza in modo stabile e il colore del busto:
 //   non si perde quando lo sciatore si sposta veloce e non salta su un'altra persona.
 
-import { bodyBox, coloreBusto, detectIn, diffColore, fotogrammaNero, loadPose, ultimoRitaglioNero, type Pose } from './pose';
+import { bodyBox, coloreBusto, detectIn, diffColore, fotogrammaNero, loadPose, modelloPronto, ultimoRitaglioNero, type Pose } from './pose';
 import { frameMetrics } from './metrics';
 import type { Campione } from './turns';
 
@@ -113,16 +113,33 @@ async function* dalVideo(video: HTMLVideoElement, tempi: number[]): AsyncGenerat
   for (const t of tempi) { await grab(video, t); yield video; }
 }
 
+/** Michele 14/12: "il video tante volte rimane fermo". Se il decoder del telefono non dà il fotogramma entro questo tempo,
+ *  la lettura dal file si abbandona e si continua spostando il video (più lento ma non si blocca). */
+export const ATTESA_FOTOGRAMMA_MS = 8000;
+
+/** L'analisi è stata annullata dall'utente. */
+export class Annullata extends Error {}
+
+type Fonte = AsyncGenerator<CanvasImageSource | null>;
+/** Prossimo fotogramma, oppure 'scaduto' se il decoder non risponde in tempo. */
+async function prossimo(it: Fonte, ms: number): Promise<IteratorResult<CanvasImageSource | null> | 'scaduto'> {
+  let timer = 0;
+  const scade = new Promise<'scaduto'>((r) => { timer = window.setTimeout(() => r('scaduto'), ms); });
+  try { return await Promise.race([it.next(), scade]); } finally { clearTimeout(timer); }
+}
+
 /** Apre la lettura dei fotogrammi: prima dal file, se non va (o i fotogrammi sono neri) dal video. */
 async function apriFotogrammi(video: HTMLVideoElement, file: Blob | null, tempi: number[], cw: number, ch: number) {
   if (file && typeof VideoDecoder !== 'undefined') {
     const it = dalFile(file, tempi, cw, ch);
     try {
-      const primo = await it.next();
-      const c = primo.value as HTMLCanvasElement | null | undefined;
-      if (!primo.done && c && !canvasNero(c)) return { it, primo: c, metodo: 'file' as const, k: cw / video.videoWidth };
+      const primo = await prossimo(it, ATTESA_FOTOGRAMMA_MS * 2);
+      if (primo !== 'scaduto') {
+        const c = primo.value as HTMLCanvasElement | null | undefined;
+        if (!primo.done && c && !canvasNero(c)) return { it, primo: c, metodo: 'file' as const, k: cw / video.videoWidth };
+      }
     } catch { /* il telefono non sa leggere il file così: uso il video */ }
-    await it.return(null).catch(() => undefined);
+    void it.return(null).catch(() => undefined); // senza aspettare: un decoder bloccato non deve bloccare anche noi
   }
   const it = dalVideo(video, tempi);
   const primo = (await it.next()).value ?? null;
@@ -156,13 +173,35 @@ export function plausibile(p: Pose['pts'], w: number, h: number): boolean {
   return r >= 0.25 && r <= 1.5;
 }
 
+/** Fotogramma del video riportato alla grandezza dei fotogrammi letti dal file (quando si cambia metodo a metà). */
+const tela = typeof document === 'undefined' ? null : document.createElement('canvas');
+function ridimensiona(src: CanvasImageSource | null, W: number, H: number): CanvasImageSource | null {
+  if (!src || !tela) return src;
+  if (tela.width !== W || tela.height !== H) { tela.width = W; tela.height = H; }
+  tela.getContext('2d')!.drawImage(src, 0, 0, W, H);
+  return tela;
+}
+
+/** Impronta 12x12 del fotogramma: serve a capire se il decoder sta ripetendo la stessa immagine. */
+const piccola = typeof document === 'undefined' ? null : document.createElement('canvas');
+function impronta(src: CanvasImageSource): Uint8ClampedArray | null {
+  if (!piccola) return null;
+  try {
+    piccola.width = 12; piccola.height = 12;
+    const ctx = piccola.getContext('2d', { willReadFrequently: true })!;
+    ctx.drawImage(src, 0, 0, 12, 12);
+    return ctx.getImageData(0, 0, 12, 12).data.slice();
+  } catch { return null; }
+}
+const uguali = (a: Uint8ClampedArray, b: Uint8ClampedArray) => { for (let k = 0; k < a.length; k++) if (a[k] !== b[k]) return false; return true; };
+
 const scalaPose = (p: Pose, k: number): Pose => (k === 1 ? p : { pts: p.pts.map((q) => ({ x: q.x / k, y: q.y / k, v: q.v })), world: p.world });
 
 export async function analizza(
   video: HTMLVideoElement,
   tap: { x: number; y: number; t: number },
   onProgress: (p: number) => void,
-  opzioni: { file?: Blob | null; fps?: number; onPosa?: (pts: Pose['pts'] | null, t: number) => void; onMetodo?: (m: 'file' | 'video') => void } = {},
+  opzioni: { file?: Blob | null; fps?: number; onPosa?: (pts: Pose['pts'] | null, t: number) => void; onMetodo?: (m: 'file' | 'video') => void; annulla?: AbortSignal } = {},
 ): Promise<Analisi> {
   const fps = opzioni.fps ?? FPS;
   await loadPose();
@@ -197,21 +236,43 @@ export async function analizza(
   const colore = scelto.colore ? [...scelto.colore] as [number, number, number] : null;
   const campioni: Analisi['campioni'] = [];
   let lost = 0;
+  let metodo = sorg.metodo;
+  let vuoti = 0; // fotogrammi vuoti di fila dal file
+  let ripetuti = 0, ultimaFirma: Uint8ClampedArray | null = null;
   const minimo = dimMinima(w, h);
   const misura = (t: number, pose: Pose | null) => {
     const usable = pose && bodyBox(pose.pts).size >= minimo && visib(pose) >= 0.5 && plausibile(pose.pts, w, h);
     campioni.push({ t, pose, m: usable ? frameMetrics(pose.pts, pose.world) : null });
     // lettura dal file: il video sullo schermo resta fermo, lo sposto ogni tanto per mostrare a che punto è l'analisi
-    if (sorg.metodo === 'file' && campioni.length % 4 === 1) { try { video.currentTime = t; } catch { /* non importa */ } }
+    if (metodo === 'file' && campioni.length % 4 === 1) { try { video.currentTime = t; } catch { /* non importa */ } }
     opzioni.onPosa?.(pose?.pts ?? null, t);
   };
   misura(tempi[0], scalaPose(scelto.pose, K));
 
   let i = 1;
+  let it: Fonte = sorg.it;
+  let scala = 1; // il metodo "video" legge i fotogrammi alla grandezza del video: riporto le coordinate a quelle del file
   try {
-    for await (const src of sorg.it) {
+    while (i < tempi.length) {
+      if (opzioni.annulla?.aborted) throw new Annullata('Analisi annullata.');
+      const r = await prossimo(it, ATTESA_FOTOGRAMMA_MS);
+      // il file non dà più fotogrammi buoni (decoder bloccato, fotogrammi vuoti o finiti prima del tempo):
+      // continuo spostando il video, dal fotogramma dove si era fermato, invece di chiudere l'analisi a metà
+      if (r !== 'scaduto' && metodo === 'file') vuoti = r.done || !r.value ? vuoti + 1 : 0;
+      if (r === 'scaduto' || (metodo === 'file' && (r.done || vuoti >= 4))) {
+        if (metodo === 'video') break;
+        vuoti = 0;
+        void it.return(null).catch(() => undefined);
+        it = dalVideo(video, tempi.slice(i));
+        console.info('[analisi] il decoder non risponde: continuo spostando il video');
+        scala = K; metodo = 'video';
+        opzioni.onMetodo?.('video');
+        continue;
+      }
+      if (r.done) break;
+      const src = scala === 1 ? r.value : ridimensiona(r.value, W, H);
       const t = tempi[i++];
-      if (t === undefined) break;
+      await modelloPronto();
       onProgress((t - tap.t) / Math.max(0.001, end - tap.t));
       let found: Pose | null = null;
       if (src) {
@@ -244,11 +305,25 @@ export async function analizza(
       if (found) lost = 0;
       else { lost++; vx *= 0.85; vy *= 0.85; }
       misura(t, found ? scalaPose(found, K) : null);
+      // fotogramma "congelato": il decoder ripete sempre la stessa immagine (stessa identica postura, impossibile
+      // in una sciata). Tolgo quei fotogrammi e li rileggo spostando il video.
+      const firma = metodo === 'file' && src ? impronta(src) : null;
+      ripetuti = firma && ultimaFirma && uguali(firma, ultimaFirma) ? ripetuti + 1 : 0;
+      ultimaFirma = firma;
+      if (ripetuti >= 3) {
+        campioni.splice(campioni.length - ripetuti);
+        i -= ripetuti; ripetuti = 0; ultimaFirma = null;
+        void it.return(null).catch(() => undefined);
+        it = dalVideo(video, tempi.slice(i));
+        console.info('[analisi] il decoder ripete lo stesso fotogramma: continuo spostando il video');
+        scala = K; metodo = 'video';
+        opzioni.onMetodo?.('video');
+      }
       // sciatore uscito dall'inquadratura o coperto per più di 1,2 s: dopo, chi si ritrova spesso è un'altra persona
       if (lost > fps * 1.2) break;
     }
   } finally {
-    await sorg.it.return(null).catch(() => undefined);
+    void it.return(null).catch(() => undefined);
   }
   onProgress(1);
   return { campioni, fps };
