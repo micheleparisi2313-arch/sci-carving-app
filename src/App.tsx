@@ -1,3 +1,4 @@
+import { MAESTRO, LOGO_NERO } from './brand';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { analizza, DURATA_MAX_S, FotogrammiNeri, MSG_NON_TROVATO, trovaSciatore, type Analisi } from './analyze';
 import { convertiVideo, DURATA_MAX_CONVERSIONE_S } from './converti';
@@ -373,6 +374,7 @@ export default function App() {
           <path d="M120 0 C40 40 40 80 100 110 C160 140 150 190 80 215 C20 238 40 280 90 300" />
           <path d="M128 0 C48 40 48 80 108 110 C168 140 158 190 88 215 C28 238 48 280 98 300" />
         </svg>
+        <p className="firma"><img src={LOGO_NERO} alt="MP" width="36" height="23" /><span>di <b>{MAESTRO.nome}</b>, maestro di sci</span></p>
         <p className="eyebrow">Metodo, cura, costanza.</p>
         <h1>Sci <span>Carving</span></h1>
         <p className="lede">Carica una tua sciata. Ricevi le correzioni del maestro, curva per curva.</p>

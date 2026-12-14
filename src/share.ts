@@ -4,6 +4,7 @@ import type { Analisi } from './analyze';
 import { disegnaPosa, pannello, posaVicina } from './overlay';
 import type { Curva, Giudizio } from './rules';
 import type { Camera } from './zoom';
+import { MAESTRO, LOGO_BIANCO, FOTO, immagine } from './brand';
 
 /** Per il video analizzato: i giudizi di ogni curva, mostrati nel riquadro mentre la curva scorre. */
 export type DatiCurve = { curve: Curva[]; perCurva: number[]; giudizi: Giudizio[][] };
@@ -23,6 +24,7 @@ export async function creaClip(
   nomeFile = 'sci-carving',
   camera?: Camera | null, // zoom sullo sciatore: video verticale 720x1280 che lo segue ingrandito
 ): Promise<File> {
+  const [logo, foto] = await Promise.all([immagine(LOGO_BIANCO), immagine(FOTO)]);
   const mime = pickMime();
   if (!mime) throw new Error('Questo browser non può registrare la clip. Prova con Chrome o Safari aggiornati.');
   const vw = video.videoWidth, vh = video.videoHeight;
@@ -86,8 +88,46 @@ export async function creaClip(
     ctx.fillStyle = g; ctx.fillRect(0, 0, W, fs * 3.4);
     ctx.fillStyle = '#fff'; ctx.font = `700 ${fs}px system-ui, sans-serif`; ctx.fillText(titolo, fs * 0.6, fs * 1.4);
     ctx.font = `500 ${Math.round(fs * 0.6)}px system-ui, sans-serif`; ctx.fillText(sottotitolo, fs * 0.6, fs * 2.3);
-    ctx.font = `600 ${Math.round(fs * 0.55)}px system-ui, sans-serif`; ctx.textAlign = 'right';
-    ctx.fillText('Sci Carving', W - fs * 0.6, H - fs * 0.6); ctx.textAlign = 'left';
+    firma();
+  };
+  // firma di Michele in basso a destra: logo piccolo e nome, discreta per non coprire la sciata
+  const firma = () => {
+    const h = Math.round(fs * 0.95), m = fs * 0.6;
+    const testo = `${MAESTRO.nome} · maestro di sci`;
+    ctx.font = `600 ${Math.round(fs * 0.48)}px system-ui, sans-serif`;
+    const tw = ctx.measureText(testo).width, lw = logo ? (logo.naturalWidth / logo.naturalHeight) * h : 0;
+    const bw = tw + lw + (logo ? fs * 0.5 : 0) + fs * 0.7, bh = h + fs * 0.5;
+    ctx.fillStyle = 'rgba(10,16,14,.55)';
+    ctx.beginPath(); ctx.roundRect(W - m - bw, H - m - bh, bw, bh, bh / 2); ctx.fill();
+    if (logo) ctx.drawImage(logo, W - m - bw + fs * 0.35, H - m - bh + fs * 0.25, lw, h);
+    ctx.fillStyle = '#fff'; ctx.textBaseline = 'middle';
+    ctx.fillText(testo, W - m - tw - fs * 0.35, H - m - bh / 2); ctx.textBaseline = 'alphabetic';
+  };
+  // cartolina finale (3 secondi): foto di Michele, punteggio, marchio
+  const finale = () => {
+    ctx.fillStyle = '#111b17'; ctx.fillRect(0, 0, W, H);
+    const hf = Math.round(H * 0.5);
+    if (foto) {
+      const s = Math.max(W / foto.naturalWidth, hf / foto.naturalHeight);
+      const fw = foto.naturalWidth * s, fh = foto.naturalHeight * s;
+      ctx.drawImage(foto, (W - fw) / 2, (hf - fh) / 2, fw, fh);
+      const g = ctx.createLinearGradient(0, hf * 0.55, 0, hf);
+      g.addColorStop(0, 'rgba(17,27,23,0)'); g.addColorStop(1, 'rgba(17,27,23,1)');
+      ctx.fillStyle = g; ctx.fillRect(0, 0, W, hf);
+    }
+    ctx.textAlign = 'center'; ctx.fillStyle = '#fff';
+    let y = hf + fs * 0.4;
+    ctx.font = `800 ${Math.round(fs * 2.6)}px system-ui, sans-serif`; ctx.fillStyle = '#e0913a';
+    ctx.fillText(titolo.replace(/^\D+/, ''), W / 2, (y += fs * 2.4));
+    ctx.font = `600 ${Math.round(fs * 0.62)}px system-ui, sans-serif`; ctx.fillStyle = '#fff';
+    ctx.fillText(sottotitolo, W / 2, (y += fs * 1.1));
+    if (logo) { const h = fs * 1.6, w = (logo.naturalWidth / logo.naturalHeight) * h; ctx.drawImage(logo, (W - w) / 2, (y += fs * 1.3), w, h); y += h; }
+    ctx.font = `700 ${Math.round(fs * 0.7)}px system-ui, sans-serif`;
+    ctx.fillText(MAESTRO.nome, W / 2, (y += fs * 1.2));
+    ctx.font = `500 ${Math.round(fs * 0.5)}px system-ui, sans-serif`; ctx.fillStyle = '#c8d2cc';
+    ctx.fillText(MAESTRO.ruolo, W / 2, (y += fs * 0.85));
+    ctx.fillStyle = '#e0913a'; ctx.fillText(MAESTRO.tagline, W / 2, (y += fs * 0.9));
+    ctx.textAlign = 'left';
   };
 
   video.pause();
@@ -104,6 +144,8 @@ export async function creaClip(
     };
     requestAnimationFrame(tick);
   });
+  // 3 secondi di cartolina finale: un fotogramma ogni 1/30 s, così il registratore li conserva
+  for (let i = 0; i < 90; i++) { finale(); await new Promise((r) => setTimeout(r, 33)); }
   rec.stop();
   await stopped;
   onProgress(1);

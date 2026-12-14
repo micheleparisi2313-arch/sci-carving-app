@@ -37,6 +37,10 @@ button { -webkit-tap-highlight-color: transparent; }
 
 /* Testata: la traccia di due sci scende lungo il lato, come su una pista appena battuta */
 .mast { position: relative; padding: 22px 2px 4px; overflow: hidden; }
+.firma { position: relative; display: flex; align-items: center; gap: 10px; margin: 0 0 14px; font-size: 14px; color: var(--roccia); }
+.firma img { height: 23px; width: auto; }
+.firma b { color: var(--abete); font-weight: 600; }
+@media (prefers-color-scheme: dark) { .firma img { filter: invert(1); } }
 .mast-traccia { position: absolute; right: -4px; top: -6px; width: 104px; height: 200px; pointer-events: none; }
 .mast-traccia path { fill: none; stroke: var(--larice); stroke-width: 2.4; stroke-linecap: round; opacity: .55;
   stroke-dasharray: 520; stroke-dashoffset: 520; animation: traccia 2.2s cubic-bezier(.3, .6, .2, 1) .15s forwards; }

@@ -4,7 +4,8 @@
 import type { Analisi } from './analyze';
 import { disegnaPosa, posaVicina } from './overlay';
 import { creaCamera } from './zoom';
-import { giudizio7, scalaCarv, type Curva, type Esito, type Giudizio } from './rules';
+import { MAESTRO, LOGO_BIANCO, FOTO, dataUrl } from './brand';
+import { FASCE, giudizio7, scalaCarv, type Curva, type Esito, type Giudizio } from './rules';
 
 export type DatiReferto = {
   nome: string;
@@ -23,6 +24,8 @@ export type DatiReferto = {
 };
 
 const ABETE: [number, number, number] = [30, 58, 47];
+const SCURO: [number, number, number] = [17, 27, 23];
+const CARTA: [number, number, number] = [246, 243, 238];
 const ROCCIA: [number, number, number] = [92, 102, 96];
 const LARICE: [number, number, number] = [194, 112, 28];
 const LINEA: [number, number, number] = [221, 213, 204];
@@ -91,30 +94,58 @@ export async function creaPdf(d: DatiReferto, fotogrammi: { img: string; w: numb
     doc.text(righe, opts.x ?? M, y + lh * 0.8);
     y += righe.length * lh;
   };
-  const titolo = (s: string) => { y += 4; spazio(14); testo(s, 13, { bold: true, color: ABETE }); doc.setDrawColor(...LINEA); doc.line(M, y + 1, W - M, y + 1); y += 4; };
+  const titolo = (s: string) => { y += 4; spazio(30); // un titolo non resta da solo in fondo alla pagina
+    testo(s, 13, { bold: true, color: ABETE }); doc.setDrawColor(...LINEA); doc.line(M, y + 1, W - M, y + 1); y += 4; };
 
-  // --- intestazione ---
-  doc.setFillColor(...ABETE); doc.rect(0, 0, W, 34, 'F');
-  doc.setTextColor(255, 255, 255); doc.setFont('helvetica', 'bold'); doc.setFontSize(20);
-  doc.text('Sci Carving', M, 15);
-  doc.setFont('helvetica', 'normal'); doc.setFontSize(10);
-  doc.text(pulito(`Referto dell'analisi · ${d.data.toLocaleDateString('it-IT', { day: '2-digit', month: 'long', year: 'numeric' })} ${d.data.toLocaleTimeString('it-IT', { hour: '2-digit', minute: '2-digit' })}`), M, 23);
-  doc.text(pulito(`${d.nome} · livello ${d.livello} · arco ${d.arco}`), M, 29);
-  y = 44;
+  const [logo, foto] = await Promise.all([dataUrl(LOGO_BIANCO, 'image/png', 400), dataUrl(FOTO, 'image/jpeg', 1000)]);
+  const quando = `${d.data.toLocaleDateString('it-IT', { day: '2-digit', month: 'long', year: 'numeric' })}, ${d.data.toLocaleTimeString('it-IT', { hour: '2-digit', minute: '2-digit' })}`;
 
-  // --- punteggio ---
-  doc.setTextColor(...LARICE); doc.setFont('helvetica', 'bold'); doc.setFontSize(40);
-  doc.text(String(Number.isFinite(d.score.punti) ? d.score.punti : '–'), M, y + 12);
-  const x2 = M + 42;
-  doc.setFontSize(9); doc.setFont('helvetica', 'normal'); doc.setTextColor(...ROCCIA);
-  doc.text('CARVING SCORE · SCALA CARV SKI:IQ', x2, y + 1);
-  doc.setFontSize(15); doc.setFont('helvetica', 'bold'); doc.setTextColor(...ABETE);
-  doc.text(pulito(`${giudizio7(d.score.base)} · ${d.score.fascia}`), x2, y + 8);
-  doc.setFontSize(10); doc.setFont('helvetica', 'normal'); doc.setTextColor(23, 32, 28);
-  doc.text(pulito(`${d.curve.length} ${d.curve.length === 1 ? 'curva' : 'curve'} · ${d.score.valido ? 'punteggio valido' : 'provvisorio: servono 4 curve'}` +
-    ` · classifica ${d.classifica ?? 'servono 5 curve di fila'}`), x2, y + 14);
-  y += 22;
-  testo('Scala dello Ski:IQ di Carv: sciatore medio 100, esperto 125-140, professionista 140+. Valutazione rigorosa: il punteggio alto va meritato curva per curva.', 8.5, { color: ROCCIA });
+  // --- intestazione: il marchio di Michele ---
+  doc.setFillColor(...SCURO); doc.rect(0, 0, W, 38, 'F');
+  doc.setFillColor(...LARICE); doc.rect(0, 38, W, 1.2, 'F');
+  let xt = M;
+  if (logo) { const h = 13, w = (logo.w / logo.h) * h; doc.addImage(logo.url, 'PNG', M, 10, w, h); xt = M + w + 7; }
+  doc.setTextColor(255, 255, 255); doc.setFont('helvetica', 'bold'); doc.setFontSize(17);
+  doc.text('Analisi video della sciata', xt, 16);
+  doc.setFont('helvetica', 'normal'); doc.setFontSize(9.5); doc.setTextColor(200, 210, 204);
+  doc.text(pulito(`a cura di ${MAESTRO.nome}, maestro di sci`), xt, 22.5);
+  doc.setFontSize(8.5);
+  doc.text(pulito(`${quando} · ${d.nome}`), xt, 28.5);
+  doc.text(pulito(`livello ${d.livello} · arco ${d.arco}`), W - M, 28.5, { align: 'right' });
+  y = 48;
+
+  // --- punteggio, come lo Ski:IQ di Carv: numero grande e posizione sulla scala ---
+  const valida = Number.isFinite(d.score.punti);
+  doc.setFillColor(...CARTA); doc.roundedRect(M, y, L, 44, 3, 3, 'F');
+  doc.setTextColor(...ROCCIA); doc.setFont('helvetica', 'bold'); doc.setFontSize(8);
+  doc.text('CARVING SCORE', M + 6, y + 8);
+  doc.setTextColor(...LARICE); doc.setFontSize(44);
+  doc.text(valida ? String(d.score.punti) : '–', M + 6, y + 26);
+  doc.setFontSize(13); doc.setTextColor(...ABETE);
+  doc.text(pulito(d.score.fascia), M + 6, y + 34);
+  doc.setFont('helvetica', 'normal'); doc.setFontSize(8.5); doc.setTextColor(...ROCCIA);
+  doc.text(pulito(`giudizio: ${giudizio7(d.score.base)}`), M + 6, y + 39.5);
+  // scala 60-180 divisa nelle fasce dello Ski:IQ
+  const sx = M + 58, sw = L - 64, sy = y + 22, MIN = 60, MAX = 180;
+  const px = (v: number) => sx + ((Math.min(MAX, Math.max(MIN, v)) - MIN) / (MAX - MIN)) * sw;
+  const fasce = [...FASCE].reverse();
+  const toni: [number, number, number][] = [[226, 221, 214], [214, 205, 194], [200, 186, 168], [222, 176, 120], [194, 112, 28]];
+  fasce.forEach((f, i) => {
+    const x0 = px(Math.max(MIN, f.min)), x1 = px(fasce[i + 1]?.min ?? MAX);
+    doc.setFillColor(...toni[i]); doc.rect(x0, sy, x1 - x0, 4, 'F');
+    doc.setFontSize(6.8); doc.setTextColor(...ROCCIA);
+    doc.text(pulito(f.nome), (x0 + x1) / 2, sy + 9, { align: 'center' });
+  });
+  [60, 100, 140, 180].forEach((v) => { doc.setFontSize(6.5); doc.text(String(v), px(v), sy - 2, { align: 'center' }); });
+  if (valida) {
+    const xm = px(d.score.punti);
+    doc.setFillColor(...SCURO); doc.triangle(xm - 2.2, sy - 6.5, xm + 2.2, sy - 6.5, xm, sy - 0.6, 'F');
+    doc.setDrawColor(...SCURO); doc.setLineWidth(0.6); doc.line(xm, sy - 1, xm, sy + 5); doc.setLineWidth(0.2);
+  }
+  doc.setFontSize(8); doc.setTextColor(23, 32, 28);
+  doc.text(pulito(`${d.curve.length} ${d.curve.length === 1 ? 'curva' : 'curve'} · ${d.score.valido ? 'punteggio valido' : 'provvisorio: servono 4 curve'} · classifica ${d.classifica ?? 'servono 5 curve di fila'}`), sx, y + 39.5);
+  y += 50;
+  testo('Stessa scala dello Ski:IQ di Carv: sciatore medio 100, esperto 125-140, professionista 140+. Valutazione rigorosa: il punteggio alto va meritato curva per curva.', 8, { color: ROCCIA });
 
   // --- correzioni ---
   if (d.top.length) {
@@ -193,17 +224,41 @@ export async function creaPdf(d: DatiReferto, fotogrammi: { img: string; w: numb
     }
   }
 
+  // --- il maestro ---
+  spazio(80);
+  y += 6;
+  doc.setFillColor(...SCURO); doc.roundedRect(M, y, L, 66, 3, 3, 'F');
+  let xm = M + 7;
+  if (foto) {
+    const h = 54, w = Math.min(72, (foto.w / foto.h) * h);
+    doc.addImage(foto.url, 'JPEG', M + 6, y + 6, w, h);
+    xm = M + 6 + w + 7;
+  }
+  const wm = W - M - 6 - xm;
+  doc.setTextColor(...LARICE); doc.setFont('helvetica', 'bold'); doc.setFontSize(7.5);
+  doc.text('IL TUO MAESTRO', xm, y + 10);
+  doc.setTextColor(255, 255, 255); doc.setFontSize(14); doc.text(pulito(MAESTRO.nome), xm, y + 17);
+  doc.setFont('helvetica', 'normal'); doc.setFontSize(8.5); doc.setTextColor(200, 210, 204);
+  doc.text(pulito(MAESTRO.ruolo), xm, y + 22.5);
+  doc.setFontSize(8.3); doc.setTextColor(232, 236, 233);
+  const chi = doc.splitTextToSize(pulito(MAESTRO.chi), wm) as string[];
+  doc.text(chi, xm, y + 29, { lineHeightFactor: 1.35 });
+  doc.setTextColor(...LARICE); doc.setFont('helvetica', 'bold'); doc.setFontSize(8.5);
+  doc.text(pulito(MAESTRO.tagline), xm, y + 60);
+  y += 70;
+  testo(MAESTRO.correzione, 9, { bold: true, color: ABETE });
+
   // --- piede su ogni pagina ---
   const n = doc.getNumberOfPages();
   for (let p = 1; p <= n; p++) {
     doc.setPage(p);
     doc.setFont('helvetica', 'normal'); doc.setFontSize(7.5); doc.setTextColor(...ROCCIA);
-    doc.text(pulito("Prototipo Sci Carving · misure stimate dal video, dipendono dall'angolo di ripresa · analisi fatta sul telefono"), M, 290);
+    doc.text(pulito(`${MAESTRO.nome} · maestro di sci · misure stimate dal video: dipendono dall'angolo di ripresa`), M, 290);
     doc.text(`${p}/${n}`, W - M, 290, { align: 'right' });
   }
 
   const giorno = d.data.toISOString().slice(0, 10);
-  return new File([doc.output('blob')], `referto-sci-carving-${giorno}.pdf`, { type: 'application/pdf' });
+  return new File([doc.output('blob')], `referto-michele-parisi-${giorno}.pdf`, { type: 'application/pdf' });
 }
 
 /** Scarica un file sul telefono o sul computer (su iPhone apre il foglio di condivisione se serve). */
