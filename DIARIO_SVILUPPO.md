@@ -66,6 +66,11 @@ Regola d'oro: la correttezza tecnica dello sci viene prima della grafica. Niente
 - **Record personale**: sotto il punteggio, "Nuovo record personale!" oppure "Il tuo record: N" e la differenza con l'analisi precedente (idea dai livelli di Carv che si vedono salire).
 - Risultato: L7 143, IMG_3126 144, IMG_5305 132; zero errori in console; 28 test passati.
 
+### Giro automatico – 14/12/2026 19:52 (senza ricerca: tocca al prossimo giro)
+- **Obiettivo di ogni criterio** sotto la sua barra, nell'app e nel PDF, con le soglie vere del programma (es. "spigolo pieno entro il 40% della curva", "tibie entro 14°"). Richiesta emersa dai forum di istruttori ("qual è il numero giusto?").
+- **Record per criterio** (come i livelli di Carv Skills): accanto al giudizio compare "record N" o "nuovo record", confrontando con le analisi precedenti salvate sul telefono.
+- Risultato: L7 143, IMG_3126 144, IMG_5305 132; zero errori in console; 29 test passati (nuovo test: ogni criterio ha il suo obiettivo).
+
 ## 4. Ricerche fatte
 
 - 14/12 Carv 25/26: percorso di coaching per "Skills" invece che per sole metriche ([blog Carv](https://getcarv.com/blog/skills-carvs-new-coaching-pathway-2), [novità 25/26](https://getcarv.com/whats-new), [changelog](https://carv.featurebase.app/changelog)). Idea: legare ogni criterio a un esercizio e a un obiettivo della settimana.

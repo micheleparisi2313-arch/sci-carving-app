@@ -8,7 +8,7 @@ import { creaPdf, fotogrammiApice, scarica } from './pdf';
 import type { P2 } from './metrics';
 import { trovaCurve } from './turns';
 import { creaCamera } from './zoom';
-import { CURVE_CLASSIFICA, CURVE_MINIME, carvingScore, giudizio7, punteggioClassifica, punteggioCurva, giudicaCurva, giudicaRitmo, priorita, puntiDiForza, punteggi, riconosciArco, scalaCarv, simmetria, type Curva, type Esito, type Giudizio, type Livello } from './rules';
+import { CURVE_CLASSIFICA, CURVE_MINIME, carvingScore, giudizio7, punteggioClassifica, punteggioCurva, giudicaCurva, giudicaRitmo, priorita, puntiDiForza, OBIETTIVI, punteggi, riconosciArco, scalaCarv, simmetria, type Curva, type Esito, type Giudizio, type Livello } from './rules';
 import { affidabilita } from './affidabilita';
 import { caricaStorico, salvaNelloStorico, type VoceStorico } from './storage';
 import { creaClip } from './share';
@@ -561,9 +561,9 @@ export default function App() {
               )}
 
               <h3>I criteri del maestro</h3>
-              <Barre punti={referto.punti.filter((p) => p.gruppo === 'maestro')} />
+              <Barre punti={referto.punti.filter((p) => p.gruppo === 'maestro')} record={recordCriteri(storico, referto.score.punti)} />
               <h3>Gli sci, stimati dal corpo</h3>
-              <Barre punti={referto.punti.filter((p) => p.gruppo === 'sci')} />
+              <Barre punti={referto.punti.filter((p) => p.gruppo === 'sci')} record={recordCriteri(storico, referto.score.punti)} />
               <div className="extra">
                 {referto.ritmo && <p>Ritmo <b style={{ color: COLORE[referto.ritmo.esito] }}>{referto.ritmo.esito}</b><small>{referto.ritmo.misura}</small></p>}
                 {referto.simm && <p>Simmetria <b style={{ color: COLORE[referto.simm.esito] }}>{referto.simm.esito}</b><small>destra {referto.simm.destra}, sinistra {referto.simm.sinistra}</small></p>}
@@ -743,16 +743,28 @@ function LineaCurve({ curve, punti, ora, t0, t1, onVai }: { curve: Curva[]; punt
   );
 }
 
-function Barre({ punti }: { punti: { voce: string; punti: number }[] }) {
+/** Il migliore punteggio di ogni criterio nelle analisi precedenti (l'ultima analisi è la prima dello storico). */
+function recordCriteri(storico: VoceStorico[], punti: number): Map<string, number> {
+  const prima = storico[0]?.score === punti ? storico.slice(1) : storico;
+  const m = new Map<string, number>();
+  for (const s of prima) for (const p of s.punti ?? []) if (Number.isFinite(p.punti)) m.set(p.voce, Math.max(m.get(p.voce) ?? 0, p.punti));
+  return m;
+}
+
+function Barre({ punti, record }: { punti: { voce: string; punti: number }[]; record?: Map<string, number> }) {
   return (
     <div className="scores">
-      {punti.map((p) => (
-        <div key={p.voce} className="score">
-          <span>{p.voce}<small className="g7">{giudizio7(p.punti)}</small></span>
-          <div className="bar"><div className={`v-${slug(giudizio7(p.punti))}`} style={{ width: `${Number.isNaN(p.punti) ? 0 : p.punti}%` }} /></div>
-          <b>{Number.isNaN(p.punti) ? '–' : p.punti}</b>
-        </div>
-      ))}
+      {punti.map((p) => {
+        const rec = record?.get(p.voce);
+        return (
+          <div key={p.voce} className="score">
+            <span>{p.voce}<small className="g7">{giudizio7(p.punti)}{rec !== undefined && Number.isFinite(p.punti) ? (p.punti > rec ? ' · nuovo record' : ` · record ${rec}`) : ''}</small></span>
+            <div className="bar"><div className={`v-${slug(giudizio7(p.punti))}`} style={{ width: `${Number.isNaN(p.punti) ? 0 : p.punti}%` }} /></div>
+            <b>{Number.isNaN(p.punti) ? '–' : p.punti}</b>
+            {OBIETTIVI[p.voce] && <small className="obiettivo">Obiettivo: {OBIETTIVI[p.voce]}</small>}
+          </div>
+        );
+      })}
     </div>
   );
 }

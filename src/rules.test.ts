@@ -183,3 +183,12 @@ describe('affidabilità dell\'analisi', () => {
     expect(affidabilita(meta, [curva])!.livello).toBe('bassa');
   });
 });
+
+import { OBIETTIVI } from './rules';
+describe('obiettivi', () => {
+  it('ogni criterio ha il suo obiettivo scritto', () => {
+    const m = { ginocchio: 150, anca: 120, spalleIncl: 5, gambeIncl: 40, bustoIncl: 10, spalleVsSci: 10, spalleRot: 10, ancheAvanti: 0, tibieDiff: 5, vista: 'misto' as const, visibilita: 1 };
+    const c = { inizio: 0, fine: 1, apice: 0.5, lato: 'destra' as const, frames: [m, m, m, m, m], apiceFrame: m, costruzioneSpigolo: 0.2 };
+    for (const g of giudicaCurva(c, 'avanzato', 'medio')) expect(OBIETTIVI[g.voce], g.voce).toBeTruthy();
+  });
+});

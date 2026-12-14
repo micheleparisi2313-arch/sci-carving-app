@@ -5,7 +5,7 @@ import type { Analisi } from './analyze';
 import { disegnaPosa, posaVicina } from './overlay';
 import { creaCamera } from './zoom';
 import { MAESTRO, LOGO_BIANCO, FOTO, dataUrl } from './brand';
-import { FASCE, giudizio7, puntiDiForza, scalaCarv, type Curva, type Esito, type Giudizio } from './rules';
+import { FASCE, OBIETTIVI, giudizio7, puntiDiForza, scalaCarv, type Curva, type Esito, type Giudizio } from './rules';
 
 export type DatiReferto = {
   nome: string;
@@ -171,7 +171,7 @@ export async function creaPdf(d: DatiReferto, fotogrammi: { img: string; w: numb
   // --- criteri ---
   const barre = (voci: DatiReferto['punti']) => {
     for (const p of voci) {
-      spazio(7);
+      spazio(12);
       doc.setFont('helvetica', 'normal'); doc.setFontSize(9.5); doc.setTextColor(23, 32, 28);
       doc.text(pulito(p.voce), M, y + 4);
       doc.setTextColor(...ROCCIA); doc.setFontSize(8);
@@ -182,6 +182,11 @@ export async function creaPdf(d: DatiReferto, fotogrammi: { img: string; w: numb
       doc.setFont('helvetica', 'bold'); doc.setFontSize(9.5); doc.setTextColor(23, 32, 28);
       doc.text(Number.isNaN(p.punti) ? '–' : String(p.punti), W - M, y + 4, { align: 'right' });
       y += 6.5;
+      if (OBIETTIVI[p.voce]) {
+        doc.setFont('helvetica', 'normal'); doc.setFontSize(7.5); doc.setTextColor(...ROCCIA);
+        doc.text(pulito(`Obiettivo: ${OBIETTIVI[p.voce]}`), M, y + 1.2);
+        y += 4.5;
+      }
     }
   };
   titolo('I criteri del maestro (su 100)');
