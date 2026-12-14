@@ -61,15 +61,26 @@ Regola d'oro: la correttezza tecnica dello sci viene prima della grafica. Niente
 - **Punti di forza**: i 2 criteri migliori (da "molto buono" in su) in verde, prima di "Su cosa lavorare", nell'app e nel PDF.
 - Risultato: L7 143, IMG_3126 144, IMG_5305 132; zero errori in console (verificato senza filtri); 27 test passati.
 
+### Giro automatico – 14/12/2026 17:52 (con ricerca avanzata)
+- **Affidabilità dell'analisi** nel referto e nel PDF: alta / media / bassa, con la parte di sciata misurata bene, la visibilità del corpo e la ripresa da davanti (idea da AlpineAI, che mostra la confidenza del tracciamento; regola di Michele: le stime approssimative si dichiarano). L7 alta (92%), IMG_3126 media (84%), IMG_5305 media (74%).
+- **Record personale**: sotto il punteggio, "Nuovo record personale!" oppure "Il tuo record: N" e la differenza con l'analisi precedente (idea dai livelli di Carv che si vedono salire).
+- Risultato: L7 143, IMG_3126 144, IMG_5305 132; zero errori in console; 28 test passati.
+
 ## 4. Ricerche fatte
 
 - 14/12 Carv 25/26: percorso di coaching per "Skills" invece che per sole metriche ([blog Carv](https://getcarv.com/blog/skills-carvs-new-coaching-pathway-2), [novità 25/26](https://getcarv.com/whats-new), [changelog](https://carv.featurebase.app/changelog)). Idea: legare ogni criterio a un esercizio e a un obiettivo della settimana.
 - 14/12 Nuovi concorrenti solo-video su App Store: AlpineAI, Poser, EDGIN, SnowMotion, Ride ([AlpineAI](https://apps.apple.com/app/id6823009577), [Poser](https://apps.apple.com/app/id6808670382), [EDGIN](https://apps.apple.com/app/id6754226666)). Il mercato dell'analisi video dello sci si sta riempiendo: il vantaggio di Michele sono i suoi criteri da maestro e la correzione personale. Da approfondire nel prossimo ciclo di ricerca.
 - 14/12 Pose estimation: RTMPose/RTMW gira nel browser con onnxruntime-web ([rtmlib-ts](https://www.pkgstats.com/pkg:rtmlib-ts), [RTMW](https://arxiv.org/abs/2407.08634v1)); MediaPipe resta il più semplice e leggero ([guida web](https://ai.google.dev/edge/mediapipe/solutions/vision/pose_landmarker/web_js)). Già provati e scartati: modello pose "lite" (solo 16% più veloce), modalità VIDEO di MediaPipe.
 
+- 14/12 17:52 ricerca avanzata:
+  - AlpineAI ([sito](https://alpineai.app/), [App Store](https://apps.apple.com/in/app/alpineai/id6504831852)): segue ogni curva, modello 3D, angolo di spigolo e **punteggio di confidenza del tracciamento**, funziona offline, anche in italiano. Niente esercizi né progressi visibili dal sito → il nostro vantaggio: criteri del maestro, esercizi, correzione personale.
+  - Carv "Skills" ([blog](https://getcarv.com/blog/skills-carvs-new-coaching-pathway)): scegli un obiettivo, percorso per tecnica (carving, arco corto...), **4-6 abilità chiave per tecnica** per non sovraccaricare, punteggio per abilità che sale, livello "migliore della stagione", indicazioni a voce, immagini e testo. → Da fare: percorso "Carving" con le abilità = i criteri di Michele, livello per criterio nello storico, esercizi.
+  - Forum di istruttori ([BallOfSpray](https://www.ballofspray.com/forums/topic/54023-ai-ski-video-analysis/)): chiedono **valori obiettivo chiari** ("quale numero è giusto?"), criticano "spalle in bolla" come obiettivo assoluto (per alcuni limita la tecnica), propongono il confronto tra due fotogrammi e con sciatori top. → Da fare: mostrare l'obiettivo di ogni criterio; confronto con il Livello 7.
+  - Ricerca sulla posa nello sci: dataset Ski 2DPose dell'EPFL ([link](https://www.epfl.ch/labs/cvlab/data/ski-2dpose-dataset)) e studi sui punti chiave in pose estreme e cadute ([arXiv](https://arxiv.org/pdf/2112.12193)): i modelli generici sbagliano di più nelle pose molto inclinate → conferma il filtro "plausibile" e l'indicatore di affidabilità.
+
 ## 5. Domande per Michele
 
-(nessuna aperta: le prossime arrivano dai prossimi cicli)
+1. **Spalle in bolla**: alcuni istruttori criticano le "spalle orizzontali" come obiettivo assoluto (dicono che nello slalom stretto la spalla interna può scendere un po'). Per l'arco corto vuoi più tolleranza che per l'arco medio, o la stessa?
 
 ### Risposte di Michele
 - 14/12: spalle da metà curva "leggermente verso la punta esterna, quindi pochi gradi" → applicato nel ciclo 2.
