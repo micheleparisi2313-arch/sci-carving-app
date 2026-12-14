@@ -281,6 +281,7 @@ export default function App() {
       posaLive.current = null;
       const a = await analizza(videoRef.current, tap, setProgress, { file: sorgenteRef.current, onPosa: (pts, t) => { if (Math.abs((videoRef.current?.currentTime ?? -1) - t) < 0.02) posaLive.current = { pts, t }; } });
       setAnalisi(a); setFase('referto');
+      if (location.search.includes('debug')) (window as unknown as { __analisi: unknown }).__analisi = a; // banco di prova
       videoRef.current.currentTime = tap.t;
       const curve = trovaCurve(a.campioni);
       const arco = riconosciArco(curve);

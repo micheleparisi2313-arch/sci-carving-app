@@ -24,7 +24,11 @@ export type Curva = {
 export type Giudizio = { voce: string; gruppo: Gruppo; esito: Esito; punti: number; misura: string; consiglio?: string };
 
 export const SOGLIE = {
-  bustoSci: { ok: 35, attenzione: 55 },          // gradi (stima sperimentale; rigido dal 12/12: prima 50/65)
+  // Spalle alle punte (14/12/2026, Michele): a inizio curva spalle verso le punte; da metà curva sterno verso il centro
+  // degli sci o leggermente verso la punta dello sci esterno. Si misura l'errore in gradi: la rotazione verso l'interno
+  // della curva pesa una volta e mezza; verso l'esterno è giusta fino a una tolleranza (la stima 3D sul Livello 7
+  // dà 8-27° a inizio curva e 22-50° da metà curva, sempre verso l'esterno).
+  punte: { ok: 6, attenzione: 18, esternoInizio: 15, esternoMeta: 35, pesoInterno: 1.5 },
   // gradi. Livello 7 (riferimento di Michele): in cambio di curva il ginocchio arriva a 145-165°
   ginocchioMax: { attenzione: 155, errore: 168 },
   anca: { min: 100, max: 155 },                  // gradi
@@ -39,7 +43,6 @@ export const SOGLIE = {
   // gradi di differenza tra le tibie: da davanti la gamba interna è più piegata, livello 7 = 8-13°.
   // La misura dal video è rumorosa: resta un po' di margine, ma meno di prima (era 18/30).
   tibie: { ok: 14, attenzione: 25 },
-  flessione: { ok: 35, attenzione: 20 },         // gradi di escursione del ginocchio nella curva
   angolazione: { ok: 20, attenzione: 8 },        // gambe più inclinate del busto, in gradi
   simmetria: { ok: 8, attenzione: 15 },          // punti di differenza tra curve a destra e a sinistra
 };
@@ -92,12 +95,12 @@ const median = (a: number[]) => {
 };
 
 const TESTI: Record<string, Record<Livello, string>> = {
-  bustoSci: {
-    avanzato: 'Tieni lo sterno verso le punte degli sci, al massimo leggermente verso la punta dello sci esterno: evita di ruotare il busto con la curva.',
-    intermedio: 'Guarda con le spalle verso le punte degli sci, non verso dove gira la curva.',
+  punte: {
+    avanzato: "Spalle alle punte: a inizio curva le spalle guardano le punte degli sci; da metà curva lo sterno va verso il centro degli sci o, ancora meglio, leggermente verso la punta dello sci esterno. Non ruotare il busto dentro la curva.",
+    intermedio: 'Tieni il petto verso le punte degli sci, non verso dove gira la curva: sono le gambe che girano, non le spalle.',
   },
   posizione: {
-    avanzato: "Resta in posizione pronta per tutto l'arco: busto leggermente in avanti, gambe sempre flesse, senza distenderti in uscita.",
+    avanzato: "Tieni la posizione di base per tutto l'arco: busto leggermente in avanti, gambe sempre flesse, senza distenderti in uscita.",
     intermedio: "Piega un po' di più le gambe e porta il busto leggermente in avanti, come se fossi pronto a saltare.",
   },
   spalle: {
@@ -119,10 +122,6 @@ const TESTI: Record<string, Record<Livello, string>> = {
   tibie: {
     avanzato: 'Tibie parallele: accompagna il ginocchio interno, così i due sci lavorano sullo stesso angolo di spigolo.',
     intermedio: 'Tieni le ginocchia parallele: il ginocchio interno segue quello esterno.',
-  },
-  flessione: {
-    avanzato: 'Usa di più la flesso-estensione: estendi in uscita per cambiare spigolo e assorbi flettendo in conduzione.',
-    intermedio: 'Muovi di più le gambe: alzati un po\' tra una curva e l\'altra e piegati durante la curva.',
   },
   angolazione: {
     avanzato: 'Più angolazione: le gambe si inclinano, il busto resta più verticale. Separa la parte alta da quella bassa.',
@@ -191,8 +190,9 @@ export function giudicaCurva(c: Curva, livello: Livello, arco: Arco = 'corto'): 
   };
 
   // --- I 5 criteri del maestro ---
-  const bs = median(f.map((x) => x.spalleVsSci));
-  add('Busto verso gli sci', 'maestro', 'bustoSci', puntiBasso(bs, SOGLIE.bustoSci.ok, SOGLIE.bustoSci.attenzione), `rotazione stimata ${bs.toFixed(0)}°`);
+  const rot = rotazioneVersoEsterno(c);
+  add('Spalle alle punte', 'maestro', 'punte', rot ? puntiBasso(rot.errore, SOGLIE.punte.ok, SOGLIE.punte.attenzione) : null,
+    rot ? `stima: inizio curva ${segno(rot.inizio)}°, da metà curva ${segno(rot.meta)}° (+ = verso lo sci esterno)` : 'misura non affidabile in questa curva');
 
   const ginocchi = f.map((x) => x.ginocchio);
   const gMax = Math.max(...ginocchi);
@@ -200,7 +200,7 @@ export function giudicaCurva(c: Curva, livello: Livello, arco: Arco = 'corto'): 
   const pG = puntiBasso(gMax - 120, S.ginocchioMax.attenzione - 120, S.ginocchioMax.errore - 120);
   const fuori = an < S.anca.min ? S.anca.min - an : an > S.anca.max ? an - S.anca.max : 0;
   const pA = fuori === 0 ? 90 : Math.max(5, 75 - fuori * 3);
-  add('Posizione pronta', 'maestro', 'posizione', Math.min(pG, pA), `ginocchio fino a ${gMax.toFixed(0)}°, busto-coscia ${an.toFixed(0)}°`);
+  add('Posizione di base', 'maestro', 'posizione', Math.min(pG, pA), `ginocchio fino a ${gMax.toFixed(0)}°, busto-coscia ${an.toFixed(0)}°`);
 
   const sp = Math.abs(c.apiceFrame.spalleIncl);
   add('Spalle in bolla', 'maestro', 'spalle', lato ? null : puntiSpalle(sp, Math.abs(c.apiceFrame.gambeIncl), arco),
@@ -210,7 +210,7 @@ export function giudicaCurva(c: Curva, livello: Livello, arco: Arco = 'corto'): 
     `spigolo pieno al ${(c.costruzioneSpigolo * 100).toFixed(0)}% della curva`);
 
   const sed = punteggioSeduto(median(f.map((x) => x.ancheAvanti)), an);
-  add('Bacino sopra i piedi', 'maestro', 'seduto', fronte ? null : puntiBasso(sed, S.seduto.ok, S.seduto.attenzione),
+  add('Bacino centrale', 'maestro', 'seduto', fronte ? null : puntiBasso(sed, S.seduto.ok, S.seduto.attenzione),
     fronte ? 'ripresa esattamente frontale' : sed > S.seduto.ok ? 'bacino dietro i piedi' : 'bacino sopra i piedi');
 
   // --- Le metriche degli sci (quelle di Carv), stimate dal corpo ---
@@ -226,16 +226,31 @@ export function giudicaCurva(c: Curva, livello: Livello, arco: Arco = 'corto'): 
   add('Sci paralleli', 'sci', 'tibie', lato ? null : puntiBasso(tib, SOGLIE.tibie.ok, SOGLIE.tibie.attenzione),
     lato ? 'ripresa di lato' : `tibie diverse di ${tib.toFixed(0)}°`);
 
-  const escursione = gMax - Math.min(...ginocchi);
-  add('Flesso-estensione', 'sci', 'flessione', puntiAlto(escursione, SOGLIE.flessione.ok, SOGLIE.flessione.attenzione),
-    `ginocchio da ${Math.min(...ginocchi).toFixed(0)}° a ${gMax.toFixed(0)}°`);
-
   const ango = incl - Math.abs(c.apiceFrame.bustoIncl);
   const angoAffidabile = inclAffidabile && Math.abs(c.apiceFrame.bustoIncl) <= INCLINAZIONE_MAX_CREDIBILE;
   add('Angolazione', 'sci', 'angolazione', angoAffidabile ? puntiAlto(ango, SOGLIE.angolazione.ok, SOGLIE.angolazione.attenzione) : null,
     angoAffidabile ? `gambe ${ango >= 0 ? 'più' : 'meno'} inclinate del busto di ${Math.abs(ango).toFixed(0)}°` : 'misura non affidabile in questa curva');
 
   return out;
+}
+
+const segno = (x: number) => `${x > 0 ? '+' : ''}${x.toFixed(0)}`;
+
+/**
+ * Rotazione delle spalle verso l'esterno della curva, a inizio curva (primo 35%) e da metà curva in poi.
+ * Positivo = sterno verso lo sci esterno (giusto), negativo = busto che ruota dentro la curva (errore).
+ * L'errore combina le due fasi: 40% inizio, 60% da metà curva, dove Michele guarda di più.
+ */
+export function rotazioneVersoEsterno(c: Curva): { inizio: number; meta: number; errore: number } | null {
+  const v = c.frames.map((x) => x.spalleRot).filter((x) => Number.isFinite(x));
+  if (v.length < 4) return null;
+  const k = c.lato === 'destra' ? 1 : -1;
+  const n = v.length;
+  const inizio = k * median(v.slice(0, Math.max(2, Math.ceil(n * 0.35))));
+  const meta = k * median(v.slice(Math.floor(n * 0.5)));
+  const P = SOGLIE.punte;
+  const err = (x: number, tol: number) => Math.max(0, -x) * P.pesoInterno + Math.max(0, x - tol);
+  return { inizio, meta, errore: 0.4 * err(inizio, P.esternoInizio) + 0.6 * err(meta, P.esternoMeta) };
 }
 
 /** Regolarità del ritmo tra le curve: coefficiente di variazione delle durate. */

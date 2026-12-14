@@ -128,7 +128,7 @@ describe('curve', () => {
 
 import { giudicaCurva } from './rules';
 describe('valutazione rigida: le misure impossibili non contano', () => {
-  const f = (gambeIncl: number) => ({ ginocchio: 150, anca: 120, spalleIncl: 5, gambeIncl, bustoIncl: 10, spalleVsSci: 10, ancheAvanti: 0, tibieDiff: 5, vista: 'misto' as const, visibilita: 1 });
+  const f = (gambeIncl: number) => ({ ginocchio: 150, anca: 120, spalleIncl: 5, gambeIncl, bustoIncl: 10, spalleVsSci: 10, spalleRot: 10, ancheAvanti: 0, tibieDiff: 5, vista: 'misto' as const, visibilita: 1 });
   const curva = (g: number) => ({ inizio: 0, fine: 1, apice: 0.5, lato: 'destra' as const, frames: [f(g), f(g), f(g)], apiceFrame: f(g), costruzioneSpigolo: 0.2 });
   it('gambe a 125° (scheletro letto male) = angolo di spigolo e angolazione non valutabili', () => {
     const gs = giudicaCurva(curva(125), 'avanzato', 'medio');
@@ -137,5 +137,25 @@ describe('valutazione rigida: le misure impossibili non contano', () => {
   });
   it('gambe a 60° restano valutate', () => {
     expect(giudicaCurva(curva(60), 'avanzato', 'medio').find((g) => g.voce === 'Angolo di spigolo')!.esito).not.toBe('non valutabile');
+  });
+});
+
+import { rotazioneVersoEsterno } from './rules';
+describe('spalle alle punte (Michele, 14/12/2026)', () => {
+  const f = (spalleRot: number) => ({ ginocchio: 150, anca: 120, spalleIncl: 5, gambeIncl: 40, bustoIncl: 10, spalleVsSci: 10, spalleRot, ancheAvanti: 0, tibieDiff: 5, vista: 'fronte' as const, visibilita: 1 });
+  const curva = (lato: 'destra' | 'sinistra', inizio: number, meta: number) => {
+    const frames = [inizio, inizio, inizio, inizio, meta, meta, meta, meta, meta, meta].map(f);
+    return { inizio: 0, fine: 1, apice: 0.5, lato, frames, apiceFrame: frames[5], costruzioneSpigolo: 0.2 };
+  };
+  it('spalle alle punte a inizio curva e sterno verso lo sci esterno da metà curva = nessun errore', () => {
+    expect(rotazioneVersoEsterno(curva('destra', 5, 25))!.errore).toBe(0);
+    expect(rotazioneVersoEsterno(curva('sinistra', -5, -25))!.errore).toBe(0);
+  });
+  it('busto che ruota dentro la curva = errore', () => {
+    expect(rotazioneVersoEsterno(curva('destra', -20, -30))!.errore).toBeGreaterThan(30);
+    expect(giudicaCurva(curva('sinistra', 20, 30), 'avanzato', 'medio').find((g) => g.voce === 'Spalle alle punte')!.esito).toBe('da correggere');
+  });
+  it('flesso-estensione non è più un criterio', () => {
+    expect(giudicaCurva(curva('destra', 5, 25), 'avanzato', 'medio').map((g) => g.voce)).not.toContain('Flesso-estensione');
   });
 });
