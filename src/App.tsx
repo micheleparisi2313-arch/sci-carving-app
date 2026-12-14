@@ -672,7 +672,7 @@ export default function App() {
           </a>
         </div>
       </section>
-      <footer className="piede"><img src={LOGO_NERO} alt="" width="28" height="18" /><span>{MAESTRO.nome} · {MAESTRO.tagline}</span><small>L'analisi avviene sul telefono: il video non lascia il tuo dispositivo.</small></footer>
+      <footer className="piede"><img src={LOGO_NERO} alt="" width="28" height="18" /><span>{MAESTRO.nome} · {MAESTRO.tagline}</span><small>L'analisi avviene sul telefono: il video non lascia il tuo dispositivo. Dopo il primo uso funziona anche senza rete.</small></footer>
     </main>
   );
 }
