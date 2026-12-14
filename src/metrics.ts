@@ -16,6 +16,10 @@ export type FrameMetrics = {
   gambeIncl: number;      // inclinazione piedi->anche rispetto alla verticale (segno = lato della curva)
   bustoIncl: number;      // inclinazione anche->spalle rispetto alla verticale
   spalleVsSci: number;    // 0 = spalle frontali alle punte degli sci (stima 3D)
+  /** Rotazione delle spalle rispetto agli sci con il segno (stima 3D, ripresa da davanti).
+   *  Positivo = verso il lato delle curve "a destra". Sul Livello 7 il segno segue sempre il lato della curva
+   *  e cresce da metà curva: è lo sterno che va verso la punta dello sci esterno. */
+  spalleRot: number;
   ancheAvanti: number;    // anche davanti(+) o dietro(-) i piedi, in % della lunghezza della gamba
   tibieDiff: number;      // differenza di inclinazione tra le due tibie (0 = sci paralleli, spigoli simili)
   vista: 'fronte' | 'lato' | 'misto';
@@ -64,6 +68,9 @@ export function frameMetrics(pts: P2[], w: P3[]): FrameMetrics {
   const ln = Math.hypot(shl.x, shl.z) + 1e-9;
   const cos = Math.abs(sx * shl.x + sz * shl.z) / ln;
   const spalleVsSci = 90 - deg(Math.acos(Math.max(0, Math.min(1, cos))));
+  let spalleRot = deg(Math.atan2(shl.z, shl.x) - Math.atan2(sx, -sz));
+  while (spalleRot > 90) spalleRot -= 180;
+  while (spalleRot < -90) spalleRot += 180;
 
   // bacino sopra i piedi: posizione delle anche rispetto alle caviglie lungo la direzione degli sci
   const ank = mid3(w[IDX.la], w[IDX.ra]);
@@ -89,6 +96,7 @@ export function frameMetrics(pts: P2[], w: P3[]): FrameMetrics {
     gambeIncl: verticalLean(feet2, hips2),
     bustoIncl: verticalLean(hips2, sh2),
     spalleVsSci,
+    spalleRot,
     ancheAvanti,
     tibieDiff: Math.abs(tibiaL - tibiaR),
     vista,

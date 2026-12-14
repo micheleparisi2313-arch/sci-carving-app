@@ -1,14 +1,16 @@
+import { MAESTRO, LOGO_NERO } from './brand';
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { analizza, DURATA_MAX_S, FotogrammiNeri, type Analisi } from './analyze';
+import { analizza, DURATA_MAX_S, FotogrammiNeri, MSG_NON_TROVATO, trovaSciatore, type Analisi } from './analyze';
 import { convertiVideo, DURATA_MAX_CONVERSIONE_S } from './converti';
 import { fotogrammaNero, loadPose } from './pose';
 import { disegnaPosa, pannello, posaVicina } from './overlay';
 import { creaPdf, fotogrammiApice, scarica } from './pdf';
 import type { P2 } from './metrics';
 import { trovaCurve } from './turns';
-import { CURVE_CLASSIFICA, CURVE_MINIME, carvingScore, giudizio7, punteggioClassifica, punteggioCurva, giudicaCurva, giudicaRitmo, priorita, punteggi, riconosciArco, scalaCarv, simmetria, type Arco, type Esito, type Giudizio, type Livello } from './rules';
-import { aggiornaSkiIq, caricaStorico, salvaNelloStorico, type VoceStorico } from './storage';
-import { condividi, creaClip } from './share';
+import { creaCamera } from './zoom';
+import { CURVE_CLASSIFICA, CURVE_MINIME, carvingScore, giudizio7, punteggioClassifica, punteggioCurva, giudicaCurva, giudicaRitmo, priorita, punteggi, riconosciArco, scalaCarv, simmetria, type Esito, type Giudizio, type Livello } from './rules';
+import { caricaStorico, salvaNelloStorico, type VoceStorico } from './storage';
+import { creaClip } from './share';
 import { Progressi } from './Progressi';
 import { Traccia } from './Traccia';
 import { Guida } from './Guida';
@@ -27,12 +29,12 @@ export default function App() {
     return () => removeEventListener('hashchange', on);
   }, []);
   const [livello, setLivello] = useState<Livello>(() => leggi('livello', ['avanzato', 'intermedio'], 'avanzato'));
-  const [sceltaArco, setSceltaArco] = useState<'auto' | Arco>(() => leggi('arco', ['auto', 'medio', 'corto'], 'auto'));
   const [fase, setFase] = useState<Fase>('scelta');
   const [url, setUrl] = useState<string | null>(null);
   const [nome, setNome] = useState('');
-  const [esempio, setEsempio] = useState(false);
   const [tap, setTap] = useState<{ x: number; y: number; t: number } | null>(null);
+  // esito del tocco: lo sciatore viene cercato subito, così si vede se è quello giusto prima di analizzare
+  const [selezione, setSelezione] = useState<{ stato: 'cerco' | 'trovato' | 'non trovato'; pts?: P2[]; nero?: boolean } | null>(null);
   const [progress, setProgress] = useState(0);
   const [inizioAnalisi, setInizioAnalisi] = useState(0);
   const [errore, setErrore] = useState<string | null>(null);
@@ -46,24 +48,32 @@ export default function App() {
   // il file scelto e i tentativi fatti per mostrarlo: 0 = file così com'è, 1 = stesso file dichiarato come mp4,
   // 2 = video convertito sul telefono in un MP4 H.264 che ogni browser legge
   const fileRef = useRef<File | null>(null);
+  // il file da cui l'analisi legge i fotogrammi: l'originale o, se è stato convertito, quello convertito
+  const sorgenteRef = useRef<Blob | null>(null);
+  const toccoRef = useRef(0);
   const tentativoRef = useRef(0);
   const [storico, setStorico] = useState<VoceStorico[]>(caricaStorico);
-  const [clip, setClip] = useState<{ stato: 'idle' | 'rec' | 'fatto'; p: number; msg?: string }>({ stato: 'idle', p: 0 });
   // download: referto PDF e video analizzato, creati sul telefono
   const [scarico, setScarico] = useState<{ cosa: 'pdf' | 'video' | null; p: number; msg?: string }>({ cosa: null, p: 0 });
   const videoRef = useRef<HTMLVideoElement>(null);
   const overlayRef = useRef<HTMLCanvasElement>(null);
   const refertoRef = useRef<HTMLElement>(null);
   const stageRef = useRef<HTMLElement>(null);
-  const posaLive = useRef<P2[] | null>(null);
+  const posaLive = useRef<{ pts: P2[] | null; t: number } | null>(null);
 
   useEffect(() => { scrivi('livello', livello); }, [livello]);
-  useEffect(() => { scrivi('arco', sceltaArco); }, [sceltaArco]);
 
+  // zoom automatico sullo sciatore nel lettore del referto (si può spegnere)
+  const [zoom, setZoom] = useState(true);
+  const [lettore, setLettore] = useState({ ora: 0, inPlay: false, lento: false });
+  const camera = useMemo(() => {
+    const v = videoRef.current;
+    return analisi && v?.videoWidth ? creaCamera(analisi, v.videoWidth, v.videoHeight) : null;
+  }, [analisi, durata]);
   const referto = useMemo(() => {
     if (!analisi) return null;
     const curve = trovaCurve(analisi.campioni);
-    const arco = sceltaArco === 'auto' ? riconosciArco(curve) : sceltaArco;
+    const arco = riconosciArco(curve);
     const giudizi = curve.map((c) => giudicaCurva(c, livello, arco));
     const punti = punteggi(giudizi);
     const perCurva = giudizi.map(punteggioCurva);
@@ -72,7 +82,7 @@ export default function App() {
       curve, giudizi, punti, ritmo: giudicaRitmo(curve), top: priorita(giudizi),
       simm: simmetria(curve, giudizi), score: carvingScore(punti, curve.length), arco,
     };
-  }, [analisi, livello, sceltaArco]);
+  }, [analisi, livello]);
 
   // disegna lo scheletro sopra il video, sincronizzato con il tempo
   useEffect(() => {
@@ -95,27 +105,37 @@ export default function App() {
         ctx.beginPath(); ctx.arc(ox + tap.x * s, oy + tap.y * s, pulse, 0, Math.PI * 2); ctx.stroke();
         ctx.fillStyle = '#e0913a';
         ctx.beginPath(); ctx.arc(ox + tap.x * s, oy + tap.y * s, 4, 0, Math.PI * 2); ctx.fill();
+        if (selezione?.pts) disegnaPosa(ctx, selezione.pts, (q) => ({ x: ox + q.x * s, y: oy + q.y * s }));
       }
       const map = (q: { x: number; y: number }) => ({ x: ox + q.x * s, y: oy + q.y * s });
-      // durante l'analisi: i puntini sul fotogramma che il programma sta leggendo in quel momento
-      if (fase === 'analisi' && posaLive.current) disegnaPosa(ctx, posaLive.current, map);
+      // durante l'analisi: i puntini sul fotogramma mostrato (solo se è proprio quello analizzato)
+      if (fase === 'analisi' && posaLive.current?.pts && Math.abs(posaLive.current.t - v.currentTime) < 0.05) disegnaPosa(ctx, posaLive.current.pts, map);
       if (fase === 'referto' && analisi) {
+        // zoom: disegno solo la parte del video attorno allo sciatore, ingrandita su tutto il riquadro
+        const r = zoom && camera ? camera(v.currentTime, cw / ch, POS_Y_ZOOM) : null;
+        let mappa = map, alto = oy;
+        if (r && v.readyState >= 2) {
+          ctx.drawImage(v, r.x, r.y, r.w, r.h, 0, 0, cw, ch);
+          const z = cw / r.w;
+          mappa = (q) => ({ x: (q.x - r.x) * z, y: (q.y - r.y) * z });
+          alto = 0;
+        }
         // i puntini dell'allineamento del tronco restano sempre sopra il video
         const pts = posaVicina(analisi, v.currentTime);
-        const skierY = pts ? oy + ((pts[23].y + pts[24].y) / 2) * s : NaN;
-        if (pts) disegnaPosa(ctx, pts, map);
+        const skierY = pts ? mappa({ x: 0, y: (pts[23].y + pts[24].y) / 2 }).y : NaN;
+        if (pts) disegnaPosa(ctx, pts, mappa);
         // giudizi in tempo reale sulla curva in corso
         if (referto) {
           const t = v.currentTime;
           const i = referto.curve.findIndex((c) => t >= c.inizio - 0.15 && t <= c.fine + 0.15);
           // il pannello va dal lato opposto allo sciatore, per non coprirlo
-          if (i >= 0) pannello(ctx, cw, ch, oy, skierY < ch / 2, i, referto.curve[i].lato, referto.perCurva[i], referto.giudizi[i]);
+          if (i >= 0) pannello(ctx, cw, ch, alto, skierY < ch / 2, i, referto.curve[i].lato, referto.perCurva[i], referto.giudizi[i]);
         }
       }
     };
     draw();
     return () => cancelAnimationFrame(raf);
-  }, [fase, tap, analisi, url, referto]);
+  }, [fase, tap, analisi, url, referto, selezione, zoom, camera]);
 
   // iPhone (Safari) non disegna il video finché non parte o non viene spostato: resta nero.
   // Lo avvio un attimo senza audio e lo fermo su un fotogramma, così lo sciatore si vede subito.
@@ -123,7 +143,7 @@ export default function App() {
   function mostraPrimoFotogramma(v: HTMLVideoElement) {
     setDurata(Number.isFinite(v.duration) && v.duration > 0 ? v.duration : 1);
     v.muted = true; // React non sempre imposta l'attributo: senza, iPhone rifiuta l'avvio automatico
-    const t = esempio && analisi ? analisi.campioni[0]?.t ?? 0 : Math.min(0.05, v.duration / 2 || 0);
+    const t = Math.min(0.05, v.duration / 2 || 0);
     const ferma = () => { v.pause(); try { v.currentTime = t; } catch { /* ignore */ } };
     const p = v.play();
     if (p && typeof p.then === 'function') p.then(ferma, ferma); else ferma();
@@ -140,7 +160,7 @@ export default function App() {
   /** Il video attuale non si legge: passo al tentativo successivo, fino alla conversione sul telefono. */
   function nonLeggibile(v: HTMLVideoElement | null, src: string) {
     const f = fileRef.current;
-    if (!v || esempio || !f || (src && v.currentSrc && v.currentSrc !== src)) return;
+    if (!v || !f || (src && v.currentSrc && v.currentSrc !== src)) return;
     const err = v.error ? `errore ${v.error.code}${v.error.message ? ` ${v.error.message}` : ''}` : 'nessun errore';
     setDettaglio(`${f.type || 'tipo ?'} · ${(f.size / 1e6).toFixed(1)} MB · ${err} · ${v.videoWidth}x${v.videoHeight} · stato ${v.readyState}`);
     if (tentativoRef.current === 0) {
@@ -172,6 +192,7 @@ export default function App() {
       const b = await convertiVideo(f, (p, metodo) => setConversione({ p, metodo }));
       if (fileRef.current !== f) return false; // nel frattempo è stato scelto un altro video
       setStatoVideo('carico');
+      sorgenteRef.current = b;
       cambiaUrl(URL.createObjectURL(b));
       return true;
     } catch (err) {
@@ -203,7 +224,7 @@ export default function App() {
   }
 
   function nonLeggibileDopoTocco(v: HTMLVideoElement) {
-    if (esempio || !fileRef.current) { setStatoVideo(diagnosi(v)); return; }
+    if (!fileRef.current) { setStatoVideo(diagnosi(v)); return; }
     if (tentativoRef.current < 2) { tentativoRef.current = 1; nonLeggibile(v, ''); } else setStatoVideo('illeggibile');
   }
 
@@ -216,26 +237,10 @@ export default function App() {
       setErrore('Il file scelto non è un video. Scegli un video della sciata (.mp4 o .mov).'); return;
     }
     fileRef.current = f; tentativoRef.current = 0; setDettaglio('');
-    cambiaUrl(URL.createObjectURL(f)); setNome(f.name); setEsempio(false); setStatoVideo('carico');
-    setTap(null); setAnalisi(null); setErrore(null); setClip({ stato: 'idle', p: 0 }); setScarico({ cosa: null, p: 0 }); setFase('tocco');
+    cambiaUrl(URL.createObjectURL(f)); setNome(f.name); setStatoVideo('carico'); sorgenteRef.current = f;
+    setTap(null); setSelezione(null); setAnalisi(null); setErrore(null); setScarico({ cosa: null, p: 0 }); setFase('tocco');
     loadPose().catch(() => { /* riprovo quando parte l'analisi */ }); // il modello si scarica mentre si sceglie il momento
     setTimeout(() => stageRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' }), 200);
-  }
-
-  async function apriEsempio() {
-    setErrore(null);
-    try {
-      const r = await fetch(`${import.meta.env.BASE_URL}esempio/esempio.json`);
-      if (!r.ok) throw new Error(`esempio non trovato (${r.status})`);
-      const a = (await r.json()) as Analisi;
-      fileRef.current = null;
-      setAnalisi(a); setEsempio(true); setStatoVideo('carico'); setNome('Referto di esempio');
-      setTap({ x: 0, y: 0, t: a.campioni[0]?.t ?? 0 });
-      cambiaUrl(`${import.meta.env.BASE_URL}esempio/esempio.mp4`); setClip({ stato: 'idle', p: 0 }); setScarico({ cosa: null, p: 0 }); setFase('referto');
-      setTimeout(() => refertoRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' }), 150);
-    } catch (err) {
-      setErrore(`Non riesco ad aprire l'esempio: ${err instanceof Error ? err.message : String(err)}. Controlla la connessione.`);
-    }
   }
 
   function tocca(e: React.PointerEvent<HTMLCanvasElement>) {
@@ -246,7 +251,24 @@ export default function App() {
     const { s, ox, oy } = fit(v, r.width, r.height);
     const x = (e.clientX - r.left - ox) / s, y = (e.clientY - r.top - oy) / s;
     if (x < 0 || y < 0 || x > v.videoWidth || y > v.videoHeight) return;
-    setTap({ x, y, t: v.currentTime });
+    const t = v.currentTime;
+    setTap({ x, y, t });
+    void cercaSciatore(v, { x, y, t });
+  }
+
+  /** Cerca subito lo sciatore toccato e lo mostra (scheletro), oppure spiega perché non lo trova. */
+  async function cercaSciatore(v: HTMLVideoElement, punto: { x: number; y: number; t: number }) {
+    const n = ++toccoRef.current;
+    setSelezione({ stato: 'cerco' }); setErrore(null);
+    try { await loadPose(); } catch (err) {
+      if (n === toccoRef.current) { setSelezione(null); setErrore(`Non riesco a caricare il modello: ${err instanceof Error ? err.message : String(err)}. Controlla la connessione e riprova.`); }
+      return;
+    }
+    if (n !== toccoRef.current) return;
+    // il telefono mostra il video ma non lascia leggere il fotogramma (HDR dell'iPhone): lo cercherà l'analisi
+    if (fotogrammaNero(v)) { setSelezione({ stato: 'non trovato', nero: true }); return; }
+    const trovato = trovaSciatore(v, v.videoWidth, v.videoHeight, punto);
+    setSelezione(trovato ? { stato: 'trovato', pts: trovato.pose.pts } : { stato: 'non trovato' });
   }
 
   async function avvia(scelto = tap) {
@@ -258,11 +280,12 @@ export default function App() {
     const lock = await schermoAcceso();
     try {
       posaLive.current = null;
-      const a = await analizza(videoRef.current, tap, setProgress, undefined, (pts) => { posaLive.current = pts; });
+      const a = await analizza(videoRef.current, tap, setProgress, { file: sorgenteRef.current, onPosa: (pts, t) => { if (Math.abs((videoRef.current?.currentTime ?? -1) - t) < 0.02) posaLive.current = { pts, t }; } });
       setAnalisi(a); setFase('referto');
+      if (location.search.includes('debug')) (window as unknown as { __analisi: unknown }).__analisi = a; // banco di prova
       videoRef.current.currentTime = tap.t;
       const curve = trovaCurve(a.campioni);
-      const arco = sceltaArco === 'auto' ? riconosciArco(curve) : sceltaArco;
+      const arco = riconosciArco(curve);
       const gs = curve.map((c) => giudicaCurva(c, livello, arco));
       const p = punteggi(gs);
       const sc = carvingScore(p, curve.length);
@@ -296,19 +319,6 @@ export default function App() {
     }
   }
 
-  async function faiClip() {
-    if (!videoRef.current || !analisi || !referto) return;
-    setClip({ stato: 'rec', p: 0 });
-    try {
-      const f = await creaClip(videoRef.current, analisi, `Carving Score ${referto.score.punti}`,
-        `${referto.score.fascia} · ${giudizio7(referto.score.base)} · ${referto.curve.length} ${referto.curve.length === 1 ? "curva" : "curve"}`, (p) => setClip({ stato: 'rec', p }));
-      const esito = await condividi(f);
-      setClip({ stato: 'fatto', p: 1, msg: esito === 'condivisa' ? 'Clip condivisa.' : 'Clip salvata nei download.' });
-    } catch (err) {
-      setClip({ stato: 'idle', p: 0, msg: err instanceof Error ? err.message : String(err) });
-    }
-  }
-
   async function scaricaPdf() {
     const v = videoRef.current;
     if (!v || !analisi || !referto || scarico.cosa) return;
@@ -318,7 +328,7 @@ export default function App() {
       const curve = referto.curve.slice(0, 12);
       const foto = await fotogrammiApice(v, analisi, curve.map((c) => c.apice));
       const f = await creaPdf({
-        nome: esempio ? 'Referto di esempio' : nome || 'video', data: new Date(), livello, arco: referto.arco,
+        nome: nome || 'video', data: new Date(), livello, arco: referto.arco,
         score: referto.score, classifica: referto.classifica, curve: referto.curve, perCurva: referto.perCurva,
         giudizi: referto.giudizi, punti: referto.punti, top: referto.top, ritmo: referto.ritmo, simm: referto.simm,
       }, foto.map((x, i) => ({ ...x, didascalia: `Curva ${i + 1} a ${curve[i].lato} · ${giudizio7(referto.perCurva[i])} ${scalaCarv(referto.perCurva[i])}` })));
@@ -338,7 +348,7 @@ export default function App() {
         `${referto.score.fascia} · ${giudizio7(referto.score.base)} · ${referto.curve.length} ${referto.curve.length === 1 ? 'curva' : 'curve'}`,
         (p) => setScarico({ cosa: 'video', p }),
         { curve: referto.curve, perCurva: referto.perCurva, giudizi: referto.giudizi },
-        `video-analizzato-sci-carving-${new Date().toISOString().slice(0, 10)}`);
+        `video-analizzato-sci-carving-${new Date().toISOString().slice(0, 10)}`, zoom ? camera : null);
       scarica(f);
       setScarico({ cosa: null, p: 1, msg: `Video salvato: ${f.name}` });
     } catch (err) {
@@ -353,6 +363,8 @@ export default function App() {
   const pct = Math.round(progress * 100);
   const trascorsi = (performance.now() - inizioAnalisi) / 1000;
   const restano = progress > 0.04 ? Math.max(0, Math.round((trascorsi * (1 - progress)) / progress)) : null;
+  // si può analizzare quando lo sciatore è stato trovato (o quando il fotogramma non si lascia leggere: ci prova l'analisi)
+  const pronto = !!tap && (selezione?.stato === 'trovato' || !!selezione?.nero);
   const passo = fase === 'scelta' ? 1 : fase === 'tocco' ? 2 : 3;
 
   return (
@@ -362,6 +374,7 @@ export default function App() {
           <path d="M120 0 C40 40 40 80 100 110 C160 140 150 190 80 215 C20 238 40 280 90 300" />
           <path d="M128 0 C48 40 48 80 108 110 C168 140 158 190 88 215 C28 238 48 280 98 300" />
         </svg>
+        <p className="firma"><img src={LOGO_NERO} alt="MP" width="36" height="23" /><span>di <b>{MAESTRO.nome}</b>, maestro di sci</span></p>
         <p className="eyebrow">Metodo, cura, costanza.</p>
         <h1>Sci <span>Carving</span></h1>
         <p className="lede">Carica una tua sciata. Ricevi le correzioni del maestro, curva per curva.</p>
@@ -377,16 +390,11 @@ export default function App() {
           <span className="campo-nome">Il tuo livello</span>
           <Scelta valore={livello} onChange={setLivello} opzioni={[['avanzato', 'Avanzato'], ['intermedio', 'Intermedio']]} />
         </div>
-        <div className="campo">
-          <span className="campo-nome">Arco di curva</span>
-          <Scelta valore={sceltaArco} onChange={setSceltaArco} opzioni={[['auto', 'Auto'], ['medio', 'Medio'], ['corto', 'Corto']]} />
-        </div>
         <label className="file">
           <input type="file" accept="video/*" onChange={(e) => { scegliFile(e.target.files?.[0]); e.target.value = ''; }} />
-          <span>{url && !esempio ? 'Cambia video' : 'Scegli o registra un video'}</span>
+          <span>{url ? 'Cambia video' : 'Scegli o registra un video'}</span>
         </label>
         <div className="link-riga">
-          <button className="ghost" onClick={apriEsempio}>Guarda un referto di esempio</button>
           <a className="guide-link" href="#guida">Come filmare</a>
         </div>
         {errore && fase === 'scelta' && <p className="err">{errore}</p>}
@@ -394,14 +402,15 @@ export default function App() {
 
       {url && (
         <section className="card video-card" ref={stageRef}>
-          {esempio && <p className="badge">Esempio · una sciata già analizzata</p>}
           <div className="stage">
             <video ref={videoRef} src={url} onLoadedMetadata={(e) => mostraPrimoFotogramma(e.currentTarget)}
               onLoadedData={(e) => videoPronto(e.currentTarget)} onSeeked={(e) => videoPronto(e.currentTarget)}
               onError={(e) => nonLeggibile(e.currentTarget, e.currentTarget.currentSrc)}
-              playsInline controls={fase !== 'tocco'} muted preload="auto" />
+              onTimeUpdate={(e) => { const ora = e.currentTarget.currentTime; setLettore((l) => ({ ...l, ora })); }}
+              onPlay={() => setLettore((l) => ({ ...l, inPlay: true }))} onPause={() => setLettore((l) => ({ ...l, inPlay: false }))}
+              playsInline controls={fase === 'analisi' || (fase === 'referto' && !zoom)} muted preload="auto" />
             <canvas ref={overlayRef} className={fase === 'tocco' ? 'tap' : 'over'} onPointerDown={tocca} />
-            {fase === 'tocco' && (statoVideo === 'pronto' || statoVideo === 'carico') && <span className="stage-hint">{tap ? 'Sciatore scelto' : 'Tocca lo sciatore'}</span>}
+            {fase === 'tocco' && (statoVideo === 'pronto' || statoVideo === 'carico') && <span className="stage-hint">{!tap ? 'Tocca lo sciatore' : selezione?.stato === 'cerco' ? 'Cerco lo sciatore…' : selezione?.stato === 'trovato' ? 'Sciatore trovato' : selezione?.nero ? 'Sciatore scelto' : 'Non lo trovo: tocca di nuovo'}</span>}
             {statoVideo === 'fermo' && (
               <div className="stage-avviso">
                 <p>Il telefono non mostra ancora il video.</p>
@@ -428,11 +437,28 @@ export default function App() {
               <input className="scrub" type="range" min={0} max={durata} step={0.033}
                 defaultValue={0} onChange={(e) => vaiA(Number(e.target.value))} aria-label="Scorri il video" />
               <p className="hint">Scorri fino a quando lo sciatore si vede bene e intero, poi <b>toccalo</b>. L'analisi parte da quel momento e dura al massimo {DURATA_MAX_S} secondi di video.</p>
+              {selezione?.stato === 'non trovato' && !selezione.nero && <p className="err">{MSG_NON_TROVATO}</p>}
               {errore && <p className="err">{errore}</p>}
               <div className="azione">
-                <button disabled={!tap || statoVideo === 'converto' || statoVideo === 'illeggibile'} onClick={() => avvia()}>{tap ? 'Analizza la sciata' : 'Prima tocca lo sciatore'}</button>
+                <button disabled={!pronto || statoVideo === 'converto' || statoVideo === 'illeggibile'} onClick={() => avvia()}>
+                  {!tap ? 'Prima tocca lo sciatore' : selezione?.stato === 'cerco' ? 'Cerco lo sciatore…' : pronto ? 'Analizza la sciata' : 'Tocca di nuovo lo sciatore'}
+                </button>
               </div>
             </>
+          )}
+          {fase === 'referto' && analisi && (
+            <div className="lettore">
+              <button type="button" aria-label={lettore.inPlay ? 'Pausa' : 'Riproduci'} onClick={() => {
+                const v = videoRef.current; if (!v) return;
+                if (v.paused) { if (v.currentTime >= (analisi.campioni.at(-1)?.t ?? v.duration) - 0.05) v.currentTime = analisi.campioni[0]?.t ?? 0; void v.play(); } else v.pause();
+              }}>{lettore.inPlay ? '❚❚' : '▶'}</button>
+              <input type="range" min={0} max={durata} step={0.02} value={Math.min(lettore.ora, durata)} aria-label="Posizione nel video"
+                onChange={(e) => { const v = videoRef.current; if (v) { v.pause(); v.currentTime = Number(e.target.value); } }} />
+              <button type="button" className={lettore.lento ? 'on' : ''} aria-pressed={lettore.lento} onClick={() => {
+                const v = videoRef.current; const lento = !lettore.lento; if (v) v.playbackRate = lento ? 0.4 : 1; setLettore((l) => ({ ...l, lento }));
+              }}>Lento</button>
+              <button type="button" className={zoom ? 'on' : ''} aria-pressed={zoom} onClick={() => setZoom((z) => !z)}>Zoom</button>
+            </div>
           )}
           {fase === 'analisi' && (
             <div className="attesa" aria-live="polite">
@@ -466,7 +492,7 @@ export default function App() {
                   <span className={`voto v-${slug(giudizio7(referto.score.base))}`}>{giudizio7(referto.score.base)}</span>
                   <div className="fascia">{referto.score.fascia}</div>
                   <div className="sub">
-                    {referto.curve.length} {referto.curve.length === 1 ? "curva" : "curve"}, arco {referto.arco}{sceltaArco === 'auto' ? ' (dal ritmo)' : ''}.{' '}
+                    {referto.curve.length} {referto.curve.length === 1 ? "curva" : "curve"}, arco {referto.arco}.{' '}
                     {referto.score.valido ? 'Punteggio valido.' : `Provvisorio: servono ${CURVE_MINIME} curve.`}
                   </div>
                 </div>
@@ -498,20 +524,20 @@ export default function App() {
 
               <h3>Scarica</h3>
               <div className="scarica">
-                <button disabled={!!scarico.cosa || clip.stato === 'rec'} onClick={scaricaPdf}>
+                <button disabled={!!scarico.cosa} onClick={scaricaPdf}>
                   {scarico.cosa === 'pdf' ? 'Preparo il PDF…' : 'Referto PDF'}
                 </button>
-                <button disabled={!!scarico.cosa || clip.stato === 'rec'} onClick={scaricaVideo}>
+                <button disabled={!!scarico.cosa} onClick={scaricaVideo}>
                   {scarico.cosa === 'video' ? `Preparo il video, ${Math.round(scarico.p * 100)}%` : 'Video analizzato'}
                 </button>
               </div>
-              <p className="note">{scarico.msg ?? "Il PDF ha punteggi, correzioni, curva per curva e i fotogrammi chiave. Il video ha i puntini del tronco e i giudizi di ogni curva. Tutto creato qui sul telefono: niente viene caricato online."}</p>
+              <p className="note">{scarico.msg ?? "Il PDF ha punteggi, correzioni, curva per curva e i fotogrammi chiave ingranditi sullo sciatore. Il video ha i puntini del tronco e i giudizi di ogni curva; con Zoom acceso segue lo sciatore ingrandito. Tutto creato qui sul telefono: niente viene caricato online."}</p>
               {scarico.cosa === 'video' && <p className="sub">Il video si registra mentre scorre: tieni l'app aperta.</p>}
+              <a className="correzione" href={MAESTRO.whatsappLink} target="_blank" rel="noopener noreferrer">
+                <img src={LOGO_NERO} alt="" width="30" height="19" />
+                <span><b>Correzione video di {MAESTRO.nome}</b><small>Scrivimi su WhatsApp e mandami il referto e il video analizzato.</small></span>
+              </a>
 
-              <button className="share" disabled={clip.stato === 'rec' || !!scarico.cosa} onClick={faiClip}>
-                {clip.stato === 'rec' ? `Preparo la clip, ${Math.round(clip.p * 100)}%` : 'Crea la clip da condividere'}
-              </button>
-              {clip.msg && <p className="sub">{clip.msg}</p>}
 
               <h3>Curva per curva</h3>
               <p className="sub">Scorri le curve e tocca per rivederla nel punto di massimo spigolo.</p>
@@ -541,7 +567,7 @@ export default function App() {
           <h2>I tuoi progressi</h2>
           <Progressi storico={storico} />
           <table>
-            <thead><tr><th>Data</th><th>Score</th><th className="col-curve">Curve</th><th>Classif.</th><th title="Ski:IQ di Carv della giornata">Ski:IQ</th></tr></thead>
+            <thead><tr><th>Data</th><th>Score</th><th className="col-curve">Curve</th><th>Classif.</th></tr></thead>
             <tbody>
               {storico.map((s) => (
                 <tr key={s.data}>
@@ -549,22 +575,11 @@ export default function App() {
                   <td>{s.score === undefined ? '–' : s.scala === 'carv' ? s.score : scalaCarv(s.score)}{s.valido === false ? <small title="provvisorio: meno di 4 curve"> provv.</small> : ''}</td>
                   <td className="col-curve">{s.curve}</td>
                   <td>{s.classifica === undefined ? '–' : s.scala === 'carv' ? s.classifica : scalaCarv(s.classifica)}</td>
-                  <td>
-                    <input className="iq" inputMode="numeric" placeholder="—" defaultValue={s.skiIq ?? ''}
-                      aria-label="Ski:IQ di Carv della giornata"
-                      onBlur={(e) => {
-                        const n = parseInt(e.target.value, 10);
-                        // lo Ski:IQ di Carv va più o meno da 60 a 200: un valore fuori scala è un errore di battitura
-                        const ok = Number.isFinite(n) && n >= 40 && n <= 250;
-                        if (!ok) e.target.value = '';
-                        setStorico(aggiornaSkiIq(s.data, ok ? n : undefined));
-                      }} />
-                  </td>
                 </tr>
               ))}
             </tbody>
           </table>
-          <p className="note">Hai Carv? Inserisci lo Ski:IQ della giornata: il Carving Score è sulla stessa scala, la linea tratteggiata nel grafico è il tuo Ski:IQ. Per ora lo storico resta solo su questo telefono.</p>
+          <p className="note">Il Carving Score è sulla scala dello Ski:IQ di Carv. Per ora lo storico resta solo su questo telefono.</p>
         </section>
       )}
       <footer className="piede">Prototipo · l'analisi avviene sul telefono</footer>
@@ -593,6 +608,9 @@ function Scelta<T extends string>({ valore, onChange, opzioni }: { valore: T; on
     </div>
   );
 }
+
+/** Nel riquadro ingrandito lo sciatore sta un po' sopra il centro: sotto resta spazio per i giudizi della curva. */
+const POS_Y_ZOOM = 0.32;
 
 const slug = (s: string) => s.replace(/\s+/g, '-');
 

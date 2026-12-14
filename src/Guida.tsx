@@ -38,7 +38,7 @@ export function Guida() {
           <dt>Curve</dt><dd>Almeno 5 curve di fila per entrare in classifica (4 per avere il punteggio). Meglio 6-8.</dd>
           <dt>Pista</dt><dd>Battuta, pendenza media, con poca gente sullo sfondo: il programma potrebbe confondersi con altri sciatori.</dd>
           <dt>Luce</dt><dd>Sole alle spalle di chi filma o cielo coperto. Evita il controluce. Una tuta scura sulla neve si vede meglio.</dd>
-          <dt>Arco</dt><dd>Arco corto o arco medio: l'app lo riconosce dal ritmo delle curve, ma puoi sceglierlo tu prima di analizzare.</dd>
+          <dt>Arco</dt><dd>Arco corto o arco medio: l'app lo riconosce da sola dal ritmo delle curve.</dd>
           <dt>Nell'app</dt><dd>Scorri fino al primo fotogramma in cui lo sciatore si vede bene e toccalo: l'analisi parte da lì e legge fino a 25 secondi di sciata.</dd>
         </dl>
       </section>
@@ -47,8 +47,8 @@ export function Guida() {
         <h2>Una seconda ripresa, se vuoi il referto completo</h2>
         <p>La ripresa da davanti è lo standard, e vale per la classifica. Una ripresa di lato in più aiuta su due criteri.</p>
         <ul className="due">
-          <li><b>Da davanti (standard)</b>: spalle in bolla, busto verso gli sci, sci paralleli, angolo di spigolo, tempismo.</li>
-          <li><b>Di lato (facoltativa)</b>: bacino sopra i piedi e posizione pronta, che di lato si leggono meglio.</li>
+          <li><b>Da davanti (standard)</b>: spalle in bolla, spalle alle punte, sci paralleli, angolo di spigolo, angolazione, tempismo di curva.</li>
+          <li><b>Di lato (facoltativa)</b>: posizione del bacino e posizione di base, che di lato si leggono meglio.</li>
         </ul>
         <p className="note">Quando un criterio non si può giudicare da quell'angolo, il referto lo scrive invece di indovinare.</p>
       </section>

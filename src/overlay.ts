@@ -9,16 +9,26 @@ import { lineTilt } from './metrics';
 import { giudizio7, scalaCarv, type Giudizio } from './rules';
 
 /** Oltre questa distanza nel tempo un campione non vale più per il fotogramma mostrato. */
-export const TOLLERANZA_POSA_S = 0.25;
+export const TOLLERANZA_POSA_S = 0.12;
 
-/** Il campione con la postura più vicino all'istante `t` (entro la tolleranza). */
+/**
+ * La postura all'istante `t`: interpolata tra i due fotogrammi analizzati più vicini (prima e dopo),
+ * così lo scheletro resta attaccato allo sciatore anche quando si muove veloce e il video è ingrandito.
+ */
 export function posaVicina(a: Analisi, t: number): P2[] | null {
-  let best: Analisi['campioni'][number] | null = null;
-  for (const c of a.campioni) {
-    if (!c.pose) continue;
-    if (!best || Math.abs(c.t - t) < Math.abs(best.t - t)) best = c;
+  const c = a.campioni;
+  let i = 0;
+  while (i < c.length && c[i].t < t) i++;
+  // solo i fotogrammi letti bene (misurati): uno scheletro sbagliato confonde più di nessuno scheletro
+  const ok = (x: Analisi['campioni'][number] | undefined) => (x?.pose && x.m ? x : null);
+  const dopo = ok(c[i]), prima = ok(c[i - 1]);
+  if (prima && dopo && dopo.t - prima.t <= 0.2) {
+    const k = (t - prima.t) / Math.max(1e-6, dopo.t - prima.t);
+    const p0 = prima.pose!.pts, p1 = dopo.pose!.pts;
+    return p0.map((q, j) => ({ x: q.x + (p1[j].x - q.x) * k, y: q.y + (p1[j].y - q.y) * k, v: Math.min(q.v, p1[j].v) }));
   }
-  return best?.pose && Math.abs(best.t - t) <= TOLLERANZA_POSA_S ? best.pose.pts : null;
+  const best = [prima, dopo].filter(Boolean).sort((x, y) => Math.abs(x!.t - t) - Math.abs(y!.t - t))[0];
+  return best && Math.abs(best.t - t) <= TOLLERANZA_POSA_S ? best.pose!.pts : null;
 }
 
 /** Colore della linea delle spalle: verde in bolla, arancio inclinata, rosso molto inclinata. */

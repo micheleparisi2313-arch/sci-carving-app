@@ -81,6 +81,39 @@ export function bodyBox(pts: P2[]): { cx: number; cy: number; size: number } {
   return { cx: (x0 + x1) / 2, cy: (y0 + y1) / 2, size: Math.max(x1 - x0, y1 - y0) };
 }
 
+/** Colore medio del busto (tra spalle e anche): serve a riconoscere lo sciatore scelto e a non saltare su un altro. */
+export function coloreBusto(src: CanvasImageSource, pts: P2[]): [number, number, number] | null {
+  const xs = [11, 12, 23, 24].map((i) => pts[i].x), ys = [11, 12, 23, 24].map((i) => pts[i].y);
+  let x0 = Math.min(...xs), x1 = Math.max(...xs);
+  const y0 = Math.min(...ys), y1 = Math.max(...ys);
+  // busto visto di lato: le spalle sono quasi sovrapposte, allargo un po' il riquadro
+  const minW = (y1 - y0) * 0.35;
+  if (x1 - x0 < minW) { const c = (x0 + x1) / 2; x0 = c - minW / 2; x1 = c + minW / 2; }
+  // solo la parte centrale, per non prendere la neve ai bordi
+  const bx = x0 + (x1 - x0) * 0.2, by = y0 + (y1 - y0) * 0.15, bw = (x1 - x0) * 0.6, bh = (y1 - y0) * 0.7;
+  if (!(bw >= 2 && bh >= 2)) return null;
+  try {
+    sonda.width = 6; sonda.height = 6;
+    const ctx = sonda.getContext('2d', { willReadFrequently: true })!;
+    ctx.drawImage(src, bx, by, bw, bh, 0, 0, 6, 6);
+    const d = ctx.getImageData(0, 0, 6, 6).data;
+    let r = 0, g = 0, b = 0;
+    for (let i = 0; i < d.length; i += 4) { r += d[i]; g += d[i + 1]; b += d[i + 2]; }
+    const n = d.length / 4;
+    return [r / n, g / n, b / n];
+  } catch { return null; }
+}
+
+/** Differenza tra due colori del busto (0 = uguali, ~1 = molto diversi), poco sensibile a luce e ombra. */
+export function diffColore(a: [number, number, number], b: [number, number, number]): number {
+  const la = a[0] + a[1] + a[2] + 30, lb = b[0] + b[1] + b[2] + 30;
+  // tinta: proporzioni tra rosso, verde e blu (non cambia con l'ombra)
+  const tinta = Math.hypot(a[0] / la - b[0] / lb, a[1] / la - b[1] / lb, a[2] / la - b[2] / lb) * 4;
+  // luminosità: rapporto, così nero e bianco restano diversi ma l'ombra pesa poco
+  const luce = Math.abs(Math.log(la / lb)) / 1.5;
+  return Math.max(tinta, luce);
+}
+
 export const EDGES: [number, number][] = [
   [11, 12], [11, 13], [13, 15], [12, 14], [14, 16], [11, 23], [12, 24], [23, 24], [23, 25], [25, 27],
   [24, 26], [26, 28], [27, 29], [29, 31], [27, 31], [28, 30], [30, 32], [28, 32],

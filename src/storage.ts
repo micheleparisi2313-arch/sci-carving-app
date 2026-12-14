@@ -8,7 +8,6 @@ export type VoceStorico = {
   scala?: 'carv';          // dall'11/12/2026 score e classifica sono sulla scala Carv; prima erano su 100
   valido?: boolean;
   classifica?: number;     // migliori 5 curve di fila: vale per la classifica con gli amici
-  skiIq?: number;          // Ski:IQ di Carv della giornata, inserito a mano (facoltativo)
   punti: { voce: string; punti: number }[];
 };
 const KEY = 'storico-v1';
@@ -26,6 +25,3 @@ export function salvaNelloStorico(v: VoceStorico): VoceStorico[] {
   return scrivi([v, ...caricaStorico()].slice(0, 50));
 }
 
-export function aggiornaSkiIq(data: string, skiIq: number | undefined): VoceStorico[] {
-  return scrivi(caricaStorico().map((v) => (v.data === data ? { ...v, skiIq } : v)));
-}
