@@ -164,3 +164,47 @@ export async function condividi(file: File): Promise<'condivisa' | 'scaricata'> 
   setTimeout(() => URL.revokeObjectURL(a.href), 10_000);
   return 'scaricata';
 }
+
+/**
+ * Fotogramma annotato (idea dagli strumenti degli allenatori, 14/12): l'istante che si sta guardando, con lo scheletro,
+ * i giudizi della curva e la firma di Michele, come immagine JPEG da mandare all'allievo su WhatsApp.
+ * Con lo zoom acceso è inquadrato sullo sciatore, come nel lettore.
+ */
+export async function fotogrammaAnnotato(video: HTMLVideoElement, analisi: Analisi, dati: DatiCurve, camera?: Camera | null): Promise<File> {
+  const logo = await immagine(LOGO_BIANCO);
+  const vw = video.videoWidth, vh = video.videoHeight, t = video.currentTime;
+  const r = camera?.(t, 3 / 4, 0.4) ?? null;
+  const W = r ? 900 : Math.min(1280, vw), H = r ? 1200 : Math.round((vh * W) / vw);
+  const c = document.createElement('canvas'); c.width = W; c.height = H;
+  const ctx = c.getContext('2d')!;
+  let mappa = (q: { x: number; y: number }) => ({ x: (q.x * W) / vw, y: (q.y * H) / vh });
+  if (r) {
+    ctx.drawImage(video, r.x, r.y, r.w, r.h, 0, 0, W, H);
+    const z = W / r.w;
+    mappa = (q) => ({ x: (q.x - r.x) * z, y: (q.y - r.y) * z });
+  } else ctx.drawImage(video, 0, 0, W, H);
+  const k = Math.max(1, Math.min(W, H) / 400);
+  const pts = posaVicina(analisi, t);
+  if (pts) disegnaPosa(ctx, pts, mappa, k);
+  // firma in basso a destra (misure prima del riquadro dei giudizi, che le lascia spazio)
+  const fs = Math.round(Math.min(W, H) / 34), h = Math.round(fs * 1.5), m = fs;
+  const i = dati.curve.findIndex((cv) => t >= cv.inizio - 0.15 && t <= cv.fine + 0.15);
+  if (i >= 0) {
+    const sotto = pts ? mappa({ x: 0, y: (pts[23].y + pts[24].y) / 2 }).y < H / 2 : false;
+    ctx.save(); ctx.scale(k, k);
+    // il pannello lascia 64 px per i comandi del lettore: qui li uso per la firma
+    pannello(ctx, W / k, (H - h - fs * 0.4 - m * 1.6) / k + 64, 0, sotto, i, dati.curve[i].lato, dati.perCurva[i], dati.giudizi[i]);
+    ctx.restore();
+  }
+  const testo = `${MAESTRO.nome} · maestro di sci · ${t.toFixed(2)} s`;
+  ctx.font = `600 ${fs}px system-ui, sans-serif`;
+  const tw = ctx.measureText(testo).width, lw = logo ? (logo.naturalWidth / logo.naturalHeight) * h * 0.7 : 0;
+  const bw = tw + lw + fs * 1.6, bh = h + fs * 0.4;
+  ctx.fillStyle = 'rgba(10,16,14,.6)';
+  ctx.beginPath(); ctx.roundRect(W - m - bw, H - m - bh, bw, bh, bh / 2); ctx.fill();
+  if (logo) ctx.drawImage(logo, W - m - bw + fs * 0.6, H - m - bh + (bh - h * 0.7) / 2, lw, h * 0.7);
+  ctx.fillStyle = '#fff'; ctx.textBaseline = 'middle';
+  ctx.fillText(testo, W - m - tw - fs * 0.5, H - m - bh / 2); ctx.textBaseline = 'alphabetic';
+  const blob = await new Promise<Blob>((res, rej) => c.toBlob((b) => (b ? res(b) : rej(new Error('immagine non creata'))), 'image/jpeg', 0.9));
+  return new File([blob], `fotogramma-${t.toFixed(2).replace('.', '-')}s.jpg`, { type: 'image/jpeg' });
+}

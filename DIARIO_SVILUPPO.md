@@ -26,8 +26,8 @@ Regola d'oro: la correttezza tecnica dello sci viene prima della grafica. Niente
 7. **Esercizi correttivi** per ogni criterio (testi di Michele) nel referto e nel PDF.
 9. **Fasi della curva** (impostazione, conduzione, chiusura) mostrate sulla timeline e usate nei giudizi.
 10. **Confronto con una curva di riferimento** (Livello 7) affiancato o sovrapposto.
-11. **Strumenti di disegno** sul fermo immagine (linee, angoli, cerchi) per le correzioni di Michele, esportabili come immagine.
-12. **Esportazione di un'immagine annotata** (fotogramma con scheletro e giudizi) da mandare su WhatsApp.
+11. **Commento vocale di Michele** sul video scaricato (registrato dal telefono) per le correzioni a pagamento, come OnForm/Givego.
+12. **Strumenti di disegno** sul fermo immagine (linee, angoli, cerchi) per le correzioni di Michele, esportabili come immagine.
 13. **Interfaccia da pista**: bottoni grandi per i guanti, contrasto alto al sole, modalità scura automatica.
 14. **Alleggerire ancora**: font (6 file, ~110 KB) ridurre a 4; immagini in WebP; modello pose in cache offline (PWA) per l'uso in pista senza rete.
 15. **Distanza tra le gambe / base d'appoggio** come misura (solo se affidabile da davanti).
@@ -71,6 +71,11 @@ Regola d'oro: la correttezza tecnica dello sci viene prima della grafica. Niente
 - **Record per criterio** (come i livelli di Carv Skills): accanto al giudizio compare "record N" o "nuovo record", confrontando con le analisi precedenti salvate sul telefono.
 - Risultato: L7 143, IMG_3126 144, IMG_5305 132; zero errori in console; 29 test passati (nuovo test: ogni criterio ha il suo obiettivo).
 
+### Giro automatico – 14/12/2026 21:52 (con ricerca avanzata)
+- **Foto del fotogramma annotato**: nel lettore, "Foto" crea un JPEG dell'istante che si guarda con scheletro, giudizi della curva e firma di Michele (con il tempo in secondi); su iPhone si apre la condivisione (WhatsApp). Con lo zoom acceso è inquadrato sullo sciatore.
+- **Ripeti curva**: la curva che si sta guardando torna all'inizio in loop (con 0,5x o 0,25x per le correzioni).
+- Risultato: L7 143, IMG_3126 144, IMG_5305 132; zero errori in console; 29 test passati; loop e foto provati nel banco di prova.
+
 ## 4. Ricerche fatte
 
 - 14/12 Carv 25/26: percorso di coaching per "Skills" invece che per sole metriche ([blog Carv](https://getcarv.com/blog/skills-carvs-new-coaching-pathway-2), [novità 25/26](https://getcarv.com/whats-new), [changelog](https://carv.featurebase.app/changelog)). Idea: legare ogni criterio a un esercizio e a un obiettivo della settimana.
@@ -82,6 +87,12 @@ Regola d'oro: la correttezza tecnica dello sci viene prima della grafica. Niente
   - Carv "Skills" ([blog](https://getcarv.com/blog/skills-carvs-new-coaching-pathway)): scegli un obiettivo, percorso per tecnica (carving, arco corto...), **4-6 abilità chiave per tecnica** per non sovraccaricare, punteggio per abilità che sale, livello "migliore della stagione", indicazioni a voce, immagini e testo. → Da fare: percorso "Carving" con le abilità = i criteri di Michele, livello per criterio nello storico, esercizi.
   - Forum di istruttori ([BallOfSpray](https://www.ballofspray.com/forums/topic/54023-ai-ski-video-analysis/)): chiedono **valori obiettivo chiari** ("quale numero è giusto?"), criticano "spalle in bolla" come obiettivo assoluto (per alcuni limita la tecnica), propongono il confronto tra due fotogrammi e con sciatori top. → Da fare: mostrare l'obiettivo di ogni criterio; confronto con il Livello 7.
   - Ricerca sulla posa nello sci: dataset Ski 2DPose dell'EPFL ([link](https://www.epfl.ch/labs/cvlab/data/ski-2dpose-dataset)) e studi sui punti chiave in pose estreme e cadute ([arXiv](https://arxiv.org/pdf/2112.12193)): i modelli generici sbagliano di più nelle pose molto inclinate → conferma il filtro "plausibile" e l'indicatore di affidabilità.
+
+- 14/12 21:52 ricerca avanzata (strumenti per allenatori):
+  - OnForm ([App Store](https://apps.apple.com/us/app/id1490334045)): disegni che compaiono in un momento preciso del video, confronto affiancato o sovrapposto, **commento vocale del coach** con trascrizione, condivisione privata con gli atleti, scheletro, rallentatore fine. → Da fare: disegno sul fermo immagine, confronto affiancato.
+  - Poser ([App Store](https://apps.apple.com/app/id6808670382)): gratis, replay centrato sullo sciatore e stabilizzato, **loop delle curve**, confronto tra curve, clip con punteggi da condividere, taglio della clip. → Fatto il loop; noi abbiamo già lo zoom sullo sciatore.
+  - Givego con i maestri PSIA ([SIA](https://www.snowsports.org/?p=24262)): l'allievo sceglie il maestro, carica il video e dice su cosa vuole lavorare, il maestro risponde con analisi fotogramma per fotogramma, voce e disegni; pagamento a lezione o abbonamento. → È lo stesso modello della correzione a pagamento di Michele: il nostro vantaggio è l'analisi automatica subito più la sua correzione.
+  - MediaPipe Pose Landmarker: nessun modello nuovo trovato rispetto a quello in uso ([guida](https://developers.google.com/edge/mediapipe/solutions/vision/pose_landmarker?tab=Web)).
 
 ## 5. Domande per Michele
 
