@@ -368,6 +368,18 @@ export function punteggioClassifica(perCurva: number[]): number | null {
   return scalaCarv(Math.round(best));
 }
 
+/** Cosa si vuole vedere per ogni criterio, in parole di Michele (gli istruttori chiedono "qual è il valore giusto?"). */
+export const OBIETTIVI: Record<string, string> = {
+  'Spalle alle punte': 'inizio curva spalle verso le punte; da metà curva sterno verso lo sci esterno, di pochi gradi',
+  'Posizione di base': 'gambe sempre flesse, anche in cambio curva; busto leggermente in avanti',
+  'Spalle in bolla': `spalle orizzontali entro ${SOGLIE.spalle.ok}°, un po' di più se le gambe sono molto inclinate`,
+  'Tempismo di curva': `spigolo pieno entro il ${SOGLIE.spigolo.ok * 100}% della curva`,
+  'Posizione del bacino': 'bacino sopra i piedi, mai seduto dietro',
+  'Angolo di spigolo': `gambe inclinate all'apice: da ${SOGLIE_ARCO_MEDIO.inclinazione.avanzato[0]}° nell'arco medio, da ${SOGLIE.inclinazione.avanzato[0]}° nell'arco corto`,
+  'Sci paralleli': `tibie con la stessa inclinazione, entro ${SOGLIE.tibie.ok}°`,
+  'Angolazione': `gambe più inclinate del busto di almeno ${SOGLIE.angolazione.ok}°`,
+};
+
 /** Punti di forza: i criteri migliori (almeno "molto buono", 82), i criteri del maestro prima a pari punteggio. */
 export function puntiDiForza(p: { voce: string; gruppo: Gruppo; punti: number }[], max = 2): { voce: string; punti: number }[] {
   return p.filter((x) => Number.isFinite(x.punti) && x.punti >= 82)
