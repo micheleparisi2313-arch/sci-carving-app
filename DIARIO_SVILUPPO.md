@@ -1,6 +1,7 @@
 # Diario di sviluppo – app di analisi video per sciatori
 
 Michele Parisi, maestro di sci. Lavoro a cicli dal 14/12/2026 al 19/12/2026 ore 13:30 (ora italiana), un ciclo ogni 2 ore (Michele, 14/12: prima erano 8).
+Michele, 14/12 (regole definitive): ogni sua richiesta si fa tutta in **un'unica grande sessione**, mai a pezzi; quando non ci sono richieste, un **giro automatico ogni 2 ore** (test, ottimizzazioni, upgrade innovativi) e **ogni 4 ore anche una ricerca avanzata**. Marchio di Michele (logo MP, sua foto) in tutta l'app.
 Michele, 14/12: "unisci ogni volta le versioni evolute senza che io ti chieda nulla" → a fine ciclo, se i test e il banco di prova passano, la PR si unisce e va online.
 Regola d'oro: la correttezza tecnica dello sci viene prima della grafica. Niente metriche che non si misurano in modo affidabile; le stime si dichiarano come stime.
 
@@ -14,17 +15,15 @@ Regola d'oro: la correttezza tecnica dello sci viene prima della grafica. Niente
 - Punteggi di riferimento (rigidi): Livello 7 = 143, IMG_3126 (Michele, Carv 156) = 144, IMG_5305 = 132.
 
 **Da verificare / non funziona ancora bene**
-- Michele segnala: a volte il video resta fermo, non si carica o l'analisi è sbagliata. Non riprodotto nel cloud (manca Safari/iPhone): serve la riga "Dettagli per Michele" o una registrazione dello schermo.
+- Michele segnalava video fermi, che non si caricano e analisi sbagliate: corretti i casi riprodotti nel cloud (sessione del 14/12). Da confermare su iPhone vero.
 - Velocità: 50-100 s per analizzare 10-20 s di video nel cloud (CPU); su iPhone non misurata.
 - In console compaiono 2 errori di MediaPipe che prova a mandare statistiche a Google (bloccati di proposito dalla CSP): innocui ma da zittire.
 - Le misure 3D (spalle alle punte, bacino centrale) dipendono dall'angolo di ripresa.
 
 ## 2. Backlog (impatto alto e sforzo basso in cima)
 
-1. **Robustezza caricamento/analisi** su iPhone: timeout e messaggi chiari quando il video si blocca, ripresa automatica, nessuno stato "appeso" (impatto altissimo).
+1. **Robustezza su iPhone vero**: chiedere a Michele una prova; se qualcosa si blocca, la riga "Dettagli per Michele" o una registrazione dello schermo.
 2. **Zittire la telemetria di MediaPipe** (errori in console) senza toccare il modello.
-3. **Barra di avanzamento con tempo stimato** e fotogramma corrente durante l'analisi (sembra bloccata quando non lo è).
-4. **Timeline delle curve** sotto il video: tocchi la curva e il video salta lì, colorata per punteggio (stile Carv).
 5. **Fermo immagine frame per frame** (avanti/indietro di un fotogramma) e rallentatore 0,25x nel lettore.
 6. **Pagina referto stile Carv**: punteggio grande con scala delle fasce, 3 "focus" con esercizio correttivo, criteri a schede.
 7. **Esercizi correttivi** per ogni criterio (testi di Michele) nel referto e nel PDF.
@@ -34,12 +33,13 @@ Regola d'oro: la correttezza tecnica dello sci viene prima della grafica. Niente
 11. **Strumenti di disegno** sul fermo immagine (linee, angoli, cerchi) per le correzioni di Michele, esportabili come immagine.
 12. **Esportazione di un'immagine annotata** (fotogramma con scheletro e giudizi) da mandare su WhatsApp.
 13. **Interfaccia da pista**: bottoni grandi per i guanti, contrasto alto al sole, modalità scura automatica.
-14. **Alleggerire l'app**: caricare ffmpeg e jsPDF solo quando servono, controllare il peso del primo caricamento, modello pose in cache (PWA).
+14. **Alleggerire ancora**: font (6 file, ~110 KB) ridurre a 4; immagini in WebP; modello pose in cache offline (PWA) per l'uso in pista senza rete.
 15. **Distanza tra le gambe / base d'appoggio** come misura (solo se affidabile da davanti).
 16. **Flessione di caviglia, ginocchio e anca** per fase di curva, mostrata come stima con margine d'errore.
 17. **Confronto tra due video** dello stesso allievo (prima/dopo).
 18. **Valutare RTMPose / RTMW3D** (via onnxruntime-web, rtmlib-ts) come alternativa a MediaPipe per sciatori piccoli o lontani.
-20. **Ricerca dello sciatore al primo tocco lenta** (una volta su 4 nel cloud > 30 s mentre si scarica il modello): mostrare l'attesa e precaricare il modello all'apertura.
+20. **Ricerca dello sciatore al primo tocco lenta** (una volta su 4 nel cloud > 30 s): ora il modello parte già al tocco su "Scegli"; verificare.
+21. **Analisi più veloce**: misurare su iPhone; nel cloud 50-90 s per 10-20 s di video.
 
 ## 3. Registro dei cicli
 
@@ -52,6 +52,12 @@ Regola d'oro: la correttezza tecnica dello sci viene prima della grafica. Niente
 ### Ciclo 2 – 14/12/2026 (pomeriggio)
 - Risposte di Michele applicate: spalle verso la punta esterna solo "pochi gradi" → tolleranze della stima ridotte (inizio curva 15°→10°, da metà curva 35°→25°); "Bacino centrale" → **Posizione del bacino**; **WhatsApp di Michele** nel PDF (link cliccabile) e nel referto dell'app ("Correzione video di Michele Parisi").
 - Risultato: L7 143, IMG_3126 144, IMG_5305 132 (più rigidi di 1-3 punti), 26 test passati, nessun errore in console oltre alla telemetria bloccata. Unito e pubblicato (PR #15).
+
+### Sessione unica – 14/12/2026 (la richiesta completa di Michele)
+- **Robustezza**: (1) sorveglianza della lettura dei fotogrammi: se il decoder del telefono non risponde per 8 s, dà fotogrammi vuoti, finisce prima del tempo o **ripete sempre la stessa immagine** (impronta 12x12 uguale per 3 fotogrammi), l'analisi continua spostando il video dal punto esatto. Prima, con il decoder bloccato a metà (simulato nel banco di prova), l'analisi finiva con 2 curve e 137 invece di 4 curve e 144: ora 143. (2) Il modello si prepara una volta sola anche se richiesto più volte; se la scheda grafica non risponde in 12 s o dà errore (es. app tornata in primo piano) riparte sul processore. (3) Video che non si carica: dopo 10 s senza nemmeno la durata si passa da solo al tentativo successivo (fino alla conversione). (4) Tasto **Annulla** durante l'analisi.
+- **Interfaccia col marchio di Michele**: apertura con la sua foto a tutta larghezza, logo MP, traccia degli sci sulla neve, "di Michele Parisi, maestro di sci"; punteggio su un **quadrante 60-180** diviso nelle fasce Ski:IQ; **linea delle curve sotto il video** (colorata per giudizio, tocchi e il video salta all'apice, stile Carv); scheda **Il tuo maestro** con foto, presentazione e WhatsApp; piè di pagina col logo.
+- **Leggerezza**: MediaPipe caricato solo quando serve (prima pagina da 443 a 299 KB di JavaScript); il modello inizia a scaricarsi già al tocco su "Scegli".
+- Risultato: L7 143, IMG_3126 144, IMG_5305 132; lettura di riserva dal video 141; 26 test passati; nessun errore in console oltre alla telemetria bloccata.
 
 ## 4. Ricerche fatte
 

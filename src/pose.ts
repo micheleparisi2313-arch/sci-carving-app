@@ -1,13 +1,22 @@
 // Riconoscimento della postura con MediaPipe, interamente nel browser.
 
-import { FilesetResolver, PoseLandmarker } from '@mediapipe/tasks-vision';
+// MediaPipe si carica solo quando serve: la prima pagina dell'app resta leggera
+import type { PoseLandmarker } from '@mediapipe/tasks-vision';
 import type { P2, P3 } from './metrics';
 
 const BASE = import.meta.env.BASE_URL;
 let landmarker: PoseLandmarker | null = null;
 
-export async function loadPose(): Promise<PoseLandmarker> {
-  if (landmarker) return landmarker;
+/** Una sola preparazione del modello alla volta, anche se la chiedono più parti dell'app insieme. */
+let inCorso: Promise<PoseLandmarker> | null = null;
+export function loadPose(): Promise<PoseLandmarker> {
+  if (landmarker) return Promise.resolve(landmarker);
+  if (!inCorso) inCorso = prepara().finally(() => { inCorso = null; });
+  return inCorso;
+}
+
+async function prepara(): Promise<PoseLandmarker> {
+  const { FilesetResolver, PoseLandmarker } = await import('@mediapipe/tasks-vision');
   const fileset = await FilesetResolver.forVisionTasks(`${BASE}wasm`);
   const make = (delegate: 'GPU' | 'CPU') =>
     PoseLandmarker.createFromOptions(fileset, {
@@ -17,12 +26,32 @@ export async function loadPose(): Promise<PoseLandmarker> {
       minPoseDetectionConfidence: 0.3,
       minPosePresenceConfidence: 0.3,
     });
-  try {
-    landmarker = await make('GPU');
-  } catch {
-    landmarker = await make('CPU');
+  // la scheda grafica di alcuni telefoni si blocca nel preparare il modello: dopo 12 s uso il processore
+  const conTempo = <T,>(p: Promise<T>, ms: number) => Promise.race([p, new Promise<never>((_, rej) => setTimeout(() => rej(new Error('tempo scaduto')), ms))]);
+  if (!soloCPU) {
+    try {
+      landmarker = await conTempo(make('GPU'), 12_000);
+      return landmarker;
+    } catch { soloCPU = true; }
   }
+  landmarker = await make('CPU');
   return landmarker;
+}
+
+/** Dopo un errore della scheda grafica (es. app tornata in primo piano su iPhone) il modello riparte sul processore. */
+let soloCPU = false;
+let riavvio: Promise<PoseLandmarker> | null = null;
+function riavviaSuCPU() {
+  if (riavvio) return;
+  soloCPU = true;
+  try { landmarker?.close(); } catch { /* già chiuso */ }
+  landmarker = null;
+  riavvio = loadPose().finally(() => { riavvio = null; });
+}
+/** Aspetta che il modello sia pronto dopo un riavvio. */
+export async function modelloPronto(): Promise<void> {
+  if (riavvio) await riavvio.catch(() => undefined);
+  if (!landmarker) await loadPose();
 }
 
 export type Box = { x0: number; y0: number; x1: number; y1: number };
@@ -67,7 +96,9 @@ export function detectIn(src: CanvasImageSource, w: number, h: number, box: Box,
   crop.width = Math.round(bw * s); crop.height = Math.round(bh * s);
   const ctx = crop.getContext('2d')!;
   ctx.drawImage(src, x0, y0, bw, bh, 0, 0, crop.width, crop.height);
-  const r = landmarker!.detect(crop);
+  if (!landmarker) return null;
+  let r: ReturnType<PoseLandmarker['detect']>;
+  try { r = landmarker.detect(crop); } catch { riavviaSuCPU(); return null; }
   if (!r.landmarks.length) return null;
   const pts = r.landmarks[0].map((p) => ({ x: x0 + p.x * bw, y: y0 + p.y * bh, v: p.visibility ?? 0 }));
   const world = r.worldLandmarks[0].map((p) => ({ x: p.x, y: p.y, z: p.z }));
