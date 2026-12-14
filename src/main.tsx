@@ -33,4 +33,15 @@ class Paracadute extends Component<{ children: ReactNode }, { errore: string | n
   }
 }
 
+// in pista spesso non c'è rete: dopo il primo uso l'app e il modello restano sul telefono
+if ('serviceWorker' in navigator && import.meta.env.PROD) {
+  window.addEventListener('load', () => {
+    navigator.serviceWorker.register(`${import.meta.env.BASE_URL}sw.js`).then(() => {
+      // a pagina ferma scarico anche le parti che servono solo durante l'analisi e il PDF,
+      // così restano sul telefono e funzionano anche senza rete
+      setTimeout(() => { void import('mediabunny').catch(() => undefined); void import('jspdf').catch(() => undefined); }, 4000);
+    }).catch(() => { /* senza: funziona solo online */ });
+  });
+}
+
 createRoot(document.getElementById('root')!).render(<StrictMode><Paracadute><App /></Paracadute></StrictMode>);

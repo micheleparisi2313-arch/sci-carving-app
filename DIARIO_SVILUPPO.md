@@ -29,7 +29,7 @@ Regola d'oro: la correttezza tecnica dello sci viene prima della grafica. Niente
 11. **Commento vocale di Michele** sul video scaricato (registrato dal telefono) per le correzioni a pagamento, come OnForm/Givego.
 12. **Strumenti di disegno** sul fermo immagine (linee, angoli, cerchi) per le correzioni di Michele, esportabili come immagine.
 13. **Interfaccia da pista**: bottoni grandi per i guanti, contrasto alto al sole, modalità scura automatica.
-14. **Alleggerire ancora**: font (6 file, ~110 KB) ridurre a 4; immagini in WebP; modello pose in cache offline (PWA) per l'uso in pista senza rete.
+14. **Alleggerire ancora**: font (10 file) ridurre; immagini in WebP.
 15. **Distanza tra le gambe / base d'appoggio** come misura (solo se affidabile da davanti).
 16. **Flessione di caviglia, ginocchio e anca** per fase di curva, mostrata come stima con margine d'errore.
 17. **Confronto tra due video** dello stesso allievo (prima/dopo).
@@ -75,6 +75,11 @@ Regola d'oro: la correttezza tecnica dello sci viene prima della grafica. Niente
 - **Foto del fotogramma annotato**: nel lettore, "Foto" crea un JPEG dell'istante che si guarda con scheletro, giudizi della curva e firma di Michele (con il tempo in secondi); su iPhone si apre la condivisione (WhatsApp). Con lo zoom acceso è inquadrato sullo sciatore.
 - **Ripeti curva**: la curva che si sta guardando torna all'inizio in loop (con 0,5x o 0,25x per le correzioni).
 - Risultato: L7 143, IMG_3126 144, IMG_5305 132; zero errori in console; 29 test passati; loop e foto provati nel banco di prova.
+
+### Giro automatico – 14/12/2026 23:52 (senza ricerca: tocca al prossimo giro)
+- **Funziona anche senza rete** (public/sw.js): dopo il primo uso app, modello della postura, wasm, immagini e le parti dell'analisi e del PDF restano sul telefono. La pagina si prende prima dalla rete (aggiornamenti sempre), senza rete dalla copia salvata. Prova nel banco di prova: primo uso online, poi rete staccata, ricarica e analisi completa = 144, come online. Se si aggiorna il modello o MediaPipe, cambiare VERSIONE in public/sw.js.
+- **Icona MP** per "Aggiungi a Home" dell'iPhone (192 e 512 px, logo bianco su verde abete) e nome "Sci Carving · Michele Parisi".
+- Risultato: L7 143, IMG_3126 144, IMG_5305 132; zero errori in console; 29 test passati.
 
 ## 4. Ricerche fatte
 
