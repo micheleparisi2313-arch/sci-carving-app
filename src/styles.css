@@ -250,3 +250,10 @@ input[type=range] { accent-color: var(--larice); }
 .forza li { display: flex; justify-content: space-between; gap: 10px; padding: 10px 14px; border-radius: 12px; background: var(--soft); border-left: 4px solid var(--ok); }
 .forza b { color: var(--abete); }
 .forza span { color: var(--roccia); font-size: 14px; }
+
+/* Affidabilità dell'analisi e record personale */
+.affid { margin: 8px 0 0; font-size: 14px; color: var(--roccia); padding-left: 10px; border-left: 3px solid var(--muted); }
+.affid.a-alta { border-color: var(--ok); } .affid.a-media { border-color: var(--warn); } .affid.a-bassa { border-color: var(--bad); }
+.affid b { color: var(--abete); }
+.record { margin: 6px 0 0; font-size: 14px; color: var(--roccia); }
+.record b { color: var(--larice); }

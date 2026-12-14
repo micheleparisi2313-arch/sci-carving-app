@@ -171,3 +171,15 @@ describe('punti di forza', () => {
     expect(puntiDiForza([{ voce: 'C', gruppo: 'maestro', punti: 70 }])).toEqual([]);
   });
 });
+
+import { affidabilita } from './affidabilita';
+describe('affidabilità dell\'analisi', () => {
+  const m = { ginocchio: 150, anca: 120, spalleIncl: 5, gambeIncl: 40, bustoIncl: 10, spalleVsSci: 10, spalleRot: 10, ancheAvanti: 0, tibieDiff: 5, vista: 'fronte' as const, visibilita: 0.95 };
+  const curva = { inizio: 0, fine: 1, apice: 0.5, lato: 'destra' as const, frames: [], apiceFrame: m, costruzioneSpigolo: 0.2 };
+  it('tutti i fotogrammi misurati = alta, metà persi = bassa', () => {
+    const tutti = Array.from({ length: 10 }, (_, i) => ({ t: i / 10, m }));
+    expect(affidabilita(tutti, [curva])!.livello).toBe('alta');
+    const meta = tutti.map((c, i) => (i % 2 ? { ...c, m: null } : c));
+    expect(affidabilita(meta, [curva])!.livello).toBe('bassa');
+  });
+});

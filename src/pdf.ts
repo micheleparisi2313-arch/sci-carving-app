@@ -13,6 +13,7 @@ export type DatiReferto = {
   livello: string;
   arco: string;
   score: { punti: number; base: number; fascia: string; valido: boolean };
+  aff?: { livello: string; misurati: number; motivo: string } | null;
   classifica: number | null;
   curve: Curva[];
   perCurva: number[];
@@ -145,6 +146,7 @@ export async function creaPdf(d: DatiReferto, fotogrammi: { img: string; w: numb
   doc.setFontSize(8); doc.setTextColor(23, 32, 28);
   doc.text(pulito(`${d.curve.length} ${d.curve.length === 1 ? 'curva' : 'curve'} · ${d.score.valido ? 'punteggio valido' : 'provvisorio: servono 4 curve'} · classifica ${d.classifica ?? 'servono 5 curve di fila'}`), sx, y + 39.5);
   y += 50;
+  if (d.aff) testo(`Affidabilità ${d.aff.livello}: ${Math.floor(d.aff.misurati * 100)}% della sciata misurata (${d.aff.motivo}).`, 8.5, { bold: true, color: ABETE });
   testo('Stessa scala dello Ski:IQ di Carv: sciatore medio 100, esperto 125-140, professionista 140+. Valutazione rigorosa: il punteggio alto va meritato curva per curva.', 8, { color: ROCCIA });
 
   // --- punti di forza ---

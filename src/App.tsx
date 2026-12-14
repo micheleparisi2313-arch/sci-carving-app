@@ -9,6 +9,7 @@ import type { P2 } from './metrics';
 import { trovaCurve } from './turns';
 import { creaCamera } from './zoom';
 import { CURVE_CLASSIFICA, CURVE_MINIME, carvingScore, giudizio7, punteggioClassifica, punteggioCurva, giudicaCurva, giudicaRitmo, priorita, puntiDiForza, punteggi, riconosciArco, scalaCarv, simmetria, type Curva, type Esito, type Giudizio, type Livello } from './rules';
+import { affidabilita } from './affidabilita';
 import { caricaStorico, salvaNelloStorico, type VoceStorico } from './storage';
 import { creaClip } from './share';
 import { Progressi } from './Progressi';
@@ -82,6 +83,7 @@ export default function App() {
       perCurva, classifica: punteggioClassifica(perCurva),
       curve, giudizi, punti, ritmo: giudicaRitmo(curve), top: priorita(giudizi),
       simm: simmetria(curve, giudizi), score: carvingScore(punti, curve.length), arco,
+      aff: affidabilita(analisi.campioni, curve),
     };
   }, [analisi, livello]);
 
@@ -349,7 +351,7 @@ export default function App() {
       const foto = await fotogrammiApice(v, analisi, curve.map((c) => c.apice));
       const f = await creaPdf({
         nome: nome || 'video', data: new Date(), livello, arco: referto.arco,
-        score: referto.score, classifica: referto.classifica, curve: referto.curve, perCurva: referto.perCurva,
+        score: referto.score, aff: referto.aff, classifica: referto.classifica, curve: referto.curve, perCurva: referto.perCurva,
         giudizi: referto.giudizi, punti: referto.punti, top: referto.top, ritmo: referto.ritmo, simm: referto.simm,
       }, foto.map((x, i) => ({ ...x, didascalia: `Curva ${i + 1} a ${curve[i].lato} · ${giudizio7(referto.perCurva[i])} ${scalaCarv(referto.perCurva[i])}` })));
       scarica(f);
@@ -528,6 +530,12 @@ export default function App() {
                     {referto.curve.length} {referto.curve.length === 1 ? "curva" : "curve"}, arco {referto.arco}.{' '}
                     {referto.score.valido ? 'Punteggio valido.' : `Provvisorio: servono ${CURVE_MINIME} curve.`}
                   </div>
+                  {referto.aff && (
+                    <p className={`affid a-${referto.aff.livello}`} title={`visibilità del corpo ${Math.round(referto.aff.visibilita * 100)}%, ripresa da davanti ${Math.round(referto.aff.frontale * 100)}%`}>
+                      <b>Affidabilità {referto.aff.livello}</b> · {Math.floor(referto.aff.misurati * 100)}% della sciata misurata{referto.aff.livello !== 'alta' ? `: ${referto.aff.motivo}` : ''}
+                    </p>
+                  )}
+                  <Record storico={storico} punti={referto.score.punti} />
                 </div>
               </div>
               <div className="rank">
@@ -675,6 +683,22 @@ function scrivi(k: string, v: string) { try { localStorage.setItem(k, v); } catc
 async function schermoAcceso(): Promise<{ release: () => Promise<void> } | null> {
   const nav = navigator as Navigator & { wakeLock?: { request: (t: 'screen') => Promise<{ release: () => Promise<void> }> } };
   try { return (await nav.wakeLock?.request('screen')) ?? null; } catch { return null; }
+}
+
+/** Record personale e confronto con l'analisi precedente (come i livelli di Carv: si vede quanto si sale). */
+function Record({ storico, punti }: { storico: VoceStorico[]; punti: number }) {
+  const carv = (s: VoceStorico) => (s.scala === 'carv' ? s.score! : scalaCarv(s.score!));
+  // l'analisi appena fatta è la prima dello storico
+  if (!Number.isFinite(punti) || storico[0]?.score !== punti) return null;
+  const prima = storico.slice(1).filter((s) => typeof s.score === 'number');
+  if (!prima.length) return null;
+  const record = Math.max(...prima.map(carv)), ultimo = carv(prima[0]), diff = punti - ultimo;
+  return (
+    <p className="record">
+      {punti > record ? <b>Nuovo record personale!</b> : <>Il tuo record: <b>{record}</b></>}
+      {' · '}{diff === 0 ? 'uguale alla volta scorsa' : `${diff > 0 ? '+' : ''}${diff} rispetto alla volta scorsa`}
+    </p>
+  );
 }
 
 /** Il punteggio su un quadrante come lo Ski:IQ: arco da 60 a 180, diviso nelle fasce, con l'ago sul punteggio. */
