@@ -48,7 +48,7 @@ export function Guida() {
         <p>La ripresa da davanti è lo standard, e vale per la classifica. Una ripresa di lato in più aiuta su due criteri.</p>
         <ul className="due">
           <li><b>Da davanti (standard)</b>: spalle in bolla, spalle alle punte, sci paralleli, angolo di spigolo, angolazione, tempismo di curva.</li>
-          <li><b>Di lato (facoltativa)</b>: bacino centrale e posizione di base, che di lato si leggono meglio.</li>
+          <li><b>Di lato (facoltativa)</b>: posizione del bacino e posizione di base, che di lato si leggono meglio.</li>
         </ul>
         <p className="note">Quando un criterio non si può giudicare da quell'angolo, il referto lo scrive invece di indovinare.</p>
       </section>

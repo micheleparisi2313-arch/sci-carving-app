@@ -27,8 +27,9 @@ export const SOGLIE = {
   // Spalle alle punte (14/12/2026, Michele): a inizio curva spalle verso le punte; da metà curva sterno verso il centro
   // degli sci o leggermente verso la punta dello sci esterno. Si misura l'errore in gradi: la rotazione verso l'interno
   // della curva pesa una volta e mezza; verso l'esterno è giusta fino a una tolleranza (la stima 3D sul Livello 7
-  // dà 8-27° a inizio curva e 22-50° da metà curva, sempre verso l'esterno).
-  punte: { ok: 6, attenzione: 18, esternoInizio: 15, esternoMeta: 35, pesoInterno: 1.5 },
+  // dà 8-27° a inizio curva e 22-50° da metà curva, sempre verso l'esterno: la stima legge angoli più grandi del vero).
+  // 14/12 Michele: verso la punta esterna solo "leggermente, pochi gradi" → tolleranze strette (10° e 25° di stima).
+  punte: { ok: 6, attenzione: 18, esternoInizio: 10, esternoMeta: 25, pesoInterno: 1.5 },
   // gradi. Livello 7 (riferimento di Michele): in cambio di curva il ginocchio arriva a 145-165°
   ginocchioMax: { attenzione: 155, errore: 168 },
   anca: { min: 100, max: 155 },                  // gradi
@@ -210,7 +211,7 @@ export function giudicaCurva(c: Curva, livello: Livello, arco: Arco = 'corto'): 
     `spigolo pieno al ${(c.costruzioneSpigolo * 100).toFixed(0)}% della curva`);
 
   const sed = punteggioSeduto(median(f.map((x) => x.ancheAvanti)), an);
-  add('Bacino centrale', 'maestro', 'seduto', fronte ? null : puntiBasso(sed, S.seduto.ok, S.seduto.attenzione),
+  add('Posizione del bacino', 'maestro', 'seduto', fronte ? null : puntiBasso(sed, S.seduto.ok, S.seduto.attenzione),
     fronte ? 'ripresa esattamente frontale' : sed > S.seduto.ok ? 'bacino dietro i piedi' : 'bacino sopra i piedi');
 
   // --- Le metriche degli sci (quelle di Carv), stimate dal corpo ---

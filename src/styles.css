@@ -199,3 +199,11 @@ td { font-family: var(--mono); }
 /* download del referto: due bottoni affiancati */
 .scarica { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 8px; }
 .scarica button { background: var(--abete); color: var(--on-primary); }
+
+/* contatto per la correzione video di Michele */
+.correzione { display: flex; align-items: center; gap: 14px; margin: 14px 0 6px; padding: 14px 16px; min-height: 56px;
+  border: 1.5px solid var(--larice); border-radius: 14px; text-decoration: none; color: var(--text); }
+.correzione img { height: 19px; width: auto; flex: none; }
+.correzione b { display: block; color: var(--abete); }
+.correzione small { color: var(--roccia); }
+@media (prefers-color-scheme: dark) { .correzione img { filter: invert(1); } }

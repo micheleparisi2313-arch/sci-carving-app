@@ -1,6 +1,7 @@
 # Diario di sviluppo – app di analisi video per sciatori
 
-Michele Parisi, maestro di sci. Lavoro a cicli dal 14/12/2026 al 19/12/2026 ore 13:30 (ora italiana), un ciclo ogni 8 ore.
+Michele Parisi, maestro di sci. Lavoro a cicli dal 14/12/2026 al 19/12/2026 ore 13:30 (ora italiana), un ciclo ogni 2 ore (Michele, 14/12: prima erano 8).
+Michele, 14/12: "unisci ogni volta le versioni evolute senza che io ti chieda nulla" → a fine ciclo, se i test e il banco di prova passano, la PR si unisce e va online.
 Regola d'oro: la correttezza tecnica dello sci viene prima della grafica. Niente metriche che non si misurano in modo affidabile; le stime si dichiarano come stime.
 
 ## 1. Stato attuale dell'app
@@ -10,7 +11,7 @@ Regola d'oro: la correttezza tecnica dello sci viene prima della grafica. Niente
 - Video HEVC/HDR dell'iPhone: conversione sul telefono (src/converti.ts) se il browser non lo legge.
 - Referto: Carving Score sulla scala Ski:IQ di Carv, 5 criteri del maestro + 3 metriche degli sci, curva per curva, ritmo, simmetria, classifica (5 curve di fila).
 - Download del referto PDF e del video analizzato, ora con il marchio di Michele.
-- Punteggi di riferimento (rigidi): Livello 7 = 145, IMG_3126 (Michele, Carv 156) = 147, IMG_5305 = 134.
+- Punteggi di riferimento (rigidi): Livello 7 = 143, IMG_3126 (Michele, Carv 156) = 144, IMG_5305 = 132.
 
 **Da verificare / non funziona ancora bene**
 - Michele segnala: a volte il video resta fermo, non si carica o l'analisi è sbagliata. Non riprodotto nel cloud (manca Safari/iPhone): serve la riga "Dettagli per Michele" o una registrazione dello schermo.
@@ -38,7 +39,7 @@ Regola d'oro: la correttezza tecnica dello sci viene prima della grafica. Niente
 16. **Flessione di caviglia, ginocchio e anca** per fase di curva, mostrata come stima con margine d'errore.
 17. **Confronto tra due video** dello stesso allievo (prima/dopo).
 18. **Valutare RTMPose / RTMW3D** (via onnxruntime-web, rtmlib-ts) come alternativa a MediaPipe per sciatori piccoli o lontani.
-19. **Contatto per la correzione video** di Michele nel referto (WhatsApp/email: serve il suo ok).
+20. **Ricerca dello sciatore al primo tocco lenta** (una volta su 4 nel cloud > 30 s mentre si scarica il modello): mostrare l'attesa e precaricare il modello all'apertura.
 
 ## 3. Registro dei cicli
 
@@ -48,6 +49,10 @@ Regola d'oro: la correttezza tecnica dello sci viene prima della grafica. Niente
 - **Marchio di Michele** nel referto PDF (intestazione scura col logo MP, punteggio sulla scala delle fasce Ski:IQ, riquadro "Il tuo maestro" con foto e presentazione, piè di pagina) e nel video analizzato (firma piccola col logo in basso a destra, cartolina finale di 3 s con foto, punteggio, logo e "Metodo, cura, costanza."). Logo e foto anche in alto nell'app.
 - Risultato: punteggi quasi invariati (L7 145, IMG_3126 147, IMG_5305 134), 26 test passati, nessun errore in console oltre alla telemetria bloccata.
 
+### Ciclo 2 – 14/12/2026 (pomeriggio)
+- Risposte di Michele applicate: spalle verso la punta esterna solo "pochi gradi" → tolleranze della stima ridotte (inizio curva 15°→10°, da metà curva 35°→25°); "Bacino centrale" → **Posizione del bacino**; **WhatsApp di Michele** nel PDF (link cliccabile) e nel referto dell'app ("Correzione video di Michele Parisi").
+- Risultato: L7 143, IMG_3126 144, IMG_5305 132 (più rigidi di 1-3 punti), 26 test passati, nessun errore in console oltre alla telemetria bloccata. Unito e pubblicato (PR #15).
+
 ## 4. Ricerche fatte
 
 - 14/12 Carv 25/26: percorso di coaching per "Skills" invece che per sole metriche ([blog Carv](https://getcarv.com/blog/skills-carvs-new-coaching-pathway-2), [novità 25/26](https://getcarv.com/whats-new), [changelog](https://carv.featurebase.app/changelog)). Idea: legare ogni criterio a un esercizio e a un obiettivo della settimana.
@@ -56,9 +61,9 @@ Regola d'oro: la correttezza tecnica dello sci viene prima della grafica. Niente
 
 ## 5. Domande per Michele
 
-1. **Spalle alle punte**: da metà curva, fino a quanti gradi verso la punta dello sci esterno è ancora giusto per te (10°, 20°, 30°)? Oltre quella soglia lo considero eccesso di contro-rotazione.
-2. **Bacino centrale**: ti piace come nome al posto di "Bacino sopra i piedi"? Alternative: "Centralità", "Bacino avanti".
-3. **Correzione video**: che contatto mettere nel referto per chiederti una correzione (WhatsApp, email, Instagram)?
+(nessuna aperta: le prossime arrivano dai prossimi cicli)
 
 ### Risposte di Michele
-(nessuna ancora)
+- 14/12: spalle da metà curva "leggermente verso la punta esterna, quindi pochi gradi" → applicato nel ciclo 2.
+- 14/12: il criterio del bacino si chiama "Posizione del bacino" → applicato.
+- 14/12: contatto per le correzioni = WhatsApp 370 318 2495 → nel PDF e nel referto.

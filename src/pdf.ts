@@ -247,6 +247,9 @@ export async function creaPdf(d: DatiReferto, fotogrammi: { img: string; w: numb
   doc.text(pulito(MAESTRO.tagline), xm, y + 60);
   y += 70;
   testo(MAESTRO.correzione, 9, { bold: true, color: ABETE });
+  doc.setFont('helvetica', 'bold'); doc.setFontSize(11); doc.setTextColor(...LARICE);
+  doc.textWithLink(`WhatsApp ${MAESTRO.whatsapp}`, M, y + 5, { url: MAESTRO.whatsappLink });
+  y += 8;
 
   // --- piede su ogni pagina ---
   const n = doc.getNumberOfPages();

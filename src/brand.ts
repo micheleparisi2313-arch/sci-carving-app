@@ -6,7 +6,9 @@ export const MAESTRO = {
   ruolo: 'Maestro di sci · ex agonista di sci alpino',
   tagline: 'Metodo, cura, costanza.',
   chi: "Sono Michele, maestro di sci ed ex agonista di sci alpino. Questa app è mia: i criteri con cui giudica la tua sciata sono gli stessi che uso in pista con i miei allievi, dalla posizione di base alle spalle in bolla. L'analisi automatica ti indica subito la via; il lavoro in pista, curva dopo curva, fa il resto.",
-  correzione: 'Vuoi una correzione video fatta da me? Mandami questo referto e il video analizzato.',
+  correzione: 'Vuoi una correzione video fatta da me? Scrivimi su WhatsApp e mandami questo referto e il video analizzato.',
+  whatsapp: '+39 370 318 2495',
+  whatsappLink: 'https://wa.me/393703182495',
 };
 
 const base = import.meta.env.BASE_URL;

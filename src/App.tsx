@@ -533,6 +533,10 @@ export default function App() {
               </div>
               <p className="note">{scarico.msg ?? "Il PDF ha punteggi, correzioni, curva per curva e i fotogrammi chiave ingranditi sullo sciatore. Il video ha i puntini del tronco e i giudizi di ogni curva; con Zoom acceso segue lo sciatore ingrandito. Tutto creato qui sul telefono: niente viene caricato online."}</p>
               {scarico.cosa === 'video' && <p className="sub">Il video si registra mentre scorre: tieni l'app aperta.</p>}
+              <a className="correzione" href={MAESTRO.whatsappLink} target="_blank" rel="noopener noreferrer">
+                <img src={LOGO_NERO} alt="" width="30" height="19" />
+                <span><b>Correzione video di {MAESTRO.nome}</b><small>Scrivimi su WhatsApp e mandami il referto e il video analizzato.</small></span>
+              </a>
 
 
               <h3>Curva per curva</h3>
