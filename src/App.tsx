@@ -11,7 +11,7 @@ import { creaCamera } from './zoom';
 import { CURVE_CLASSIFICA, CURVE_MINIME, carvingScore, giudizio7, punteggioClassifica, punteggioCurva, giudicaCurva, giudicaRitmo, priorita, puntiDiForza, OBIETTIVI, punteggi, riconosciArco, scalaCarv, simmetria, type Curva, type Esito, type Giudizio, type Livello } from './rules';
 import { affidabilita } from './affidabilita';
 import { caricaStorico, salvaNelloStorico, type VoceStorico } from './storage';
-import { creaClip } from './share';
+import { fotogrammaAnnotato, condividi, creaClip } from './share';
 import { Progressi } from './Progressi';
 import { Traccia } from './Traccia';
 import { Guida } from './Guida';
@@ -44,6 +44,7 @@ export default function App() {
   // stato del video caricato: 'pronto' = si vede un fotogramma, 'fermo' = il browser non lo mostra da solo,
   // 'illeggibile' = il browser non sa decodificare il video (tipico dei video HEVC dell'iPhone su PC/Android)
   const annullaRef = useRef<AbortController | null>(null);
+  const curvaRipetuta = useRef<Curva | null>(null);
   const [statoVideo, setStatoVideo] = useState<'carico' | 'pronto' | 'fermo' | 'converto' | 'illeggibile'>('carico');
   const [conversione, setConversione] = useState<{ p: number; metodo: string }>({ p: 0, metodo: '' });
   const [dettaglio, setDettaglio] = useState('');
@@ -67,7 +68,7 @@ export default function App() {
 
   // zoom automatico sullo sciatore nel lettore del referto (si può spegnere)
   const [zoom, setZoom] = useState(true);
-  const [lettore, setLettore] = useState({ ora: 0, inPlay: false, vel: 1 });
+  const [lettore, setLettore] = useState({ ora: 0, inPlay: false, vel: 1, ripeti: false });
   const camera = useMemo(() => {
     const v = videoRef.current;
     return analisi && v?.videoWidth ? creaCamera(analisi, v.videoWidth, v.videoHeight) : null;
@@ -240,6 +241,20 @@ export default function App() {
   function nonLeggibileDopoTocco(v: HTMLVideoElement) {
     if (!fileRef.current) { setStatoVideo(diagnosi(v)); return; }
     if (tentativoRef.current < 2) { tentativoRef.current = 1; nonLeggibile(v, ''); } else setStatoVideo('illeggibile');
+  }
+
+  /** Il fotogramma che si sta guardando, annotato, da mandare all'allievo (su iPhone si apre il foglio di condivisione). */
+  async function esportaFotogramma() {
+    const v = videoRef.current;
+    if (!v || !analisi || !referto || scarico.cosa) return;
+    v.pause();
+    try {
+      const f = await fotogrammaAnnotato(v, analisi, { curve: referto.curve, perCurva: referto.perCurva, giudizi: referto.giudizi }, zoom ? camera : null);
+      const esito = await condividi(f);
+      setScarico({ cosa: null, p: 0, msg: esito === 'condivisa' ? 'Fotogramma condiviso.' : 'Fotogramma scaricato.' });
+    } catch (err) {
+      setScarico({ cosa: null, p: 0, msg: `Non riesco a creare il fotogramma: ${err instanceof Error ? err.message : String(err)}` });
+    }
   }
 
   /** Avanti o indietro di un fotogramma (1/30 s), col video fermo: per guardare un momento preciso della curva. */
@@ -433,7 +448,15 @@ export default function App() {
             <video ref={videoRef} src={url} onLoadedMetadata={(e) => mostraPrimoFotogramma(e.currentTarget)}
               onLoadedData={(e) => videoPronto(e.currentTarget)} onSeeked={(e) => videoPronto(e.currentTarget)}
               onError={(e) => nonLeggibile(e.currentTarget, e.currentTarget.currentSrc)}
-              onTimeUpdate={(e) => { const ora = e.currentTarget.currentTime; setLettore((l) => ({ ...l, ora })); }}
+              onTimeUpdate={(e) => {
+                const v = e.currentTarget, ora = v.currentTime;
+                // "Ripeti": la curva in corso torna all'inizio, come il loop degli strumenti per allenatori
+                if (lettore.ripeti && referto && !v.paused) {
+                  const c = curvaRipetuta.current ?? referto.curve.find((cv) => ora >= cv.inizio - 0.15 && ora <= cv.fine + 0.15) ?? null;
+                  if (c) { curvaRipetuta.current = c; if (ora > c.fine + 0.25 || ora < c.inizio - 0.6) v.currentTime = Math.max(0, c.inizio - 0.25); }
+                }
+                setLettore((l) => ({ ...l, ora }));
+              }}
               onPlay={() => setLettore((l) => ({ ...l, inPlay: true }))} onPause={() => setLettore((l) => ({ ...l, inPlay: false }))}
               playsInline controls={fase === 'analisi' || (fase === 'referto' && !zoom)} muted preload="auto" />
             <canvas ref={overlayRef} className={fase === 'tocco' ? 'tap' : 'over'} onPointerDown={tocca} />
@@ -489,6 +512,13 @@ export default function App() {
               }}>{lettore.vel === 1 ? '1x' : lettore.vel === 0.5 ? '0,5x' : '0,25x'}</button>
               <button type="button" aria-label="Fotogramma successivo" onClick={() => passo1(1)}>›</button>
               <button type="button" className={zoom ? 'on' : ''} aria-pressed={zoom} onClick={() => setZoom((z) => !z)}>Zoom</button>
+              <button type="button" className={lettore.ripeti ? 'on' : ''} aria-pressed={lettore.ripeti} onClick={() => {
+                // si ripete la curva che si sta guardando (o la più vicina)
+                const t = videoRef.current?.currentTime ?? 0;
+                curvaRipetuta.current = referto?.curve.slice().sort((a, b) => Math.abs(a.apice - t) - Math.abs(b.apice - t))[0] ?? null;
+                setLettore((l) => ({ ...l, ripeti: !l.ripeti }));
+              }}>Ripeti curva</button>
+              <button type="button" disabled={!!scarico.cosa} onClick={esportaFotogramma}>Foto</button>
             </div>
           )}
           {fase === 'referto' && analisi && referto && referto.curve.length > 0 && (
