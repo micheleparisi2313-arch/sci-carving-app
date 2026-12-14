@@ -5,7 +5,7 @@ import type { Analisi } from './analyze';
 import { disegnaPosa, posaVicina } from './overlay';
 import { creaCamera } from './zoom';
 import { MAESTRO, LOGO_BIANCO, FOTO, dataUrl } from './brand';
-import { FASCE, giudizio7, scalaCarv, type Curva, type Esito, type Giudizio } from './rules';
+import { FASCE, giudizio7, puntiDiForza, scalaCarv, type Curva, type Esito, type Giudizio } from './rules';
 
 export type DatiReferto = {
   nome: string;
@@ -146,6 +146,14 @@ export async function creaPdf(d: DatiReferto, fotogrammi: { img: string; w: numb
   doc.text(pulito(`${d.curve.length} ${d.curve.length === 1 ? 'curva' : 'curve'} · ${d.score.valido ? 'punteggio valido' : 'provvisorio: servono 4 curve'} · classifica ${d.classifica ?? 'servono 5 curve di fila'}`), sx, y + 39.5);
   y += 50;
   testo('Stessa scala dello Ski:IQ di Carv: sciatore medio 100, esperto 125-140, professionista 140+. Valutazione rigorosa: il punteggio alto va meritato curva per curva.', 8, { color: ROCCIA });
+
+  // --- punti di forza ---
+  const forza = puntiDiForza(d.punti as { voce: string; gruppo: 'maestro' | 'sci'; punti: number }[]);
+  if (forza.length) {
+    titolo('I tuoi punti di forza');
+    testo(forza.map((f) => `${f.voce} (${giudizio7(f.punti)}, ${f.punti})`).join('   ·   '), 10.5, { bold: true, color: ESITO.ok });
+    y += 1;
+  }
 
   // --- correzioni ---
   if (d.top.length) {

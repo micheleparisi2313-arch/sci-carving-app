@@ -17,17 +17,13 @@ Regola d'oro: la correttezza tecnica dello sci viene prima della grafica. Niente
 **Da verificare / non funziona ancora bene**
 - Michele segnalava video fermi, che non si caricano e analisi sbagliate: corretti i casi riprodotti nel cloud (sessione del 14/12). Da confermare su iPhone vero.
 - Velocità: 50-100 s per analizzare 10-20 s di video nel cloud (CPU); su iPhone non misurata.
-- In console compaiono 2 errori di MediaPipe che prova a mandare statistiche a Google (bloccati di proposito dalla CSP): innocui ma da zittire.
 - Le misure 3D (spalle alle punte, bacino centrale) dipendono dall'angolo di ripresa.
 
 ## 2. Backlog (impatto alto e sforzo basso in cima)
 
 1. **Robustezza su iPhone vero**: chiedere a Michele una prova; se qualcosa si blocca, la riga "Dettagli per Michele" o una registrazione dello schermo.
-2. **Zittire la telemetria di MediaPipe** (errori in console) senza toccare il modello.
-5. **Fermo immagine frame per frame** (avanti/indietro di un fotogramma) e rallentatore 0,25x nel lettore.
 6. **Pagina referto stile Carv**: punteggio grande con scala delle fasce, 3 "focus" con esercizio correttivo, criteri a schede.
 7. **Esercizi correttivi** per ogni criterio (testi di Michele) nel referto e nel PDF.
-8. **Punti di forza** nel referto (i 2 criteri migliori), non solo gli errori.
 9. **Fasi della curva** (impostazione, conduzione, chiusura) mostrate sulla timeline e usate nei giudizi.
 10. **Confronto con una curva di riferimento** (Livello 7) affiancato o sovrapposto.
 11. **Strumenti di disegno** sul fermo immagine (linee, angoli, cerchi) per le correzioni di Michele, esportabili come immagine.
@@ -58,6 +54,12 @@ Regola d'oro: la correttezza tecnica dello sci viene prima della grafica. Niente
 - **Interfaccia col marchio di Michele**: apertura con la sua foto a tutta larghezza, logo MP, traccia degli sci sulla neve, "di Michele Parisi, maestro di sci"; punteggio su un **quadrante 60-180** diviso nelle fasce Ski:IQ; **linea delle curve sotto il video** (colorata per giudizio, tocchi e il video salta all'apice, stile Carv); scheda **Il tuo maestro** con foto, presentazione e WhatsApp; piè di pagina col logo.
 - **Leggerezza**: MediaPipe caricato solo quando serve (prima pagina da 443 a 299 KB di JavaScript); il modello inizia a scaricarsi già al tocco su "Scegli".
 - Risultato: L7 143, IMG_3126 144, IMG_5305 132; lettura di riserva dal video 141; 26 test passati; nessun errore in console oltre alla telemetria bloccata.
+
+### Giro automatico – 14/12/2026 15:52 (senza ricerca avanzata: tocca al prossimo giro)
+- **Console pulita**: le statistiche che MediaPipe prova a mandare a Google si fermano prima di partire (prima: 2 errori in console a ogni analisi). Nessun dato esce dal telefono, come prima.
+- **Lettore per le correzioni**: avanti/indietro di un fotogramma (‹ ›) e rallentatore a tre velocità 1x / 0,5x / 0,25x (prima solo 0,4x); bottoni da 44 px per i guanti.
+- **Punti di forza**: i 2 criteri migliori (da "molto buono" in su) in verde, prima di "Su cosa lavorare", nell'app e nel PDF.
+- Risultato: L7 143, IMG_3126 144, IMG_5305 132; zero errori in console (verificato senza filtri); 27 test passati.
 
 ## 4. Ricerche fatte
 

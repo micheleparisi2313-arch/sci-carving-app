@@ -8,7 +8,7 @@ import { creaPdf, fotogrammiApice, scarica } from './pdf';
 import type { P2 } from './metrics';
 import { trovaCurve } from './turns';
 import { creaCamera } from './zoom';
-import { CURVE_CLASSIFICA, CURVE_MINIME, carvingScore, giudizio7, punteggioClassifica, punteggioCurva, giudicaCurva, giudicaRitmo, priorita, punteggi, riconosciArco, scalaCarv, simmetria, type Curva, type Esito, type Giudizio, type Livello } from './rules';
+import { CURVE_CLASSIFICA, CURVE_MINIME, carvingScore, giudizio7, punteggioClassifica, punteggioCurva, giudicaCurva, giudicaRitmo, priorita, puntiDiForza, punteggi, riconosciArco, scalaCarv, simmetria, type Curva, type Esito, type Giudizio, type Livello } from './rules';
 import { caricaStorico, salvaNelloStorico, type VoceStorico } from './storage';
 import { creaClip } from './share';
 import { Progressi } from './Progressi';
@@ -66,7 +66,7 @@ export default function App() {
 
   // zoom automatico sullo sciatore nel lettore del referto (si può spegnere)
   const [zoom, setZoom] = useState(true);
-  const [lettore, setLettore] = useState({ ora: 0, inPlay: false, lento: false });
+  const [lettore, setLettore] = useState({ ora: 0, inPlay: false, vel: 1 });
   const camera = useMemo(() => {
     const v = videoRef.current;
     return analisi && v?.videoWidth ? creaCamera(analisi, v.videoWidth, v.videoHeight) : null;
@@ -238,6 +238,13 @@ export default function App() {
   function nonLeggibileDopoTocco(v: HTMLVideoElement) {
     if (!fileRef.current) { setStatoVideo(diagnosi(v)); return; }
     if (tentativoRef.current < 2) { tentativoRef.current = 1; nonLeggibile(v, ''); } else setStatoVideo('illeggibile');
+  }
+
+  /** Avanti o indietro di un fotogramma (1/30 s), col video fermo: per guardare un momento preciso della curva. */
+  function passo1(dir: 1 | -1) {
+    const v = videoRef.current; if (!v) return;
+    v.pause();
+    v.currentTime = Math.max(0, Math.min(v.duration || 0, v.currentTime + dir / 30));
   }
 
   function scegliFile(f: File | undefined) {
@@ -470,11 +477,15 @@ export default function App() {
                 const v = videoRef.current; if (!v) return;
                 if (v.paused) { if (v.currentTime >= (analisi.campioni.at(-1)?.t ?? v.duration) - 0.05) v.currentTime = analisi.campioni[0]?.t ?? 0; void v.play(); } else v.pause();
               }}>{lettore.inPlay ? '❚❚' : '▶'}</button>
+              <button type="button" aria-label="Fotogramma precedente" onClick={() => passo1(-1)}>‹</button>
               <input type="range" min={0} max={durata} step={0.02} value={Math.min(lettore.ora, durata)} aria-label="Posizione nel video"
                 onChange={(e) => { const v = videoRef.current; if (v) { v.pause(); v.currentTime = Number(e.target.value); } }} />
-              <button type="button" className={lettore.lento ? 'on' : ''} aria-pressed={lettore.lento} onClick={() => {
-                const v = videoRef.current; const lento = !lettore.lento; if (v) v.playbackRate = lento ? 0.4 : 1; setLettore((l) => ({ ...l, lento }));
-              }}>Lento</button>
+<button type="button" className={lettore.vel < 1 ? 'on' : ''} aria-label="Velocità di riproduzione" onClick={() => {
+                // rallentatore a tre velocità: per le correzioni di Michele serve anche 0,25x
+                const vel = lettore.vel === 1 ? 0.5 : lettore.vel === 0.5 ? 0.25 : 1;
+                const v = videoRef.current; if (v) v.playbackRate = vel; setLettore((l) => ({ ...l, vel }));
+              }}>{lettore.vel === 1 ? '1x' : lettore.vel === 0.5 ? '0,5x' : '0,25x'}</button>
+              <button type="button" aria-label="Fotogramma successivo" onClick={() => passo1(1)}>›</button>
               <button type="button" className={zoom ? 'on' : ''} aria-pressed={zoom} onClick={() => setZoom((z) => !z)}>Zoom</button>
             </div>
           )}
@@ -528,6 +539,12 @@ export default function App() {
               <Traccia curve={referto.curve} punti={referto.perCurva} onSelect={vaiA} />
               <p className="note">Punteggi sulla scala dello Ski:IQ di Carv: sciatore medio 100, esperto 125-140, professionista 140+. I criteri qui sotto restano su 100.</p>
 
+              {puntiDiForza(referto.punti).length > 0 && (
+                <>
+                  <h3>I tuoi punti di forza</h3>
+                  <ul className="forza">{puntiDiForza(referto.punti).map((f) => <li key={f.voce}><b>{f.voce}</b><span>{giudizio7(f.punti)} · {f.punti}</span></li>)}</ul>
+                </>
+              )}
               {referto.top.length > 0 && (
                 <>
                   <h3>Su cosa lavorare</h3>
