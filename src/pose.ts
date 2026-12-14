@@ -5,6 +5,17 @@ import type { PoseLandmarker } from '@mediapipe/tasks-vision';
 import type { P2, P3 } from './metrics';
 
 const BASE = import.meta.env.BASE_URL;
+
+// MediaPipe prova a mandare statistiche d'uso a Google: la pagina le blocca già (privacy), ma il browser
+// scriveva due errori in console a ogni analisi. Le fermo prima che partano: nessun dato esce dal telefono.
+if (typeof window !== 'undefined' && window.fetch) {
+  const fetchOriginale = window.fetch.bind(window);
+  window.fetch = (input: RequestInfo | URL, init?: RequestInit) => {
+    const url = typeof input === 'string' ? input : input instanceof URL ? input.href : input.url;
+    if (url.startsWith('https://odml.pa.googleapis.com/')) return Promise.resolve(new Response(null, { status: 204 }));
+    return fetchOriginale(input, init);
+  };
+}
 let landmarker: PoseLandmarker | null = null;
 
 /** Una sola preparazione del modello alla volta, anche se la chiedono più parti dell'app insieme. */

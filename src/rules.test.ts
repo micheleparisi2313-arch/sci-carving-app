@@ -159,3 +159,15 @@ describe('spalle alle punte (Michele, 14/12/2026)', () => {
     expect(giudicaCurva(curva('destra', 5, 25), 'avanzato', 'medio').map((g) => g.voce)).not.toContain('Flesso-estensione');
   });
 });
+
+import { puntiDiForza } from './rules';
+describe('punti di forza', () => {
+  it('i due criteri migliori da 82 in su, prima quelli del maestro', () => {
+    const p = [
+      { voce: 'A', gruppo: 'sci' as const, punti: 90 }, { voce: 'B', gruppo: 'maestro' as const, punti: 90 },
+      { voce: 'C', gruppo: 'maestro' as const, punti: 81 }, { voce: 'D', gruppo: 'sci' as const, punti: NaN },
+    ];
+    expect(puntiDiForza(p).map((x) => x.voce)).toEqual(['B', 'A']);
+    expect(puntiDiForza([{ voce: 'C', gruppo: 'maestro', punti: 70 }])).toEqual([]);
+  });
+});

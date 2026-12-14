@@ -368,6 +368,13 @@ export function punteggioClassifica(perCurva: number[]): number | null {
   return scalaCarv(Math.round(best));
 }
 
+/** Punti di forza: i criteri migliori (almeno "molto buono", 82), i criteri del maestro prima a pari punteggio. */
+export function puntiDiForza(p: { voce: string; gruppo: Gruppo; punti: number }[], max = 2): { voce: string; punti: number }[] {
+  return p.filter((x) => Number.isFinite(x.punti) && x.punti >= 82)
+    .sort((a, b) => b.punti - a.punti || (a.gruppo === 'maestro' ? -1 : 1))
+    .slice(0, max).map(({ voce, punti }) => ({ voce, punti }));
+}
+
 /** Le 2-3 correzioni più importanti: prima i criteri del maestro, poi le voci peggiori. */
 export function priorita(curve: Giudizio[][], max = 3): Giudizio[] {
   const conta = new Map<string, { g: Giudizio; peso: number }>();
