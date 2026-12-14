@@ -18,6 +18,9 @@ function smoothSeries(v: (number | null)[], k = 5): (number | null)[] {
 /** Pausa massima dentro una curva, in secondi (Michele, video del 11/12: una curva lenta a costruirsi veniva spezzata in due). */
 export const GAP_S = 0.4;
 
+/** Fotogrammi misurati minimi perché una curva venga giudicata (a 15 al secondo = 0,4 s). */
+export const MIN_FOTOGRAMMI = 6;
+
 export function trovaCurve(campioni: Campione[], minDurata = 0.3): Curva[] {
   const g = smoothSeries(campioni.map((c) => c.m?.gambeIncl ?? null));
   const curve: Curva[] = [];
@@ -43,7 +46,8 @@ export function trovaCurve(campioni: Campione[], minDurata = 0.3): Curva[] {
       j = ripresa;
     }
     const seg = campioni.slice(i, j);
-    if (seg.length >= 3 && seg[seg.length - 1].t - seg[0].t >= minDurata) {
+    // almeno 6 fotogrammi letti bene: un pezzetto di curva con poche letture dà giudizi a caso
+    if (seg.filter((x) => x.m).length >= MIN_FOTOGRAMMI && seg[seg.length - 1].t - seg[0].t >= minDurata) {
       const abs = g.slice(i, j).map((x) => Math.abs(x as number));
       const max = Math.max(...abs);
       const iApice = abs.indexOf(max);

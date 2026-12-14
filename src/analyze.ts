@@ -140,6 +140,22 @@ function canvasNero(c: HTMLCanvasElement): boolean {
   } catch { return false; }
 }
 
+/**
+ * Il fotogramma è affidabile per le misure? Scarta le letture sbagliate che falsavano i punteggi
+ * (Michele 14/12: "i punteggi devono essere corretti"):
+ * - corpo tagliato dal bordo del video (sciatore che esce o passa vicino alla telecamera);
+ * - proporzioni impossibili: busto lungo quanto o più delle gambe (gambe "accartocciate" dal modello) o busto quasi nullo.
+ */
+export function plausibile(p: Pose['pts'], w: number, h: number): boolean {
+  const m = 0.01 * Math.min(w, h);
+  for (let i = 11; i <= 28; i++) if (p[i].x < m || p[i].y < m || p[i].x > w - m || p[i].y > h - m) return false;
+  const mid = (i: number, j: number) => ({ x: (p[i].x + p[j].x) / 2, y: (p[i].y + p[j].y) / 2 });
+  const sp = mid(11, 12), an = mid(23, 24), ca = mid(27, 28);
+  const busto = Math.hypot(sp.x - an.x, sp.y - an.y), gambe = Math.hypot(an.x - ca.x, an.y - ca.y);
+  const r = busto / Math.max(1e-6, gambe);
+  return r >= 0.25 && r <= 1.5;
+}
+
 const scalaPose = (p: Pose, k: number): Pose => (k === 1 ? p : { pts: p.pts.map((q) => ({ x: q.x / k, y: q.y / k, v: q.v })), world: p.world });
 
 export async function analizza(
@@ -183,7 +199,7 @@ export async function analizza(
   let lost = 0;
   const minimo = dimMinima(w, h);
   const misura = (t: number, pose: Pose | null) => {
-    const usable = pose && bodyBox(pose.pts).size >= minimo && visib(pose) >= 0.5;
+    const usable = pose && bodyBox(pose.pts).size >= minimo && visib(pose) >= 0.5 && plausibile(pose.pts, w, h);
     campioni.push({ t, pose, m: usable ? frameMetrics(pose.pts, pose.world) : null });
     // lettura dal file: il video sullo schermo resta fermo, lo sposto ogni tanto per mostrare a che punto è l'analisi
     if (sorg.metodo === 'file' && campioni.length % 4 === 1) { try { video.currentTime = t; } catch { /* non importa */ } }
@@ -228,7 +244,8 @@ export async function analizza(
       if (found) lost = 0;
       else { lost++; vx *= 0.85; vy *= 0.85; }
       misura(t, found ? scalaPose(found, K) : null);
-      if (lost > fps * 2) break; // sciatore uscito dall'inquadratura per più di 2 secondi
+      // sciatore uscito dall'inquadratura o coperto per più di 1,2 s: dopo, chi si ritrova spesso è un'altra persona
+      if (lost > fps * 1.2) break;
     }
   } finally {
     await sorg.it.return(null).catch(() => undefined);

@@ -3,6 +3,7 @@
 import type { Analisi } from './analyze';
 import { disegnaPosa, pannello, posaVicina } from './overlay';
 import type { Curva, Giudizio } from './rules';
+import type { Camera } from './zoom';
 
 /** Per il video analizzato: i giudizi di ogni curva, mostrati nel riquadro mentre la curva scorre. */
 export type DatiCurve = { curve: Curva[]; perCurva: number[]; giudizi: Giudizio[][] };
@@ -20,14 +21,15 @@ export async function creaClip(
   onProgress: (p: number) => void,
   dati?: DatiCurve,
   nomeFile = 'sci-carving',
+  camera?: Camera | null, // zoom sullo sciatore: video verticale 720x1280 che lo segue ingrandito
 ): Promise<File> {
   const mime = pickMime();
   if (!mime) throw new Error('Questo browser non può registrare la clip. Prova con Chrome o Safari aggiornati.');
   const vw = video.videoWidth, vh = video.videoHeight;
   // video orizzontale con i giudizi: il riquadro va in una banda sotto il video, così non copre la sciata
-  const orizzontale = !!dati && vw > vh;
+  const orizzontale = !camera && !!dati && vw > vh;
   const scale = Math.min(1, (orizzontale ? 960 : 720) / vw);
-  const W = Math.round(vw * scale), Hv = Math.round(vh * scale);
+  const W = camera ? 720 : Math.round(vw * scale), Hv = camera ? 1280 : Math.round(vh * scale);
   const k = Math.max(1, Math.min(W, Hv) / 400); // scala di spessori e scritte rispetto allo schermo del telefono
   const righe = dati ? Math.max(0, ...dati.giudizi.map((g) => g.filter((x) => x.esito !== 'non valutabile').length)) : 0;
   const banda = orizzontale ? Math.round((46 + righe * 19 + 20) * k) : 0;
@@ -47,11 +49,23 @@ export async function creaClip(
   const fs = Math.round(Math.min(W, Hv) / 16);
   const draw = () => {
     if (banda) { ctx.fillStyle = '#0f1714'; ctx.fillRect(0, Hv, W, banda); }
-    ctx.drawImage(video, 0, 0, W, Hv);
     const t = video.currentTime;
+    const r = camera?.(t, W / Hv, 0.32);
+    let mappa = (q: { x: number; y: number }) => ({ x: q.x * scale, y: q.y * scale });
+    if (r) {
+      ctx.drawImage(video, r.x, r.y, r.w, r.h, 0, 0, W, Hv);
+      const z = W / r.w;
+      mappa = (q) => ({ x: (q.x - r.x) * z, y: (q.y - r.y) * z });
+    } else if (camera) {
+      // nessuna posizione dello sciatore: tutto il video, al centro del riquadro verticale
+      ctx.fillStyle = '#0b0f0d'; ctx.fillRect(0, 0, W, Hv);
+      const s = Math.min(W / vw, Hv / vh);
+      ctx.drawImage(video, (W - vw * s) / 2, (Hv - vh * s) / 2, vw * s, vh * s);
+      mappa = (q) => ({ x: (W - vw * s) / 2 + q.x * s, y: (Hv - vh * s) / 2 + q.y * s });
+    } else ctx.drawImage(video, 0, 0, W, Hv);
     // i puntini dell'allineamento del tronco, sempre
     const pts = posaVicina(analisi, t);
-    if (pts) disegnaPosa(ctx, pts, (q) => ({ x: q.x * scale, y: q.y * scale }), k);
+    if (pts) disegnaPosa(ctx, pts, mappa, k);
     if (dati) {
       const i = dati.curve.findIndex((c) => t >= c.inizio - 0.15 && t <= c.fine + 0.15);
       if (i >= 0 && orizzontale) {
@@ -59,7 +73,7 @@ export async function creaClip(
         pannello(ctx, W / k, banda / k, 0, false, i, dati.curve[i].lato, dati.perCurva[i], dati.giudizi[i]);
         ctx.restore();
       } else if (i >= 0) {
-        const sotto = pts ? ((pts[23].y + pts[24].y) / 2) * scale < Hv / 2 : false;
+        const sotto = pts ? mappa({ x: 0, y: (pts[23].y + pts[24].y) / 2 }).y < Hv / 2 : false;
         ctx.save(); ctx.scale(k, k);
         // il riquadro dei giudizi sta sotto il titolo, dal lato opposto allo sciatore
         ctx.translate(0, sotto ? 0 : (fs * 3.2) / k);

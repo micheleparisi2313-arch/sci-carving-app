@@ -3,6 +3,7 @@
 
 import type { Analisi } from './analyze';
 import { disegnaPosa, posaVicina } from './overlay';
+import { creaCamera } from './zoom';
 import { giudizio7, scalaCarv, type Curva, type Esito, type Giudizio } from './rules';
 
 export type DatiReferto = {
@@ -45,11 +46,12 @@ function seek(v: HTMLVideoElement, t: number): Promise<void> {
 }
 
 /** Fotogrammi all'apice delle curve, con lo scheletro e i puntini del tronco disegnati sopra (JPEG). */
-export async function fotogrammiApice(video: HTMLVideoElement, analisi: Analisi, tempi: number[], lato = 480): Promise<{ img: string; w: number; h: number }[]> {
+export async function fotogrammiApice(video: HTMLVideoElement, analisi: Analisi, tempi: number[], lato = 640): Promise<{ img: string; w: number; h: number }[]> {
   const vw = video.videoWidth, vh = video.videoHeight;
   if (!vw || !vh) return [];
-  const sc = Math.min(1, lato / Math.max(vw, vh));
-  const W = Math.round(vw * sc), H = Math.round(vh * sc);
+  // zoom sullo sciatore: riquadro verticale 3:4 che lo ingrandisce, così spalle e bacino si leggono bene
+  const camera = creaCamera(analisi, vw, vh);
+  const W = Math.round(lato * 0.75), H = lato;
   const c = document.createElement('canvas'); c.width = W; c.height = H;
   const ctx = c.getContext('2d')!;
   const prima = video.currentTime;
@@ -57,9 +59,13 @@ export async function fotogrammiApice(video: HTMLVideoElement, analisi: Analisi,
   const out: { img: string; w: number; h: number }[] = [];
   for (const t of tempi) {
     await seek(video, t);
-    ctx.drawImage(video, 0, 0, W, H);
+    const r = camera(t, W / H, 0.5) ?? { x: 0, y: 0, w: vw, h: vh };
+    ctx.fillStyle = '#0b0f0d'; ctx.fillRect(0, 0, W, H);
+    const z = Math.min(W / r.w, H / r.h);
+    const ox = (W - r.w * z) / 2, oy = (H - r.h * z) / 2;
+    ctx.drawImage(video, r.x, r.y, r.w, r.h, ox, oy, r.w * z, r.h * z);
     const pts = posaVicina(analisi, t);
-    if (pts) disegnaPosa(ctx, pts, (q) => ({ x: q.x * sc, y: q.y * sc }), Math.max(1, W / 360));
+    if (pts) disegnaPosa(ctx, pts, (q) => ({ x: ox + (q.x - r.x) * z, y: oy + (q.y - r.y) * z }), Math.max(1, W / 300));
     out.push({ img: c.toDataURL('image/jpeg', 0.82), w: W, h: H });
   }
   await seek(video, prima);
