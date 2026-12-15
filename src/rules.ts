@@ -387,6 +387,22 @@ export function puntiDiForza(p: { voce: string; gruppo: Gruppo; punti: number }[
     .slice(0, max).map(({ voce, punti }) => ({ voce, punti }));
 }
 
+/** Confronto tra due curve: di default la migliore e la peggiore (servono almeno 2 curve valutate). */
+export function curveDaConfrontare(perCurva: number[]): [number, number] | null {
+  const ok = perCurva.map((p, i) => ({ p, i })).filter((x) => Number.isFinite(x.p));
+  if (ok.length < 2) return null;
+  const ord = ok.slice().sort((a, b) => b.p - a.p || a.i - b.i);
+  return [ord[0].i, ord[ord.length - 1].i];
+}
+
+/** Differenze criterio per criterio tra due curve, dalla più grande. Le voci non valutabili in una delle due restano in fondo. */
+export function differenzeCurve(a: Giudizio[], b: Giudizio[]): { voce: string; a: number; b: number; diff: number }[] {
+  const mb = new Map(b.map((g) => [g.voce, g.punti]));
+  return a.map((g) => ({ voce: g.voce, a: g.punti, b: mb.get(g.voce) ?? NaN }))
+    .map((x) => ({ ...x, diff: x.a - x.b }))
+    .sort((x, y) => (Number.isNaN(y.diff) ? -1 : Math.abs(y.diff)) - (Number.isNaN(x.diff) ? -1 : Math.abs(x.diff)));
+}
+
 /** Le 2-3 correzioni più importanti: prima i criteri del maestro, poi le voci peggiori. */
 export function priorita(curve: Giudizio[][], max = 3): Giudizio[] {
   const conta = new Map<string, { g: Giudizio; peso: number }>();

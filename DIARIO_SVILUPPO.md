@@ -25,7 +25,7 @@ Regola d'oro: la correttezza tecnica dello sci viene prima della grafica. Niente
 6. **Pagina referto stile Carv**: punteggio grande con scala delle fasce, 3 "focus" con esercizio correttivo, criteri a schede.
 7. **Esercizi correttivi** per ogni criterio (testi di Michele) nel referto e nel PDF.
 9. **Fasi della curva** (impostazione, conduzione, chiusura) mostrate sulla timeline e usate nei giudizi.
-10. **Confronto con una curva di riferimento** (Livello 7) affiancato o sovrapposto.
+10. **Confronto con una curva di riferimento** (Livello 7) affiancato o sovrapposto. (Fatto 15/12 il confronto tra due curve dello stesso video.)
 11. **Commento vocale di Michele** sul video scaricato (registrato dal telefono) per le correzioni a pagamento, come OnForm/Givego.
 12. **Strumenti di disegno** sul fermo immagine (linee, angoli, cerchi) per le correzioni di Michele, esportabili come immagine.
 13. **Interfaccia da pista**: bottoni grandi per i guanti, contrasto alto al sole, modalità scura automatica.
@@ -81,6 +81,12 @@ Regola d'oro: la correttezza tecnica dello sci viene prima della grafica. Niente
 - **Icona MP** per "Aggiungi a Home" dell'iPhone (192 e 512 px, logo bianco su verde abete) e nome "Sci Carving · Michele Parisi".
 - Risultato: L7 143, IMG_3126 144, IMG_5305 132; zero errori in console; 29 test passati.
 
+### Giro automatico – 15/12/2026 01:52 (con ricerca avanzata)
+- **Confronta due curve** nel referto: di partenza la curva migliore e la peggiore, affiancate con i fotogrammi all'apice ingranditi sullo sciatore (pulsante "Mostra i fotogrammi affiancati", per non fermare il video senza chiederlo), tabella criterio per criterio con la differenza A−B e la frase sulla differenza più grande. Si possono scegliere altre due curve (es. una a destra e una a sinistra per il lato debole). Toccando un fotogramma si va a quella curva nel video.
+- **PDF**: nuova sezione "La curva migliore e la peggiore a confronto" con i due fotogrammi e le 3 differenze più grandi.
+- Risultato: L7 143, IMG_3126 144, IMG_5305 132; zero errori in console; 31 test passati.
+- Da guardare: su IMG_5305 una curva ha "Spalle alle punte" 5 contro 99 dell'altra: verificare se è un errore di misura 3D (angolo di ripresa) prima di fidarsi dei valori estremi.
+
 ## 4. Ricerche fatte
 
 - 14/12 Carv 25/26: percorso di coaching per "Skills" invece che per sole metriche ([blog Carv](https://getcarv.com/blog/skills-carvs-new-coaching-pathway-2), [novità 25/26](https://getcarv.com/whats-new), [changelog](https://carv.featurebase.app/changelog)). Idea: legare ogni criterio a un esercizio e a un obiettivo della settimana.
@@ -98,6 +104,11 @@ Regola d'oro: la correttezza tecnica dello sci viene prima della grafica. Niente
   - Poser ([App Store](https://apps.apple.com/app/id6808670382)): gratis, replay centrato sullo sciatore e stabilizzato, **loop delle curve**, confronto tra curve, clip con punteggi da condividere, taglio della clip. → Fatto il loop; noi abbiamo già lo zoom sullo sciatore.
   - Givego con i maestri PSIA ([SIA](https://www.snowsports.org/?p=24262)): l'allievo sceglie il maestro, carica il video e dice su cosa vuole lavorare, il maestro risponde con analisi fotogramma per fotogramma, voce e disegni; pagamento a lezione o abbonamento. → È lo stesso modello della correzione a pagamento di Michele: il nostro vantaggio è l'analisi automatica subito più la sua correzione.
   - MediaPipe Pose Landmarker: nessun modello nuovo trovato rispetto a quello in uso ([guida](https://developers.google.com/edge/mediapipe/solutions/vision/pose_landmarker?tab=Web)).
+
+- 15/12 01:52 ricerca avanzata (confronto tra curve, posa 3D nel browser):
+  - Carv sulla simmetria delle curve ([blog](https://getcarv.com/blog/turn-symmetry)): quasi tutti hanno un lato più debole; gli utenti chiedono di **sovrapporre la curva a destra e a sinistra** e di confrontarle con quelle tipiche ([richieste Carv](https://carv.featurebase.app/)). → Fatto il confronto affiancato tra due curve; prossimo passo: confronto con la curva del Livello 7 (solo se Michele autorizza l'uso del video).
+  - Poser, SkiCoach e Turn Lab offrono già il confronto tra curve: è diventato uno standard, non un extra.
+  - Posa 3D nel browser: nuovi lavori 2025-2026 ([arXiv 2512.06783](https://arxiv.org/abs/2512.06783), [arXiv 2603.24733](https://arxiv.org/abs/2603.24733), [arXiv 2507.16850](https://arxiv.org/abs/2507.16850)) e RTMW3D; nessuno ancora pronto e più leggero di MediaPipe (BlazePose GHUM) per il telefono. Resta valida la scelta attuale; da rivalutare per "Spalle alle punte", che è la misura più sensibile all'angolo di ripresa.
 
 ## 5. Domande per Michele
 

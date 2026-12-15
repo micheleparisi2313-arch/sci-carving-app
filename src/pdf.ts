@@ -5,7 +5,7 @@ import type { Analisi } from './analyze';
 import { disegnaPosa, posaVicina } from './overlay';
 import { creaCamera } from './zoom';
 import { MAESTRO, LOGO_BIANCO, FOTO, dataUrl } from './brand';
-import { FASCE, OBIETTIVI, giudizio7, puntiDiForza, scalaCarv, type Curva, type Esito, type Giudizio } from './rules';
+import { FASCE, OBIETTIVI, curveDaConfrontare, differenzeCurve, giudizio7, puntiDiForza, scalaCarv, type Curva, type Esito, type Giudizio } from './rules';
 
 export type DatiReferto = {
   nome: string;
@@ -237,6 +237,27 @@ export async function creaPdf(d: DatiReferto, fotogrammi: { img: string; w: numb
       });
       y += hRiga + 2;
     }
+  }
+
+  // --- la curva migliore e la peggiore a confronto ---
+  const cf = curveDaConfrontare(d.perCurva);
+  if (cf && fotogrammi[cf[0]] && fotogrammi[cf[1]]) {
+    const gap = 6, cw = (L - gap) / 2, f0 = fotogrammi[cf[0]];
+    const h = Math.min((cw * f0.h) / f0.w, 95);
+    const wi = (h * f0.w) / f0.h;
+    spazio(h + 26); // titolo e fotogrammi sulla stessa pagina
+    titolo('La curva migliore e la peggiore a confronto');
+    cf.forEach((i, k) => {
+      const x = M + k * (cw + gap);
+      doc.addImage(fotogrammi[i].img, 'JPEG', x, y, wi, h);
+      doc.setFont('helvetica', 'bold'); doc.setFontSize(9); doc.setTextColor(...ABETE);
+      doc.text(pulito(`${k === 0 ? 'Migliore' : 'Peggiore'}: curva ${i + 1} a ${d.curve[i].lato} · ${scalaCarv(d.perCurva[i])}`), x, y + h + 4.5);
+    });
+    y += h + 8;
+    for (const x of differenzeCurve(d.giudizi[cf[0]], d.giudizi[cf[1]]).filter((x) => Number.isFinite(x.diff) && Math.abs(x.diff) >= 10).slice(0, 3)) {
+      testo(`${x.voce}: ${x.a} nella migliore, ${x.b} nella peggiore.`, 9.5);
+    }
+    testo('Riguarda nel video queste due curve: la differenza tra le due ti dice cosa ripetere e cosa correggere.', 8.5, { color: ROCCIA });
   }
 
   // --- il maestro ---

@@ -192,3 +192,17 @@ describe('obiettivi', () => {
     for (const g of giudicaCurva(c, 'avanzato', 'medio')) expect(OBIETTIVI[g.voce], g.voce).toBeTruthy();
   });
 });
+
+import { curveDaConfrontare, differenzeCurve } from './rules';
+describe('confronto tra due curve', () => {
+  it('propone la migliore e la peggiore, ignorando le curve non valutabili', () => {
+    expect(curveDaConfrontare([70, NaN, 90, 60, 90])).toEqual([2, 3]);
+    expect(curveDaConfrontare([80])).toBeNull();
+  });
+  it('ordina le differenze dalla più grande, le non valutabili in fondo', () => {
+    const g = (voce: string, punti: number) => ({ voce, gruppo: 'maestro' as const, esito: 'ok' as const, punti, misura: '' });
+    const d = differenzeCurve([g('A', 80), g('B', 90), g('C', NaN)], [g('A', 75), g('B', 60), g('C', 50)]);
+    expect(d.map((x) => x.voce)).toEqual(['B', 'A', 'C']);
+    expect(d[0].diff).toBe(30);
+  });
+});
