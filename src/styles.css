@@ -278,3 +278,5 @@ input[type=range] { accent-color: var(--larice); }
 .cf-tab th { font-weight: 600; font-size: .75rem; color: #5b625e; }
 .cf-forte td { font-weight: 700; }
 .cf-forte td:last-child { color: #c2701c; }
+.stage canvas.disegno { cursor: crosshair; touch-action: none; }
+.disegno-nota { margin: 6px 2px 0; }

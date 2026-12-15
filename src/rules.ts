@@ -29,7 +29,9 @@ export const SOGLIE = {
   // della curva pesa una volta e mezza; verso l'esterno è giusta fino a una tolleranza (la stima 3D sul Livello 7
   // dà 8-27° a inizio curva e 22-50° da metà curva, sempre verso l'esterno: la stima legge angoli più grandi del vero).
   // 14/12 Michele: verso la punta esterna solo "leggermente, pochi gradi" → tolleranze strette (10° e 25° di stima).
-  punte: { ok: 6, attenzione: 18, esternoInizio: 10, esternoMeta: 25, pesoInterno: 1.5 },
+  punte: { ok: 6, attenzione: 18, esternoInizio: 10, esternoMeta: 25, pesoInterno: 1.5,
+    // oltre 45° verso l'interno non è una rotazione vera: è il modello 3D che sbaglia (sciatore di schiena o di lato, es. IMG_5305 a 10,8 s)
+    maxInterno: 45 },
   // gradi. Livello 7 (riferimento di Michele): in cambio di curva il ginocchio arriva a 145-165°
   ginocchioMax: { attenzione: 155, errore: 168 },
   anca: { min: 100, max: 155 },                  // gradi
@@ -250,6 +252,7 @@ export function rotazioneVersoEsterno(c: Curva): { inizio: number; meta: number;
   const inizio = k * median(v.slice(0, Math.max(2, Math.ceil(n * 0.35))));
   const meta = k * median(v.slice(Math.floor(n * 0.5)));
   const P = SOGLIE.punte;
+  if (inizio < -P.maxInterno || meta < -P.maxInterno) return null;
   const err = (x: number, tol: number) => Math.max(0, -x) * P.pesoInterno + Math.max(0, x - tol);
   return { inizio, meta, errore: 0.4 * err(inizio, P.esternoInizio) + 0.6 * err(meta, P.esternoMeta) };
 }

@@ -206,3 +206,21 @@ describe('confronto tra due curve', () => {
     expect(d[0].diff).toBe(30);
   });
 });
+
+describe('spalle alle punte: misure impossibili', () => {
+  it('una rotazione di oltre 45° verso l\'interno è un errore del modello, non un voto', () => {
+    const m = (r: number) => ({ ginocchio: 150, anca: 120, spalleIncl: 5, gambeIncl: 40, bustoIncl: 10, spalleVsSci: 10, spalleRot: r, ancheAvanti: 0, tibieDiff: 5, vista: 'misto' as const, visibilita: 1 });
+    const c = (r: number) => ({ inizio: 0, fine: 1, apice: 0.5, lato: 'sinistra' as const, frames: [m(r), m(r), m(r), m(r), m(r)], apiceFrame: m(r), costruzioneSpigolo: 0.2 });
+    expect(rotazioneVersoEsterno(c(70))).toBeNull();
+    expect(rotazioneVersoEsterno(c(-20))?.meta).toBe(20);
+  });
+});
+
+import { angoloLinea } from './linee';
+describe('linee di correzione', () => {
+  it("l'angolo è rispetto all'orizzontale, da 0 a 90°", () => {
+    expect(angoloLinea({ a: { x: 0, y: 0 }, b: { x: 10, y: 0 } })).toBe(0);
+    expect(angoloLinea({ a: { x: 10, y: 10 }, b: { x: 0, y: 0 } })).toBe(45);
+    expect(angoloLinea({ a: { x: 0, y: 0 }, b: { x: 0, y: -5 } })).toBe(90);
+  });
+});

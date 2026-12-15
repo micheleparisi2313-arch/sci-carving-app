@@ -1,7 +1,7 @@
 // Crea una clip verticale da condividere: video, scheletro, Carving Score e nome dell'app.
 
 import type { Analisi } from './analyze';
-import { disegnaPosa, pannello, posaVicina } from './overlay';
+import { disegnaLinee, disegnaPosa, pannello, posaVicina, type Linea } from './overlay';
 import type { Curva, Giudizio } from './rules';
 import type { Camera } from './zoom';
 import { MAESTRO, LOGO_BIANCO, FOTO, immagine } from './brand';
@@ -170,7 +170,7 @@ export async function condividi(file: File): Promise<'condivisa' | 'scaricata'> 
  * i giudizi della curva e la firma di Michele, come immagine JPEG da mandare all'allievo su WhatsApp.
  * Con lo zoom acceso è inquadrato sullo sciatore, come nel lettore.
  */
-export async function fotogrammaAnnotato(video: HTMLVideoElement, analisi: Analisi, dati: DatiCurve, camera?: Camera | null): Promise<File> {
+export async function fotogrammaAnnotato(video: HTMLVideoElement, analisi: Analisi, dati: DatiCurve, camera?: Camera | null, linee: Linea[] = []): Promise<File> {
   const logo = await immagine(LOGO_BIANCO);
   const vw = video.videoWidth, vh = video.videoHeight, t = video.currentTime;
   const r = camera?.(t, 3 / 4, 0.4) ?? null;
@@ -186,6 +186,7 @@ export async function fotogrammaAnnotato(video: HTMLVideoElement, analisi: Anali
   const k = Math.max(1, Math.min(W, H) / 400);
   const pts = posaVicina(analisi, t);
   if (pts) disegnaPosa(ctx, pts, mappa, k);
+  if (linee.length) disegnaLinee(ctx, linee, mappa, k);
   // firma in basso a destra (misure prima del riquadro dei giudizi, che le lascia spazio)
   const fs = Math.round(Math.min(W, H) / 34), h = Math.round(fs * 1.5), m = fs;
   const i = dati.curve.findIndex((cv) => t >= cv.inizio - 0.15 && t <= cv.fine + 0.15);

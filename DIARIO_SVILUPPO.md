@@ -27,9 +27,9 @@ Regola d'oro: la correttezza tecnica dello sci viene prima della grafica. Niente
 9. **Fasi della curva** (impostazione, conduzione, chiusura) mostrate sulla timeline e usate nei giudizi.
 10. **Confronto con una curva di riferimento** (Livello 7) affiancato o sovrapposto. (Fatto 15/12 il confronto tra due curve dello stesso video.)
 11. **Commento vocale di Michele** sul video scaricato (registrato dal telefono) per le correzioni a pagamento, come OnForm/Givego.
-12. **Strumenti di disegno** sul fermo immagine (linee, angoli, cerchi) per le correzioni di Michele, esportabili come immagine.
+12. **Strumenti di disegno** sul fermo immagine: fatte le linee con l'angolo (15/12); mancano cerchi e frecce.
 13. **Interfaccia da pista**: bottoni grandi per i guanti, contrasto alto al sole, modalità scura automatica.
-14. **Alleggerire ancora**: font (10 file) ridurre; immagini in WebP.
+14. **Alleggerire ancora**: immagini in WebP (i caratteri: valutati il 15/12, non serve).
 15. **Distanza tra le gambe / base d'appoggio** come misura (solo se affidabile da davanti).
 16. **Flessione di caviglia, ginocchio e anca** per fase di curva, mostrata come stima con margine d'errore.
 17. **Confronto tra due video** dello stesso allievo (prima/dopo).
@@ -86,6 +86,12 @@ Regola d'oro: la correttezza tecnica dello sci viene prima della grafica. Niente
 - **PDF**: nuova sezione "La curva migliore e la peggiore a confronto" con i due fotogrammi e le 3 differenze più grandi.
 - Risultato: L7 143, IMG_3126 144, IMG_5305 132; zero errori in console; 31 test passati.
 - Da guardare: su IMG_5305 una curva ha "Spalle alle punte" 5 contro 99 dell'altra: verificare se è un errore di misura 3D (angolo di ripresa) prima di fidarsi dei valori estremi.
+
+### Giro automatico – 15/12/2026 03:52 (senza ricerca: tocca al prossimo giro)
+- **Controllo di una misura sospetta**: su IMG_5305 la curva 5 (a 10,8 s) dava "Spalle alle punte" 5 su 100 con le spalle girate di 72° verso l'interno. Guardati i fotogrammi: lo sciatore è già passato davanti al telefono ed è ripreso di schiena e di lato, il modello 3D sbaglia. Regola nuova: oltre 45° verso l'interno la misura è "non affidabile in questa curva" e non entra nel punteggio (nei video buoni il massimo verso l'interno è 37°). IMG_5305 da 132 a 134; L7 e IMG_3126 invariati.
+- **Linee sul fermo immagine** (strumento "Linee" nel lettore): si traccia col dito una linea e compare il suo angolo rispetto all'orizzontale del video (es. linea delle spalle, delle ginocchia, del pendio). Le linee restano su quel fotogramma, "Cancella" le toglie, e con "Foto" finiscono nell'immagine con la firma di Michele. Avviso nell'app: se il telefono era storto, anche l'angolo lo è.
+- Valutata la riduzione dei caratteri: 10 file per 170 KB, il browser scarica solo quelli usati e restano in cache offline → non vale la pena toccarli.
+- Risultato: L7 143, IMG_3126 144, IMG_5305 134; zero errori in console; 33 test passati.
 
 ## 4. Ricerche fatte
 
