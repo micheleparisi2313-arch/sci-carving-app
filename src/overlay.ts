@@ -5,6 +5,7 @@
 import type { Analisi } from './analyze';
 import type { P2 } from './metrics';
 import { EDGES } from './pose';
+import { scheletriLisci } from './liscio';
 import { angoloLinea, type Linea, type Punto } from './linee';
 export type { Linea, Punto, Tratti } from './linee';
 import { lineTilt } from './metrics';
@@ -18,7 +19,7 @@ export const TOLLERANZA_POSA_S = 0.12;
  * così lo scheletro resta attaccato allo sciatore anche quando si muove veloce e il video è ingrandito.
  */
 export function posaVicina(a: Analisi, t: number): P2[] | null {
-  const c = a.campioni;
+  const c = a.campioni, L = scheletriLisci(a);
   let i = 0;
   while (i < c.length && c[i].t < t) i++;
   // solo i fotogrammi letti bene (misurati): uno scheletro sbagliato confonde più di nessuno scheletro
@@ -26,11 +27,11 @@ export function posaVicina(a: Analisi, t: number): P2[] | null {
   const dopo = ok(c[i]), prima = ok(c[i - 1]);
   if (prima && dopo && dopo.t - prima.t <= 0.2) {
     const k = (t - prima.t) / Math.max(1e-6, dopo.t - prima.t);
-    const p0 = prima.pose!.pts, p1 = dopo.pose!.pts;
+    const p0 = L[i - 1] ?? prima.pose!.pts, p1 = L[i] ?? dopo.pose!.pts;
     return p0.map((q, j) => ({ x: q.x + (p1[j].x - q.x) * k, y: q.y + (p1[j].y - q.y) * k, v: Math.min(q.v, p1[j].v) }));
   }
   const best = [prima, dopo].filter(Boolean).sort((x, y) => Math.abs(x!.t - t) - Math.abs(y!.t - t))[0];
-  return best && Math.abs(best.t - t) <= TOLLERANZA_POSA_S ? best.pose!.pts : null;
+  return best && Math.abs(best.t - t) <= TOLLERANZA_POSA_S ? (L[c.indexOf(best)] ?? best.pose!.pts) : null;
 }
 
 /** Colore della linea delle spalle: verde in bolla, arancio inclinata, rosso molto inclinata. */

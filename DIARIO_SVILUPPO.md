@@ -106,6 +106,10 @@ Regola d'oro: la correttezza tecnica dello sci viene prima della grafica. Niente
 - **Misure all'apice più stabili** (src/turns.ts, apicePulito): "Spalle in bolla", "Angolo di spigolo" e "Angolazione" leggevano un solo fotogramma all'apice; ora la mediana dei 5 fotogrammi misurati attorno all'apice (±0,13 s). Una lettura storta del modello non cambia più il voto. Effetto: L7 143 (uguale), IMG_3126 145 (+1), IMG_5305 139 (+5: l'angolazione all'apice era sottostimata da singole letture, 64 → 71; spalle in bolla 65 → 71). Resta sotto il Livello 7, ma la distanza cala: **da tenere d'occhio con Michele** se gli sembra troppo generoso.
 - Risultato: zero errori in console; 37 test passati.
 
+### Giro automatico – 15/12/2026 11:52 (senza ricerca: tocca al prossimo giro)
+- **Scheletro senza tremolio** (src/liscio.ts): lo scheletro disegnato nel lettore, nel video scaricato, nella Foto e nei fotogrammi del PDF è la media pesata 1-2-3-2-1 dei fotogrammi misurati vicini, centrata (nessun ritardo). Tremolio misurato (seconda differenza dei punti di spalle, anche, ginocchia): L7 da 26 a 9 px, IMG_3126 da 10 a 5 px, IMG_5305 da 34 a 13 px. Solo grafica: i voti usano le misure originali e non cambiano (idea dalla ricerca delle 09:52).
+- Risultato: L7 143, IMG_3126 145, IMG_5305 139; zero errori in console; 37 test passati.
+
 ## 4. Ricerche fatte
 
 - 14/12 Carv 25/26: percorso di coaching per "Skills" invece che per sole metriche ([blog Carv](https://getcarv.com/blog/skills-carvs-new-coaching-pathway-2), [novità 25/26](https://getcarv.com/whats-new), [changelog](https://carv.featurebase.app/changelog)). Idea: legare ogni criterio a un esercizio e a un obiettivo della settimana.
