@@ -253,3 +253,14 @@ describe('riepilogo di stagione', () => {
     expect(riepilogoStagione([v('2026-12-14T10:00:00Z', 141, 72)], new Date('2026-12-15'))).toBeNull();
   });
 });
+
+import { apicePulito } from './turns';
+describe("apice pulito", () => {
+  it("una lettura sbagliata all'apice non cambia la misura", () => {
+    const m = (s: number) => ({ ginocchio: 150, anca: 120, spalleIncl: s, gambeIncl: 40, bustoIncl: 10, spalleVsSci: 10, spalleRot: 10, ancheAvanti: 0, tibieDiff: 5, vista: 'misto' as const, visibilita: 1 });
+    const seg = [4, 5, 25, 6, 5].map((s, i) => ({ t: i / 15, m: m(s) }));
+    const a = apicePulito(seg, 2);
+    expect(a.spalleIncl).toBe(5);
+    expect(a.vista).toBe('misto');
+  });
+});

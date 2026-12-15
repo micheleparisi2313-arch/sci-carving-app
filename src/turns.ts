@@ -15,6 +15,24 @@ function smoothSeries(v: (number | null)[], k = 5): (number | null)[] {
   });
 }
 
+/**
+ * Fotogramma dell'apice "pulito": mediana di ogni misura sui fotogrammi misurati entro ±2 dall'apice.
+ * Una sola lettura del modello oscilla di qualche grado da un fotogramma all'altro (studi su BlazePose:
+ * l'errore fotogramma per fotogramma cresce molto col rumore 2D), la mediana di 5 no.
+ */
+export function apicePulito(seg: Campione[], iApice: number): FrameMetrics {
+  const centro = seg[iApice].m!;
+  const vicini = seg.slice(Math.max(0, iApice - 2), iApice + 3).map((x) => x.m).filter((m): m is FrameMetrics => !!m);
+  if (vicini.length < 3) return centro;
+  const out = { ...centro } as Record<string, unknown>;
+  for (const [k, v] of Object.entries(centro)) {
+    if (typeof v !== 'number') continue;
+    const xs = vicini.map((m) => (m as unknown as Record<string, unknown>)[k]).filter((x): x is number => typeof x === 'number' && Number.isFinite(x)).sort((a, b) => a - b);
+    if (xs.length >= 3) out[k] = xs[xs.length >> 1];
+  }
+  return out as FrameMetrics;
+}
+
 /** Pausa massima dentro una curva, in secondi (Michele, video del 11/12: una curva lenta a costruirsi veniva spezzata in due). */
 export const GAP_S = 0.4;
 
@@ -59,7 +77,7 @@ export function trovaCurve(campioni: Campione[], minDurata = 0.3): Curva[] {
         apice: seg[iApice].t,
         lato: sgn > 0 ? 'destra' : 'sinistra',
         frames: seg.map((s) => s.m!).filter(Boolean),
-        apiceFrame: seg[iApice].m!,
+        apiceFrame: apicePulito(seg, iApice),
         costruzioneSpigolo: (seg[i70].t - t0) / Math.max(1e-6, t1 - t0),
       });
     }
