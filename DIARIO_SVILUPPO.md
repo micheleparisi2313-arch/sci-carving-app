@@ -35,7 +35,7 @@ Regola d'oro: la correttezza tecnica dello sci viene prima della grafica. Niente
 17. **Confronto tra due video** dello stesso allievo (prima/dopo).
 18. **Valutare RTMPose / RTMW3D** (via onnxruntime-web, rtmlib-ts) come alternativa a MediaPipe per sciatori piccoli o lontani.
 20. **Ricerca dello sciatore al primo tocco lenta** (una volta su 4 nel cloud > 30 s): ora il modello parte già al tocco su "Scegli"; verificare.
-22. **Riepilogo di stagione**: fatto nell'app il 15/12; manca la versione PDF da mandare a fine stagione.
+22. **Riepilogo di stagione**: fatto nell'app e nel PDF (15/12).
 21. **Analisi più veloce**: misurare su iPhone; nel cloud 50-90 s per 10-20 s di video.
 
 ## 3. Registro dei cicli
@@ -128,6 +128,11 @@ Regola d'oro: la correttezza tecnica dello sci viene prima della grafica. Niente
 - Peso dell'app: JS principale 324 kB (107 kB compresso), CSS 24 kB: invariato nell'ordine di grandezza nonostante le 8 novità del giorno (MediaPipe, PDF e conversione si caricano solo quando servono).
 - Risultato: L7 143, IMG_3126 145, IMG_5305 139; zero errori in console; 41 test passati.
 
+### Giro automatico – 15/12/2026 21:52 (con ricerca avanzata)
+- **La tua stagione nel PDF**: dopo il confronto tra curve, se lo storico ha almeno 2 analisi della stagione, il referto riporta analisi, giorni sulla neve, Carving Score migliore, differenza dalla prima analisi, criteri migliorati e focus riusciti. Utile a Michele per le correzioni a pagamento e come report di fine stagione (idea da Ski Lab).
+- **Provata e scartata** la "velocità di messa sullo spigolo" (°/s, dalla ricerca qui sotto) calcolata dall'inclinazione delle gambe nel video: mediane per curva L7 111, IMG_3126 110, IMG_5305 143 con valori per curva da 52 a 143 → troppo rumorosa e non distingue i livelli. Non entra nell'app (regola: niente misure inaffidabili).
+- Risultato: L7 143, IMG_3126 145, IMG_5305 139; zero errori in console; 41 test passati.
+
 ## 4. Ricerche fatte
 
 - 14/12 Carv 25/26: percorso di coaching per "Skills" invece che per sole metriche ([blog Carv](https://getcarv.com/blog/skills-carvs-new-coaching-pathway-2), [novità 25/26](https://getcarv.com/whats-new), [changelog](https://carv.featurebase.app/changelog)). Idea: legare ogni criterio a un esercizio e a un obiettivo della settimana.
@@ -168,6 +173,11 @@ Regola d'oro: la correttezza tecnica dello sci viene prima della grafica. Niente
 - 15/12 17:52 ricerca avanzata (sfide tra amici):
   - Carv ([con gli amici](https://getcarv.com/lp/carv-with-friends), [community](https://carv.featurebase.app/help/articles/6041600-carv-community)): 4 sfide tra amici su metriche dei sensori (angolo di spigolo, simmetria, ritmo "metronomo", più curve in 30 s), classifica amici e mondiale con filtri per età, sesso e località; una discesa conta da 8 curve; punteggi anonimi di default. Serve account e abbonamento.
   - Studi e casi sull'engagement ([Decathlon Connect](https://uxplanet.org/elevating-user-engagement-a-case-study-on-introducing-the-connect-feature-in-decathlon-app-d92f9d68ca22), [sfide nelle app sportive](https://moldstud.com/articles/p-enhancing-user-engagement-with-in-app-social-challenges-and-competitions-in-sports-apps)): le sfide tra amici e la condivisione sono tra le leve più forti per far tornare gli utenti. → Fatta la sfida con link (senza server). Prossimi passi possibili, solo se Michele vuole: sfide a tema su un criterio (es. "Spalle in bolla della settimana"), classifiche vere con un database (richiede account: da chiedere).
+
+- 15/12 21:52 ricerca avanzata (fasi della curva, spigolo):
+  - "Edging velocity" ([SciTePress 2025](https://www.scitepress.org/publishedPapers/2025/136651/pdf/index.html)): velocità con cui lo sci va sullo spigolo a inizio curva, misurata con sensori negli scarponi su un solo sciatore esperto: 41 °/s in curva condotta derapata, 69 °/s carving moderato, 82 °/s carving da gara; spigolo massimo 35°/54°/62°. Ipotesi: spigolo precoce = curva più efficace. Dal video con la posa non è abbastanza stabile (provato, vedi sopra); il nostro "Tempismo di curva" (quando lo spigolo è pieno) resta la misura giusta.
+  - Divisione automatica in curve dai sensori del telefono sul polpaccio ([IJCAI 2026](https://www.ijcai.org/proceedings/2026/0828.pdf)): 90% di accuratezza, errori soprattutto nei passaggi tra curve e coi principianti. Conferma che il cambio curva è il punto più delicato anche per noi (soglie di inclinazione e GAP_S).
+  - Carv senza sensori: pagine di supporto sul telefono ([compatibilità](https://getcarv.com/blog/phone-compatibility-with-carv)) senza dettagli tecnici sull'accuratezza; nessuna analisi video del corpo trovata → il nostro vantaggio sul corpo e sui criteri del maestro resta.
 
 ## 5. Domande per Michele
 

@@ -11,6 +11,7 @@ import { creaCamera } from './zoom';
 import { CURVE_CLASSIFICA, CURVE_MINIME, carvingScore, giudizio7, punteggioClassifica, punteggioCurva, giudicaCurva, giudicaRitmo, priorita, puntiDiForza, OBIETTIVI, curveDaConfrontare, differenzeCurve, esitoFocus, punteggi, riconosciArco, scalaCarv, simmetria, type Curva, type Esito, type Giudizio, type Livello } from './rules';
 import { affidabilita } from './affidabilita';
 import { parla, testoReferto, voceDisponibile } from './voce';
+import { riepilogoStagione } from './stagione';
 import { creaLinkSfida, esitoSfida, leggiSfida, testoSfida } from './sfida';
 import { caricaStorico, salvaNelloStorico, type VoceStorico } from './storage';
 import { fotogrammaAnnotato, condividi, creaClip } from './share';
@@ -448,6 +449,7 @@ export default function App() {
         nome: nome || 'video', data: new Date(), livello, arco: referto.arco,
         score: referto.score, aff: referto.aff, classifica: referto.classifica, curve: referto.curve, perCurva: referto.perCurva,
         giudizi: referto.giudizi, punti: referto.punti, top: referto.top, ritmo: referto.ritmo, simm: referto.simm,
+        stagione: riepilogoStagione(storico),
       }, foto.map((x, i) => ({ ...x, didascalia: `Curva ${i + 1} a ${curve[i].lato} · ${giudizio7(referto.perCurva[i])} ${scalaCarv(referto.perCurva[i])}` })));
       scarica(f);
       setScarico({ cosa: null, p: 1, msg: `Referto salvato: ${f.name}` });
