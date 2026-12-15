@@ -5,6 +5,7 @@ import type { Analisi } from './analyze';
 import { disegnaPosa, posaVicina } from './overlay';
 import { creaCamera } from './zoom';
 import { MAESTRO, LOGO_BIANCO, FOTO, dataUrl } from './brand';
+import type { Stagione } from './stagione';
 import { FASCE, OBIETTIVI, curveDaConfrontare, differenzeCurve, giudizio7, puntiDiForza, scalaCarv, type Curva, type Esito, type Giudizio } from './rules';
 
 export type DatiReferto = {
@@ -22,6 +23,7 @@ export type DatiReferto = {
   top: Giudizio[];
   ritmo: Giudizio | null;
   simm: { destra: number; sinistra: number; esito: Esito } | null;
+  stagione?: Stagione | null;
 };
 
 const ABETE: [number, number, number] = [30, 58, 47];
@@ -276,6 +278,31 @@ export async function creaPdf(d: DatiReferto, fotogrammi: { img: string; w: numb
       testo(`${x.voce}: ${x.a} nella migliore, ${x.b} nella peggiore.`, 9.5);
     }
     testo('Riguarda nel video queste due curve: la differenza tra le due ti dice cosa ripetere e cosa correggere.', 8.5, { color: ROCCIA });
+  }
+
+  // --- la stagione dell'allievo (dallo storico sul telefono) ---
+  const st = d.stagione;
+  if (st) {
+    spazio(56);
+    titolo(`La tua stagione ${st.nome}`);
+    const diff = st.ultimo - st.primo;
+    const numeri: [string, string][] = [
+      [String(st.analisi), 'analisi'],
+      [String(st.giorni), st.giorni === 1 ? 'giorno sulla neve' : 'giorni sulla neve'],
+      [st.migliore ? String(st.migliore.score) : '–', st.migliore ? `migliore, ${new Date(st.migliore.data).toLocaleDateString('it-IT', { day: 'numeric', month: 'short' })}` : 'migliore'],
+      [diff > 0 ? `+${diff}` : String(diff), 'dalla prima analisi'],
+    ];
+    const cw4 = L / 4;
+    numeri.forEach(([n, et], k) => {
+      doc.setFont('helvetica', 'bold'); doc.setFontSize(18); doc.setTextColor(...(k === 3 && diff >= 3 ? ESITO.ok : ABETE));
+      doc.text(pulito(n), M + k * cw4, y + 8);
+      doc.setFont('helvetica', 'normal'); doc.setFontSize(8); doc.setTextColor(...ROCCIA);
+      doc.text(pulito(et), M + k * cw4, y + 13);
+    });
+    y += 18;
+    if (st.migliorati.length) testo(`Migliorati: ${st.migliorati.map((m) => `${m.voce} ${m.da} -> ${m.a}`).join(', ')}.`, 9.5);
+    if (st.focus.fatti) testo(`Focus riusciti: ${st.focus.riusciti} su ${st.focus.fatti}.`, 9.5);
+    y += 2;
   }
 
   // --- il maestro ---
