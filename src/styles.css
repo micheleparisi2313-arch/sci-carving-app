@@ -280,3 +280,13 @@ input[type=range] { accent-color: var(--larice); }
 .cf-forte td:last-child { color: #c2701c; }
 .stage canvas.disegno { cursor: crosshair; touch-action: none; }
 .disegno-nota { margin: 6px 2px 0; }
+
+/* un solo focus per la prossima discesa (come il "Focus skill" di Carv) */
+.focus { margin: 20px 0 8px; padding: 16px 16px 14px; border-radius: 16px; background: var(--card); border: 1px solid var(--line); border-left: 4px solid var(--larice); display: flex; flex-direction: column; gap: 6px; }
+.focus-eti { font: 600 11px/1.4 var(--mono); text-transform: uppercase; letter-spacing: .06em; color: var(--larice); }
+.focus-voce { font-family: var(--display); font-size: 1.45rem; font-weight: 600; color: var(--abete); line-height: 1.15; }
+.focus p { margin: 0; }
+.focus small { color: var(--roccia); }
+.focus-nota { font-style: italic; }
+.focus-prima { font-size: .9rem; padding-bottom: 10px; margin-bottom: 4px !important; border-bottom: 1px solid var(--line); }
+.focus-prima .su { color: var(--ok); font-weight: 600; } .focus-prima .giu { color: var(--bad); font-weight: 600; }

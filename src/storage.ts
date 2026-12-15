@@ -9,6 +9,7 @@ export type VoceStorico = {
   valido?: boolean;
   classifica?: number;     // migliori 5 curve di fila: vale per la classifica con gli amici
   punti: { voce: string; punti: number }[];
+  focus?: string;          // dal 15/12/2026: il criterio su cui lavorare nella discesa dopo
 };
 const KEY = 'storico-v1';
 

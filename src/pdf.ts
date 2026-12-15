@@ -157,10 +157,28 @@ export async function creaPdf(d: DatiReferto, fotogrammi: { img: string; w: numb
     y += 1;
   }
 
+  // --- un solo focus per la prossima discesa ---
+  const f = d.top[0];
+  if (f) {
+    y += 4;
+    const righe = doc.splitTextToSize(pulito(f.consiglio ?? ''), L - 14) as string[];
+    const hb = 22 + righe.length * 4.2 + (OBIETTIVI[f.voce] ? 5 : 0);
+    spazio(hb + 4);
+    doc.setFillColor(...CARTA); doc.roundedRect(M, y, L, hb, 3, 3, 'F');
+    doc.setFillColor(...LARICE); doc.rect(M, y, 1.6, hb, 'F');
+    doc.setFont('helvetica', 'bold'); doc.setFontSize(7.5); doc.setTextColor(...LARICE);
+    doc.text('IL TUO FOCUS PER LA PROSSIMA DISCESA', M + 7, y + 7);
+    doc.setFontSize(14); doc.setTextColor(...ABETE); doc.text(pulito(f.voce), M + 7, y + 14.5);
+    doc.setFont('helvetica', 'normal'); doc.setFontSize(9.5); doc.setTextColor(23, 32, 28);
+    doc.text(righe, M + 7, y + 20.5, { lineHeightFactor: 1.25 });
+    if (OBIETTIVI[f.voce]) { doc.setFontSize(7.8); doc.setTextColor(...ROCCIA); doc.text(pulito(`Obiettivo: ${OBIETTIVI[f.voce]}`), M + 7, y + hb - 3.5); }
+    y += hb + 2;
+  }
+
   // --- correzioni ---
-  if (d.top.length) {
-    titolo('Su cosa lavorare');
-    d.top.forEach((g, i) => {
+  if (d.top.length > 1) {
+    titolo('Poi lavora anche su');
+    d.top.slice(1).forEach((g, i) => {
       spazio(12);
       testo(`${i + 1}. ${g.voce} (${g.esito})`, 10.5, { bold: true });
       if (g.consiglio) testo(g.consiglio, 9.5, { x: M + 4, w: L - 4 });

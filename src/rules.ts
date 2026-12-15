@@ -406,6 +406,15 @@ export function differenzeCurve(a: Giudizio[], b: Giudizio[]): { voce: string; a
     .sort((x, y) => (Number.isNaN(y.diff) ? -1 : Math.abs(y.diff)) - (Number.isNaN(x.diff) ? -1 : Math.abs(x.diff)));
 }
 
+/** Il focus della volta scorsa (Carv: "un solo focus" per discesa): com'è andato oggi quel criterio. */
+export function esitoFocus(prima: { focus?: string; punti: { voce: string; punti: number }[] } | undefined,
+  ora: { voce: string; punti: number }[]): { voce: string; prima: number; ora: number; diff: number } | null {
+  if (!prima?.focus) return null;
+  const a = prima.punti.find((x) => x.voce === prima.focus)?.punti, b = ora.find((x) => x.voce === prima.focus)?.punti;
+  if (a === undefined || b === undefined || !Number.isFinite(a) || !Number.isFinite(b)) return null;
+  return { voce: prima.focus, prima: a, ora: b, diff: b - a };
+}
+
 /** Le 2-3 correzioni più importanti: prima i criteri del maestro, poi le voci peggiori. */
 export function priorita(curve: Giudizio[][], max = 3): Giudizio[] {
   const conta = new Map<string, { g: Giudizio; peso: number }>();
