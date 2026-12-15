@@ -31,6 +31,9 @@ export default function App() {
   }, []);
   const [livello, setLivello] = useState<Livello>(() => leggi('livello', ['avanzato', 'intermedio'], 'avanzato'));
   const [fase, setFase] = useState<Fase>('scelta');
+  // modalità Sole: contrasto massimo per leggere in pista col sole sulla neve
+  const [sole, setSole] = useState(() => leggi('sole', ['si', 'no'], 'no') === 'si');
+  useEffect(() => { document.documentElement.classList.toggle('sole', sole); scrivi('sole', sole ? 'si' : 'no'); }, [sole]);
   const [url, setUrl] = useState<string | null>(null);
   const [nome, setNome] = useState('');
   const [tap, setTap] = useState<{ x: number; y: number; t: number } | null>(null);
@@ -491,6 +494,9 @@ export default function App() {
         </label>
         <div className="link-riga">
           <a className="guide-link" href="#guida">Come filmare</a>
+          <button type="button" className={`sole-btn${sole ? ' on' : ''}`} aria-pressed={sole} onClick={() => setSole((x) => !x)}>
+            {sole ? 'Modalità Sole attiva' : 'Modalità Sole'}<small>{sole ? 'tocca per tornare normale' : 'per leggere in pista'}</small>
+          </button>
         </div>
         {errore && fase === 'scelta' && <p className="err">{errore}</p>}
       </section>

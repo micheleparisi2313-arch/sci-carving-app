@@ -301,3 +301,24 @@ input[type=range] { accent-color: var(--larice); }
 .stagione-numeri b.su { color: #8fd3a8; } .stagione-numeri b.giu { color: #f0a199; }
 .stagione-numeri small { font-size: .72rem; color: rgba(255,255,255,.72); line-height: 1.25; margin-top: 2px; }
 .stagione-riga { margin: 6px 0 0; font-size: .88rem; color: rgba(255,255,255,.9); }
+
+/* Modalità Sole: per leggere in pista. Al sole sulla neve le differenze tra toni chiari spariscono
+   (studio Graphics Interface 2026: con lo sfondo luminoso la soglia di distinzione dei colori chiari sale del 60%),
+   quindi: sfondo bianco, testo nero, accento più scuro, bordi netti, testo un po' più grande. */
+.sole-btn { width: auto; display: inline-flex; flex-direction: column; align-items: flex-end; gap: 0; padding: 8px 14px; border-radius: 12px;
+  background: transparent; color: var(--abete); border: 1.5px solid var(--line); box-shadow: none; font: 600 14px/1.2 var(--body); text-align: right; }
+.sole-btn small { font-weight: 400; font-size: 11px; color: var(--roccia); }
+.sole-btn.on { border-color: var(--text); }
+html.sole {
+  --neve: #ffffff; --carta: #ffffff; --abete: #000000; --roccia: #1f2421; --dolomia: #1f2421;
+  --larice: #8f4a00; --text: #000000; --ok: #12592f; --warn: #8f4a00; --bad: #8c1d12; --muted: #2c312e;
+  --soft: #eef0ef; --on-primary: #ffffff; --shadow: none;
+  --g1: #8c1d12; --g2: #9a3510; --g3: #8f4a00; --g4: #6b5300; --g5: #3f5a10; --g6: #12592f; --g7: #0a3f2b;
+  color-scheme: light;
+}
+html.sole body { font-size: 17px; }
+html.sole .card { border: 2px solid #000; }
+html.sole .sub, html.sole .note, html.sole small { color: #1f2421; }
+html.sole button:not(.sole-btn):not(.cf-lato):not(.turn):not(.scelta button) { outline: 2px solid #000; outline-offset: -2px; }
+html.sole .scelta button { outline: none; }
+html.sole .scelta button.on { background: #000; color: #fff; }
