@@ -28,7 +28,7 @@ Regola d'oro: la correttezza tecnica dello sci viene prima della grafica. Niente
 10. **Confronto con una curva di riferimento** (Livello 7) affiancato o sovrapposto. (Fatto 15/12 il confronto tra due curve dello stesso video.)
 11. **Commento vocale di Michele** sul video scaricato (registrato dal telefono) per le correzioni a pagamento, come OnForm/Givego.
 12. **Strumenti di disegno** sul fermo immagine: fatte le linee con l'angolo (15/12); mancano cerchi e frecce.
-13. **Interfaccia da pista**: fatta la modalità Sole (15/12). Prossimo: referto letto ad alta voce (sintesi vocale del telefono).
+13. **Interfaccia da pista**: fatta la modalità Sole (15/12). Fatto anche il referto letto ad alta voce (15/12).
 14. **Alleggerire ancora**: immagini in WebP (i caratteri: valutati il 15/12, non serve).
 15. **Distanza tra le gambe / base d'appoggio** come misura (solo se affidabile da davanti).
 16. **Flessione di caviglia, ginocchio e anca** per fase di curva, mostrata come stima con margine d'errore.
@@ -113,6 +113,10 @@ Regola d'oro: la correttezza tecnica dello sci viene prima della grafica. Niente
 ### Giro automatico – 15/12/2026 13:52 (con ricerca avanzata)
 - **Modalità Sole** (pulsante sotto "Scegli o registra un video", si ricorda la scelta): sfondo bianco, testo nero, accento larice più scuro (#8f4a00), bordi neri sulle schede e sui pulsanti, testo secondario quasi nero, caratteri un po' più grandi. Funziona anche se il telefono è in modalità scura. Per leggere il referto in pista, al sole sulla neve.
 - Risultato: L7 143 (una volta 141 in un giro più lento: variazione di ±2 tra esecuzioni, già vista), IMG_3126 145, IMG_5305 139; zero errori in console; 37 test passati.
+
+### Giro automatico – 15/12/2026 15:52 (senza ricerca: tocca al prossimo giro)
+- **Ascolta il referto** (src/voce.ts): pulsante sotto il punteggio; il telefono legge in italiano Carving Score e fascia, l'esito del focus della volta scorsa, i punti di forza e il focus per la prossima discesa con il consiglio di Michele. Usa la sintesi vocale del telefono: gratis, senza rete, niente servizi esterni. Frasi lette una alla volta (su iPhone i testi lunghi si troncano); "Ferma" interrompe. Idea dalla ricerca delle 13:52 (Nivo AI legge il referto, guida a voce per l'aperto).
+- Risultato: L7 143, IMG_3126 145, IMG_5305 139; zero errori in console; 38 test passati. Voce provata nel banco con una sintesi finta (Chromium nel cloud non ha voci): 5 frasi in it-IT, pulsante torna a "Ascolta" alla fine. Da sentire su iPhone vero.
 
 ## 4. Ricerche fatte
 

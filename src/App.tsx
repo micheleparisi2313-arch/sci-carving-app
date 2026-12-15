@@ -10,6 +10,7 @@ import { trovaCurve } from './turns';
 import { creaCamera } from './zoom';
 import { CURVE_CLASSIFICA, CURVE_MINIME, carvingScore, giudizio7, punteggioClassifica, punteggioCurva, giudicaCurva, giudicaRitmo, priorita, puntiDiForza, OBIETTIVI, curveDaConfrontare, differenzeCurve, esitoFocus, punteggi, riconosciArco, scalaCarv, simmetria, type Curva, type Esito, type Giudizio, type Livello } from './rules';
 import { affidabilita } from './affidabilita';
+import { parla, testoReferto, voceDisponibile } from './voce';
 import { caricaStorico, salvaNelloStorico, type VoceStorico } from './storage';
 import { fotogrammaAnnotato, condividi, creaClip } from './share';
 import { Progressi, RiepilogoStagione } from './Progressi';
@@ -77,6 +78,10 @@ export default function App() {
   // confronto affiancato tra due curve (di default la migliore e la peggiore)
   // disegno sul fermo immagine (linee con l'angolo), per le correzioni di Michele
   const [disegna, setDisegna] = useState(false);
+  // referto letto ad alta voce
+  const [inAscolto, setInAscolto] = useState(false);
+  const fermaVoce = useRef<(() => void) | null>(null);
+  useEffect(() => () => fermaVoce.current?.(), []);
   const [nLinee, setNLinee] = useState(0);
   const tratti = useRef<Tratti>({ t: -1, linee: [] });
   const inversa = useRef<((sx: number, sy: number) => Punto) | null>(null);
@@ -634,6 +639,17 @@ export default function App() {
                     </p>
                   )}
                   <Record storico={storico} punti={referto.score.punti} />
+                  {voceDisponibile() && (
+                    <button type="button" className={`ascolta${inAscolto ? ' on' : ''}`} aria-pressed={inAscolto} onClick={() => {
+                      if (inAscolto) { fermaVoce.current?.(); return; }
+                      setInAscolto(true);
+                      fermaVoce.current = parla(testoReferto({
+                        score: referto.score.punti, fascia: referto.score.fascia, curve: referto.curve.length, valido: referto.score.valido,
+                        forza: puntiDiForza(referto.punti), focus: referto.top[0] ?? null,
+                        focusPrima: esitoFocus(precedente ?? undefined, referto.punti),
+                      }), () => { setInAscolto(false); fermaVoce.current = null; });
+                    }}>{inAscolto ? '■ Ferma' : '▶ Ascolta il referto'}</button>
+                  )}
                 </div>
               </div>
               <div className="rank">

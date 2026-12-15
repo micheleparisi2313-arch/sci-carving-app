@@ -322,3 +322,8 @@ html.sole .sub, html.sole .note, html.sole small { color: #1f2421; }
 html.sole button:not(.sole-btn):not(.cf-lato):not(.turn):not(.scelta button) { outline: 2px solid #000; outline-offset: -2px; }
 html.sole .scelta button { outline: none; }
 html.sole .scelta button.on { background: #000; color: #fff; }
+
+/* referto letto ad alta voce */
+.ascolta { width: auto; margin-top: 10px; padding: 9px 16px; border-radius: 999px; font: 600 14px/1.2 var(--body);
+  background: transparent; color: var(--abete); border: 1.5px solid var(--abete); box-shadow: none; }
+.ascolta.on { background: var(--abete); color: var(--carta); }
