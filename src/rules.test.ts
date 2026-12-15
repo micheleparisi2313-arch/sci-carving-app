@@ -224,3 +224,13 @@ describe('linee di correzione', () => {
     expect(angoloLinea({ a: { x: 0, y: 0 }, b: { x: 0, y: -5 } })).toBe(90);
   });
 });
+
+import { esitoFocus } from './rules';
+describe('focus della volta scorsa', () => {
+  it('dice com\'è andato oggi il criterio su cui si lavorava', () => {
+    const prima = { focus: 'Spalle in bolla', punti: [{ voce: 'Spalle in bolla', punti: 60 }] };
+    expect(esitoFocus(prima, [{ voce: 'Spalle in bolla', punti: 72 }])).toEqual({ voce: 'Spalle in bolla', prima: 60, ora: 72, diff: 12 });
+    expect(esitoFocus({ punti: [] }, [{ voce: 'Spalle in bolla', punti: 72 }])).toBeNull();
+    expect(esitoFocus(prima, [{ voce: 'Spalle in bolla', punti: NaN }])).toBeNull();
+  });
+});

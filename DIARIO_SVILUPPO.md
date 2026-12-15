@@ -35,6 +35,7 @@ Regola d'oro: la correttezza tecnica dello sci viene prima della grafica. Niente
 17. **Confronto tra due video** dello stesso allievo (prima/dopo).
 18. **Valutare RTMPose / RTMW3D** (via onnxruntime-web, rtmlib-ts) come alternativa a MediaPipe per sciatori piccoli o lontani.
 20. **Ricerca dello sciatore al primo tocco lenta** (una volta su 4 nel cloud > 30 s): ora il modello parte già al tocco su "Scegli"; verificare.
+22. **Riepilogo di stagione** dallo storico (come Carv e Ski Lab): miglior punteggio, criteri migliorati, focus fatti.
 21. **Analisi più veloce**: misurare su iPhone; nel cloud 50-90 s per 10-20 s di video.
 
 ## 3. Registro dei cicli
@@ -93,6 +94,10 @@ Regola d'oro: la correttezza tecnica dello sci viene prima della grafica. Niente
 - Valutata la riduzione dei caratteri: 10 file per 170 KB, il browser scarica solo quelli usati e restano in cache offline → non vale la pena toccarli.
 - Risultato: L7 143, IMG_3126 144, IMG_5305 134; zero errori in console; 33 test passati.
 
+### Giro automatico – 15/12/2026 05:52 (con ricerca avanzata)
+- **Il tuo focus per la prossima discesa**: in cima alle correzioni un solo criterio da allenare (consiglio + obiettivo), come il "Focus skill" unico di Carv e il "un consiglio per la prossima discesa" di Skiing AI. Lo storico ricorda il focus; all'analisi dopo compare "Focus della volta scorsa: X, da A a B (+d, stai migliorando / stabile / insisti ancora)". Le altre correzioni restano sotto "Poi lavora anche su". Anche nel PDF, riquadro col bordo larice.
+- Risultato: L7 143, IMG_3126 144, IMG_5305 134; zero errori in console; 34 test passati. Provato con uno storico finto (focus Posizione di base 60 → 68).
+
 ## 4. Ricerche fatte
 
 - 14/12 Carv 25/26: percorso di coaching per "Skills" invece che per sole metriche ([blog Carv](https://getcarv.com/blog/skills-carvs-new-coaching-pathway-2), [novità 25/26](https://getcarv.com/whats-new), [changelog](https://carv.featurebase.app/changelog)). Idea: legare ogni criterio a un esercizio e a un obiettivo della settimana.
@@ -115,6 +120,11 @@ Regola d'oro: la correttezza tecnica dello sci viene prima della grafica. Niente
   - Carv sulla simmetria delle curve ([blog](https://getcarv.com/blog/turn-symmetry)): quasi tutti hanno un lato più debole; gli utenti chiedono di **sovrapporre la curva a destra e a sinistra** e di confrontarle con quelle tipiche ([richieste Carv](https://carv.featurebase.app/)). → Fatto il confronto affiancato tra due curve; prossimo passo: confronto con la curva del Livello 7 (solo se Michele autorizza l'uso del video).
   - Poser, SkiCoach e Turn Lab offrono già il confronto tra curve: è diventato uno standard, non un extra.
   - Posa 3D nel browser: nuovi lavori 2025-2026 ([arXiv 2512.06783](https://arxiv.org/abs/2512.06783), [arXiv 2603.24733](https://arxiv.org/abs/2603.24733), [arXiv 2507.16850](https://arxiv.org/abs/2507.16850)) e RTMW3D; nessuno ancora pronto e più leggero di MediaPipe (BlazePose GHUM) per il telefono. Resta valida la scelta attuale; da rivalutare per "Spalle alle punte", che è la misura più sensibile all'angolo di ripresa.
+
+- 15/12 05:52 ricerca avanzata (nuove app, Carv):
+  - **Ski Lab** ([sito](https://www.ski-lab.club/)) dei fratelli Ortega, allenatori di Coppa del Mondo: club online per adulti da dicembre 2026, max 100 posti. Correzione video settimanale fotogramma per fotogramma, algoritmo che misura gli angoli ("Technical IQ"), chiamata 1:1 al mese, **WhatsApp diretto con l'allenatore**, 70+ esercizi, report di fine stagione; corsi 47-97 €, pass stagionale 627 €. → È il modello di business più vicino a quello di Michele: conferma che correzione personale + misura automatica + esercizi si vendono. Idee: report di fine stagione, libreria di esercizi (servono i testi di Michele).
+  - **Skiing AI** ([sito](https://www.skiingai.app/)): punteggio su 100 da un video e **un solo consiglio** per la discesa dopo. **Nivo AI** ([App Store](https://apps.apple.com/us/app/nivo-ai/id6756864896)): analisi video a pacchetti (3 analisi 5,99 $) o abbonamento 89,99 $/anno, lettura ad alta voce del referto. **EDGIN** e **SkiCoach AI** ([App Store](https://apps.apple.com/us/app/skicoach-ai-ski-tracker/id6760098194)) in crescita.
+  - **Carv** ([changelog](https://carv.featurebase.app/changelog)): nel 2026 il cassetto del coaching mostra **un solo "Focus skill"** in ogni modalità; "Day Highlights" con il miglior Ski:IQ per tecnica; riepilogo di stagione. → Fatto il focus unico. Da fare: riepilogo di stagione dallo storico.
 
 ## 5. Domande per Michele
 

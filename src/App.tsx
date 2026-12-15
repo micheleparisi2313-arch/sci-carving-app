@@ -8,7 +8,7 @@ import { creaPdf, fotogrammiApice, scarica } from './pdf';
 import type { P2 } from './metrics';
 import { trovaCurve } from './turns';
 import { creaCamera } from './zoom';
-import { CURVE_CLASSIFICA, CURVE_MINIME, carvingScore, giudizio7, punteggioClassifica, punteggioCurva, giudicaCurva, giudicaRitmo, priorita, puntiDiForza, OBIETTIVI, curveDaConfrontare, differenzeCurve, punteggi, riconosciArco, scalaCarv, simmetria, type Curva, type Esito, type Giudizio, type Livello } from './rules';
+import { CURVE_CLASSIFICA, CURVE_MINIME, carvingScore, giudizio7, punteggioClassifica, punteggioCurva, giudicaCurva, giudicaRitmo, priorita, puntiDiForza, OBIETTIVI, curveDaConfrontare, differenzeCurve, esitoFocus, punteggi, riconosciArco, scalaCarv, simmetria, type Curva, type Esito, type Giudizio, type Livello } from './rules';
 import { affidabilita } from './affidabilita';
 import { caricaStorico, salvaNelloStorico, type VoceStorico } from './storage';
 import { fotogrammaAnnotato, condividi, creaClip } from './share';
@@ -56,6 +56,8 @@ export default function App() {
   const toccoRef = useRef(0);
   const tentativoRef = useRef(0);
   const [storico, setStorico] = useState<VoceStorico[]>(caricaStorico);
+  // l'analisi precedente, per dire com'è andato il focus della volta scorsa
+  const [precedente, setPrecedente] = useState<VoceStorico | null>(null);
   // download: referto PDF e video analizzato, creati sul telefono
   const [scarico, setScarico] = useState<{ cosa: 'pdf' | 'video' | null; p: number; msg?: string }>({ cosa: null, p: 0 });
   const videoRef = useRef<HTMLVideoElement>(null);
@@ -377,7 +379,8 @@ export default function App() {
       const p = punteggi(gs);
       const sc = carvingScore(p, curve.length);
       const cl = punteggioClassifica(gs.map(punteggioCurva));
-      if (curve.length && Number.isFinite(sc.punti)) setStorico(salvaNelloStorico({ data: new Date().toISOString(), nome, curve: curve.length, score: sc.punti, scala: 'carv', valido: sc.valido, classifica: cl ?? undefined, punti: p }));
+      setPrecedente(caricaStorico()[0] ?? null);
+      if (curve.length && Number.isFinite(sc.punti)) setStorico(salvaNelloStorico({ data: new Date().toISOString(), nome, curve: curve.length, score: sc.punti, scala: 'carv', valido: sc.valido, classifica: cl ?? undefined, punti: p, focus: priorita(gs)[0]?.voce }));
       setTimeout(() => refertoRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' }), 150);
     } catch (err) {
       // fotogrammi neri: il browser mostra il video ma non lo lascia leggere (succede con l'HDR dell'iPhone).
@@ -642,10 +645,35 @@ export default function App() {
                   <ul className="forza">{puntiDiForza(referto.punti).map((f) => <li key={f.voce}><b>{f.voce}</b><span>{giudizio7(f.punti)} · {f.punti}</span></li>)}</ul>
                 </>
               )}
-              {referto.top.length > 0 && (
+              {(() => {
+                const fatto = esitoFocus(precedente ?? undefined, referto.punti);
+                const f = referto.top[0];
+                if (!fatto && !f) return null;
+                return (
+                  <div className="focus">
+                    {fatto && (
+                      <p className="focus-prima">Focus della volta scorsa: <b>{fatto.voce}</b>, da {fatto.prima} a {fatto.ora}{' '}
+                        <span className={fatto.diff >= 3 ? 'su' : fatto.diff <= -3 ? 'giu' : ''}>
+                          {fatto.diff >= 3 ? `(+${fatto.diff}, stai migliorando)` : fatto.diff <= -3 ? `(${fatto.diff}, insisti ancora)` : '(stabile)'}
+                        </span>
+                      </p>
+                    )}
+                    {f && (
+                      <>
+                        <span className="focus-eti">Il tuo focus per la prossima discesa</span>
+                        <b className="focus-voce">{f.voce}</b>
+                        <p>{f.consiglio}</p>
+                        {OBIETTIVI[f.voce] && <small>Obiettivo: {OBIETTIVI[f.voce]}</small>}
+                        <small className="focus-nota">Pensa solo a questo: una cosa alla volta si fissa meglio. La prossima analisi ti dirà se è migliorato.</small>
+                      </>
+                    )}
+                  </div>
+                );
+              })()}
+              {referto.top.length > 1 && (
                 <>
-                  <h3>Su cosa lavorare</h3>
-                  <ol className="tips">{referto.top.map((g) => <li key={g.voce}><b>{g.voce}</b>{g.consiglio}</li>)}</ol>
+                  <h3>Poi lavora anche su</h3>
+                  <ol className="tips">{referto.top.slice(1).map((g) => <li key={g.voce}><b>{g.voce}</b>{g.consiglio}</li>)}</ol>
                 </>
               )}
 
