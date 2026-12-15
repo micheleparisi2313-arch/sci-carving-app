@@ -102,6 +102,10 @@ Regola d'oro: la correttezza tecnica dello sci viene prima della grafica. Niente
 - **La tua stagione** (src/stagione.ts) in cima a "I tuoi progressi": analisi e giorni sulla neve della stagione (dal 1° ottobre), Carving Score migliore con la data, differenza dalla prima analisi, criteri più migliorati (dal primo all'ultimo valore, almeno +3) e "focus riusciti" (focus saliti di almeno 3 punti all'analisi dopo). Compare dalla seconda analisi della stagione. Come il riepilogo di stagione di Carv e il report di fine stagione di Ski Lab.
 - Risultato: L7 143, IMG_3126 144, IMG_5305 134; zero errori in console; 36 test passati.
 
+### Giro automatico – 15/12/2026 09:52 (con ricerca avanzata)
+- **Misure all'apice più stabili** (src/turns.ts, apicePulito): "Spalle in bolla", "Angolo di spigolo" e "Angolazione" leggevano un solo fotogramma all'apice; ora la mediana dei 5 fotogrammi misurati attorno all'apice (±0,13 s). Una lettura storta del modello non cambia più il voto. Effetto: L7 143 (uguale), IMG_3126 145 (+1), IMG_5305 139 (+5: l'angolazione all'apice era sottostimata da singole letture, 64 → 71; spalle in bolla 65 → 71). Resta sotto il Livello 7, ma la distanza cala: **da tenere d'occhio con Michele** se gli sembra troppo generoso.
+- Risultato: zero errori in console; 37 test passati.
+
 ## 4. Ricerche fatte
 
 - 14/12 Carv 25/26: percorso di coaching per "Skills" invece che per sole metriche ([blog Carv](https://getcarv.com/blog/skills-carvs-new-coaching-pathway-2), [novità 25/26](https://getcarv.com/whats-new), [changelog](https://carv.featurebase.app/changelog)). Idea: legare ogni criterio a un esercizio e a un obiettivo della settimana.
@@ -129,6 +133,11 @@ Regola d'oro: la correttezza tecnica dello sci viene prima della grafica. Niente
   - **Ski Lab** ([sito](https://www.ski-lab.club/)) dei fratelli Ortega, allenatori di Coppa del Mondo: club online per adulti da dicembre 2026, max 100 posti. Correzione video settimanale fotogramma per fotogramma, algoritmo che misura gli angoli ("Technical IQ"), chiamata 1:1 al mese, **WhatsApp diretto con l'allenatore**, 70+ esercizi, report di fine stagione; corsi 47-97 €, pass stagionale 627 €. → È il modello di business più vicino a quello di Michele: conferma che correzione personale + misura automatica + esercizi si vendono. Idee: report di fine stagione, libreria di esercizi (servono i testi di Michele).
   - **Skiing AI** ([sito](https://www.skiingai.app/)): punteggio su 100 da un video e **un solo consiglio** per la discesa dopo. **Nivo AI** ([App Store](https://apps.apple.com/us/app/nivo-ai/id6756864896)): analisi video a pacchetti (3 analisi 5,99 $) o abbonamento 89,99 $/anno, lettura ad alta voce del referto. **EDGIN** e **SkiCoach AI** ([App Store](https://apps.apple.com/us/app/skicoach-ai-ski-tracker/id6760098194)) in crescita.
   - **Carv** ([changelog](https://carv.featurebase.app/changelog)): nel 2026 il cassetto del coaching mostra **un solo "Focus skill"** in ogni modalità; "Day Highlights" con il miglior Ski:IQ per tecnica; riepilogo di stagione. → Fatto il focus unico. Da fare: riepilogo di stagione dallo storico.
+
+- 15/12 09:52 ricerca avanzata (precisione della posa):
+  - Studio sulla posa 3D da una sola telecamera ([The SAI 2026](https://thesai.org/Downloads/Volume17No10/Paper_65-Accuracy_and_Reliability_of_Monocular_3D_Pose.pdf)): il 3D di BlazePose (MediaPipe) da solo sbaglia in media 12 cm per articolazione, contro 3 cm con un modello temporale addestrato; l'errore fotogramma per fotogramma cresce del 234% con poco rumore 2D, mentre l'errore medio quasi non cambia → **mai giudicare su un solo fotogramma**, usare mediane/filtri nel tempo. Applicato all'apice.
+  - Studio storico sullo sci ([ResearchGate](https://www.researchgate.net/publication/336307190_Are_Existing_Monocular_Computer_Vision-Based_3D_Motion_Capture_Approaches_Ready_for_Deployment_A_Methodological_Study_on_the_Example_of_Alpine_Skiing)) e rassegna 2026 sui sistemi da smartphone ([PMC](https://pmc.ncbi.nlm.nih.gov/articles/PMC13807752)): il 3D da una telecamera non è ancora affidabile per misure fini → conferma di mostrare "stima" su Spalle alle punte e bacino.
+  - Filtro One Euro per togliere il tremolio dello scheletro ([mediapipe-pose-smooth](https://www.npmjs.com/package/mediapipe-pose-smooth), [discussione MediaPipe](https://groups.google.com/g/mediapipe/c/3Xkewnq4_gU)): utile per lo scheletro disegnato nel video; da provare in un prossimo giro (solo grafica, non i voti).
 
 ## 5. Domande per Michele
 
