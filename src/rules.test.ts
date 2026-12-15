@@ -264,3 +264,15 @@ describe("apice pulito", () => {
     expect(a.vista).toBe('misto');
   });
 });
+
+import { testoReferto } from './voce';
+describe('referto a voce', () => {
+  it('dice punteggio, focus e punti di forza in frasi intere', () => {
+    const f = testoReferto({ score: 143, fascia: 'Esperto', curve: 7, valido: true, forza: [{ voce: 'Angolazione' }],
+      focus: { voce: 'Posizione di base', consiglio: 'Gambe sempre flesse.' }, focusPrima: { voce: 'Posizione di base', prima: 60, ora: 68, diff: 8 } });
+    expect(f[0]).toBe('Carving Score 143: esperto, su 7 curve.');
+    expect(f.join(' ')).toContain('salito da 60 a 68');
+    expect(f.at(-2)).toBe('Il tuo focus per la prossima discesa: Posizione di base.');
+    expect(f.at(-1)).toBe('Gambe sempre flesse.');
+  });
+});
