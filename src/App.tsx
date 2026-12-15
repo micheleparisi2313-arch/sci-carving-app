@@ -8,7 +8,7 @@ import { creaPdf, fotogrammiApice, scarica } from './pdf';
 import type { P2 } from './metrics';
 import { trovaCurve } from './turns';
 import { creaCamera } from './zoom';
-import { CURVE_CLASSIFICA, CURVE_MINIME, carvingScore, giudizio7, punteggioClassifica, punteggioCurva, giudicaCurva, giudicaRitmo, priorita, puntiDiForza, OBIETTIVI, punteggi, riconosciArco, scalaCarv, simmetria, type Curva, type Esito, type Giudizio, type Livello } from './rules';
+import { CURVE_CLASSIFICA, CURVE_MINIME, carvingScore, giudizio7, punteggioClassifica, punteggioCurva, giudicaCurva, giudicaRitmo, priorita, puntiDiForza, OBIETTIVI, curveDaConfrontare, differenzeCurve, punteggi, riconosciArco, scalaCarv, simmetria, type Curva, type Esito, type Giudizio, type Livello } from './rules';
 import { affidabilita } from './affidabilita';
 import { caricaStorico, salvaNelloStorico, type VoceStorico } from './storage';
 import { fotogrammaAnnotato, condividi, creaClip } from './share';
@@ -69,6 +69,10 @@ export default function App() {
   // zoom automatico sullo sciatore nel lettore del referto (si può spegnere)
   const [zoom, setZoom] = useState(true);
   const [lettore, setLettore] = useState({ ora: 0, inPlay: false, vel: 1, ripeti: false });
+  // confronto affiancato tra due curve (di default la migliore e la peggiore)
+  const [confronto, setConfronto] = useState<[number, number] | null>(null);
+  const [fotoConfronto, setFotoConfronto] = useState<{ chiave: string; img: string[] } | null>(null);
+  const [caricoConfronto, setCaricoConfronto] = useState(false);
   const camera = useMemo(() => {
     const v = videoRef.current;
     return analisi && v?.videoWidth ? creaCamera(analisi, v.videoWidth, v.videoHeight) : null;
@@ -257,6 +261,17 @@ export default function App() {
     }
   }
 
+  /** Fotogrammi all'apice delle due curve confrontate, ingranditi sullo sciatore. */
+  async function mostraConfronto(sel: [number, number]) {
+    const v = videoRef.current;
+    if (!v || !analisi || !referto || caricoConfronto) return;
+    setCaricoConfronto(true);
+    try {
+      const f = await fotogrammiApice(v, analisi, sel.map((i) => referto.curve[i].apice), 480);
+      setFotoConfronto({ chiave: sel.join('-'), img: f.map((x) => x.img) });
+    } finally { setCaricoConfronto(false); }
+  }
+
   /** Avanti o indietro di un fotogramma (1/30 s), col video fermo: per guardare un momento preciso della curva. */
   function passo1(dir: 1 | -1) {
     const v = videoRef.current; if (!v) return;
@@ -318,7 +333,7 @@ export default function App() {
     try {
       posaLive.current = null;
       const a = await analizza(videoRef.current, tap, setProgress, { file: sorgenteRef.current, annulla: ctrl.signal, onPosa: (pts, t) => { if (Math.abs((videoRef.current?.currentTime ?? -1) - t) < 0.02) posaLive.current = { pts, t }; } });
-      setAnalisi(a); setFase('referto');
+      setAnalisi(a); setFase('referto'); setConfronto(null); setFotoConfronto(null);
       if (location.search.includes('debug')) (window as unknown as { __analisi: unknown }).__analisi = a; // banco di prova
       videoRef.current.currentTime = tap.t;
       const curve = trovaCurve(a.campioni);
@@ -633,6 +648,56 @@ export default function App() {
                   </button>
                 ))}
               </div>
+              {(() => {
+                const base = curveDaConfrontare(referto.perCurva);
+                if (!base) return null;
+                const sel = confronto && confronto.every((i) => i < referto.curve.length) ? confronto : base;
+                const [a, b] = sel;
+                const diff = differenzeCurve(referto.giudizi[a], referto.giudizi[b]);
+                const grande = diff.find((d) => Number.isFinite(d.diff) && Math.abs(d.diff) >= 10);
+                const foto = fotoConfronto?.chiave === sel.join('-') ? fotoConfronto.img : null;
+                const scegli = (k: 0 | 1, i: number) => { const n: [number, number] = [...sel]; n[k] = i; setConfronto(n); };
+                return (
+                  <div className="confronto">
+                    <h3>Confronta due curve</h3>
+                    <p className="sub">Di partenza la tua curva migliore e la peggiore: guarda cosa cambia tra le due. Puoi scegliere altre curve.</p>
+                    <div className="cf-scelte">
+                      {([0, 1] as const).map((k) => (
+                        <label key={k}>
+                          <span>{k === 0 ? 'Curva A' : 'Curva B'}</span>
+                          <select value={sel[k]} onChange={(e) => scegli(k, Number(e.target.value))}>
+                            {referto.curve.map((c, i) => <option key={i} value={i}>Curva {i + 1} a {c.lato} · {scalaCarv(referto.perCurva[i])}</option>)}
+                          </select>
+                        </label>
+                      ))}
+                    </div>
+                    <div className="cf-foto">
+                      {sel.map((i, k) => (
+                        <button key={k} className="cf-lato" onClick={() => vaiA(referto.curve[i].apice)}>
+                          {foto ? <img src={foto[k]} alt={`Curva ${i + 1} all'apice, con lo scheletro`} /> : <span className="cf-vuota">Curva {i + 1}</span>}
+                          <span className="cf-dida"><b>{k === 0 ? 'A' : 'B'} · Curva {i + 1}</b> a {referto.curve[i].lato} · {giudizio7(referto.perCurva[i])} <b>{scalaCarv(referto.perCurva[i])}</b></span>
+                        </button>
+                      ))}
+                    </div>
+                    {!foto && <button className="cf-mostra" disabled={caricoConfronto} onClick={() => mostraConfronto(sel)}>{caricoConfronto ? 'Preparo i fotogrammi…' : 'Mostra i fotogrammi affiancati'}</button>}
+                    {referto.curve[a].lato !== referto.curve[b].lato && <p className="sub">Una curva a destra e una a sinistra: utile per vedere il lato più debole.</p>}
+                    <table className="cf-tab">
+                      <thead><tr><th>Criterio</th><th>A</th><th>B</th><th>A−B</th></tr></thead>
+                      <tbody>
+                        {diff.map((d) => (
+                          <tr key={d.voce} className={Number.isFinite(d.diff) && Math.abs(d.diff) >= 10 ? 'cf-forte' : ''}>
+                            <td>{d.voce}</td><td>{Number.isNaN(d.a) ? '–' : d.a}</td><td>{Number.isNaN(d.b) ? '–' : d.b}</td>
+                            <td>{Number.isFinite(d.diff) ? (d.diff > 0 ? `+${d.diff}` : d.diff) : '–'}</td>
+                          </tr>
+                        ))}
+                      </tbody>
+                    </table>
+                    <p className="note">{grande
+                      ? <>La differenza più grande è <b>{grande.voce}</b> ({grande.a} contro {grande.b}). Rivedi le due curve nel video su questo punto.</>
+                      : 'Le due curve sono simili su tutti i criteri (differenze sotto i 10 punti).'}</p>
+                  </div>
+                );
+              })()}
               <p className="note">Prototipo: le misure sono stime dal video e dipendono dall'angolo di ripresa. Valutazione rigida: le soglie sono tarate dal maestro sul livello 7.</p>
             </>
           )}

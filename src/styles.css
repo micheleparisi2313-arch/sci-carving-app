@@ -260,3 +260,21 @@ input[type=range] { accent-color: var(--larice); }
 
 /* Obiettivo di ogni criterio, sotto la barra */
 .obiettivo { grid-column: 1 / -1; margin-top: -6px; font-size: 12.5px; line-height: 1.35; color: var(--muted); }
+
+/* confronto affiancato tra due curve */
+.confronto { margin-top: 22px; }
+.cf-scelte { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin: 8px 0 10px; }
+.cf-scelte label { display: flex; flex-direction: column; gap: 4px; font-size: .8rem; color: var(--roccia, #5b625e); }
+.cf-scelte select { min-height: 44px; font: inherit; font-size: .85rem; border-radius: 10px; border: 1px solid #d5dcd8; padding: 0 8px; background: #fff; color: #17201c; }
+.cf-foto { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.cf-lato { display: flex; flex-direction: column; gap: 6px; padding: 0; border: 0; background: none; text-align: left; cursor: pointer; color: inherit; font: inherit; }
+.cf-lato img, .cf-vuota { width: 100%; aspect-ratio: 3 / 4; border-radius: 12px; object-fit: cover; background: #0b0f0d; }
+.cf-vuota { display: grid; place-items: center; color: #9aa59f; font-size: .9rem; }
+.cf-dida { font-size: .8rem; line-height: 1.35; }
+.cf-mostra { margin-top: 10px; width: 100%; min-height: 44px; }
+.cf-tab { display: table; width: 100%; border-collapse: collapse; margin-top: 12px; font-size: .85rem; font-variant-numeric: tabular-nums; }
+.cf-tab th, .cf-tab td { padding: 7px 6px; border-bottom: 1px solid var(--line); text-align: right; }
+.cf-tab th:first-child, .cf-tab td:first-child { text-align: left; font-family: inherit; white-space: normal; }
+.cf-tab th { font-weight: 600; font-size: .75rem; color: #5b625e; }
+.cf-forte td { font-weight: 700; }
+.cf-forte td:last-child { color: #c2701c; }
