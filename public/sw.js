@@ -13,6 +13,7 @@ self.addEventListener('activate', (e) => {
   })());
 });
 
+const PAGINA = () => new URL('./', self.registration.scope).href;
 const STABILI = /\/(assets|wasm|models|brand|ffmpeg)\//;
 
 self.addEventListener('fetch', (e) => {
@@ -24,10 +25,11 @@ self.addEventListener('fetch', (e) => {
     e.respondWith((async () => {
       try {
         const r = await fetch(req);
-        if (r.ok) (await caches.open(VERSIONE)).put(req, r.clone());
+        // una sola copia della pagina, senza i parametri (?sfida=…): la cache non cresce a ogni link di sfida
+        if (r.ok) (await caches.open(VERSIONE)).put(PAGINA(), r.clone());
         return r;
       } catch {
-        return (await caches.match(req)) || (await caches.match(new URL('./', self.registration.scope).href)) || Response.error();
+        return (await caches.match(PAGINA())) || (await caches.match(req, { ignoreSearch: true })) || Response.error();
       }
     })());
     return;

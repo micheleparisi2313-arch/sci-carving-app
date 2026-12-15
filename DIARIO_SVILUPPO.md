@@ -122,6 +122,12 @@ Regola d'oro: la correttezza tecnica dello sci viene prima della grafica. Niente
 - **Sfida un amico** (src/sfida.ts): con almeno 5 curve di fila (regola di Michele per la classifica) il referto offre "Sfida un amico": nome facoltativo, poi il link parte col foglio di condivisione (WhatsApp) o viene copiato. Il link porta solo nome pulito (max 20 lettere) e punteggio della classifica (`?sfida=144&da=Giulia`): niente video, niente account, niente server, zero costi. Chi apre il link vede "Giulia ti sfida con 144"; dopo la sua analisi il referto dice "Hai vinto di 2" o "Ti mancano 6 punti" e propone "Rilancia la sfida". Primo passo verso i duelli 1v1 del piano anti-Carv, senza login (regola: niente login senza chiedere).
 - Risultato: L7 143, IMG_3126 145, IMG_5305 139; zero errori in console; 41 test passati. Provato il giro completo: link ricevuto → banner → analisi → esito → nuovo link negli appunti.
 
+### Giro automatico – 15/12/2026 19:52 (senza ricerca: tocca al prossimo giro)
+- **Controllo qualità delle novità di oggi**, senza rete: primo uso online, poi rete staccata e apertura di un link di sfida → banner della sfida e analisi completa (IMG_3126 = 145, come online).
+- **Corretto**: il service worker salvava una copia della pagina per ogni link diverso (`?sfida=…`); ora ne tiene una sola e senza rete la usa per qualsiasi link. **Corretto**: senza rete mancava un peso del carattere Besley (600, usato da focus e sfida) se prima non era mai stato mostrato; ora dopo 4 s dall'apertura si preparano tutti i 10 caratteri del referto.
+- Peso dell'app: JS principale 324 kB (107 kB compresso), CSS 24 kB: invariato nell'ordine di grandezza nonostante le 8 novità del giorno (MediaPipe, PDF e conversione si caricano solo quando servono).
+- Risultato: L7 143, IMG_3126 145, IMG_5305 139; zero errori in console; 41 test passati.
+
 ## 4. Ricerche fatte
 
 - 14/12 Carv 25/26: percorso di coaching per "Skills" invece che per sole metriche ([blog Carv](https://getcarv.com/blog/skills-carvs-new-coaching-pathway-2), [novità 25/26](https://getcarv.com/whats-new), [changelog](https://carv.featurebase.app/changelog)). Idea: legare ogni criterio a un esercizio e a un obiettivo della settimana.
