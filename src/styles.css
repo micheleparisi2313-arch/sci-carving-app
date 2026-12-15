@@ -290,3 +290,14 @@ input[type=range] { accent-color: var(--larice); }
 .focus-nota { font-style: italic; }
 .focus-prima { font-size: .9rem; padding-bottom: 10px; margin-bottom: 4px !important; border-bottom: 1px solid var(--line); }
 .focus-prima .su { color: var(--ok); font-weight: 600; } .focus-prima .giu { color: var(--bad); font-weight: 600; }
+
+/* riepilogo di stagione */
+.stagione { margin: 4px 0 16px; padding: 14px 16px; border-radius: 16px; background: var(--abete); color: #fff; }
+@media (prefers-color-scheme: dark) { .stagione { background: #1e3a2f; } }
+.stagione-eti { font: 600 11px/1.4 var(--mono); text-transform: uppercase; letter-spacing: .06em; color: #e0913a; }
+.stagione-numeri { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin: 10px 0 6px; }
+.stagione-numeri p { margin: 0; display: flex; flex-direction: column; }
+.stagione-numeri b { font: 600 1.5rem/1.1 var(--mono); }
+.stagione-numeri b.su { color: #8fd3a8; } .stagione-numeri b.giu { color: #f0a199; }
+.stagione-numeri small { font-size: .72rem; color: rgba(255,255,255,.72); line-height: 1.25; margin-top: 2px; }
+.stagione-riga { margin: 6px 0 0; font-size: .88rem; color: rgba(255,255,255,.9); }

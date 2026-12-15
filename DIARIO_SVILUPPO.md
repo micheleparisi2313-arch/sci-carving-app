@@ -35,7 +35,7 @@ Regola d'oro: la correttezza tecnica dello sci viene prima della grafica. Niente
 17. **Confronto tra due video** dello stesso allievo (prima/dopo).
 18. **Valutare RTMPose / RTMW3D** (via onnxruntime-web, rtmlib-ts) come alternativa a MediaPipe per sciatori piccoli o lontani.
 20. **Ricerca dello sciatore al primo tocco lenta** (una volta su 4 nel cloud > 30 s): ora il modello parte già al tocco su "Scegli"; verificare.
-22. **Riepilogo di stagione** dallo storico (come Carv e Ski Lab): miglior punteggio, criteri migliorati, focus fatti.
+22. **Riepilogo di stagione**: fatto nell'app il 15/12; manca la versione PDF da mandare a fine stagione.
 21. **Analisi più veloce**: misurare su iPhone; nel cloud 50-90 s per 10-20 s di video.
 
 ## 3. Registro dei cicli
@@ -97,6 +97,10 @@ Regola d'oro: la correttezza tecnica dello sci viene prima della grafica. Niente
 ### Giro automatico – 15/12/2026 05:52 (con ricerca avanzata)
 - **Il tuo focus per la prossima discesa**: in cima alle correzioni un solo criterio da allenare (consiglio + obiettivo), come il "Focus skill" unico di Carv e il "un consiglio per la prossima discesa" di Skiing AI. Lo storico ricorda il focus; all'analisi dopo compare "Focus della volta scorsa: X, da A a B (+d, stai migliorando / stabile / insisti ancora)". Le altre correzioni restano sotto "Poi lavora anche su". Anche nel PDF, riquadro col bordo larice.
 - Risultato: L7 143, IMG_3126 144, IMG_5305 134; zero errori in console; 34 test passati. Provato con uno storico finto (focus Posizione di base 60 → 68).
+
+### Giro automatico – 15/12/2026 07:52 (senza ricerca: tocca al prossimo giro)
+- **La tua stagione** (src/stagione.ts) in cima a "I tuoi progressi": analisi e giorni sulla neve della stagione (dal 1° ottobre), Carving Score migliore con la data, differenza dalla prima analisi, criteri più migliorati (dal primo all'ultimo valore, almeno +3) e "focus riusciti" (focus saliti di almeno 3 punti all'analisi dopo). Compare dalla seconda analisi della stagione. Come il riepilogo di stagione di Carv e il report di fine stagione di Ski Lab.
+- Risultato: L7 143, IMG_3126 144, IMG_5305 134; zero errori in console; 36 test passati.
 
 ## 4. Ricerche fatte
 

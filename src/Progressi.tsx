@@ -1,4 +1,5 @@
 import { scalaCarv } from './rules';
+import { riepilogoStagione } from './stagione';
 import type { VoceStorico } from './storage';
 
 /** Carving Score sulla scala Carv: le analisi salvate prima dell'11/12/2026 erano su 100 e vengono convertite. */
@@ -31,5 +32,27 @@ export function Progressi({ storico }: { storico: VoceStorico[] }) {
         </g>
       ))}
     </svg>
+  );
+}
+
+/** La tua stagione in poche righe: quanto hai sciato, il punteggio migliore, cosa è migliorato. */
+export function RiepilogoStagione({ storico }: { storico: VoceStorico[] }) {
+  const r = riepilogoStagione(storico);
+  if (!r) return null;
+  const d = r.ultimo - r.primo;
+  return (
+    <div className="stagione">
+      <span className="stagione-eti">La tua stagione {r.nome}</span>
+      <div className="stagione-numeri">
+        <p><b>{r.analisi}</b><small>analisi</small></p>
+        <p><b>{r.giorni}</b><small>{r.giorni === 1 ? 'giorno' : 'giorni'} sulla neve</small></p>
+        {r.migliore && <p><b>{r.migliore.score}</b><small>migliore, {new Date(r.migliore.data).toLocaleDateString('it-IT', { day: 'numeric', month: 'short' })}</small></p>}
+        <p><b className={d >= 3 ? 'su' : d <= -3 ? 'giu' : ''}>{d > 0 ? `+${d}` : d}</b><small>dalla prima analisi</small></p>
+      </div>
+      {r.migliorati.length > 0 && (
+        <p className="stagione-riga">Migliorati: {r.migliorati.map((m, i) => <span key={m.voce}>{i ? ', ' : ''}<b>{m.voce}</b> {m.da} → {m.a}</span>)}</p>
+      )}
+      {r.focus.fatti > 0 && <p className="stagione-riga">Focus riusciti: <b>{r.focus.riusciti} su {r.focus.fatti}</b></p>}
+    </div>
   );
 }

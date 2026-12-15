@@ -12,7 +12,7 @@ import { CURVE_CLASSIFICA, CURVE_MINIME, carvingScore, giudizio7, punteggioClass
 import { affidabilita } from './affidabilita';
 import { caricaStorico, salvaNelloStorico, type VoceStorico } from './storage';
 import { fotogrammaAnnotato, condividi, creaClip } from './share';
-import { Progressi } from './Progressi';
+import { Progressi, RiepilogoStagione } from './Progressi';
 import { Traccia } from './Traccia';
 import { Guida } from './Guida';
 
@@ -779,6 +779,7 @@ export default function App() {
       {storico.length > 0 && (
         <section className="card">
           <h2>I tuoi progressi</h2>
+          <RiepilogoStagione storico={storico} />
           <Progressi storico={storico} />
           <table>
             <thead><tr><th>Data</th><th>Score</th><th className="col-curve">Curve</th><th>Classif.</th></tr></thead>

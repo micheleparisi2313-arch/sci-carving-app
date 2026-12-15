@@ -234,3 +234,22 @@ describe('focus della volta scorsa', () => {
     expect(esitoFocus(prima, [{ voce: 'Spalle in bolla', punti: NaN }])).toBeNull();
   });
 });
+
+import { riepilogoStagione } from './stagione';
+describe('riepilogo di stagione', () => {
+  const v = (data: string, score: number, spalle: number, focus?: string) =>
+    ({ data, nome: 'x', curve: 6, score, scala: 'carv' as const, punti: [{ voce: 'Spalle in bolla', punti: spalle }, { voce: 'Sci paralleli', punti: 80 }], focus });
+  it('conta solo la stagione in corso e trova miglioramenti e focus riusciti', () => {
+    const st = [v('2026-12-14T10:00:00Z', 141, 72), v('2026-12-12T10:00:00Z', 136, 60, 'Spalle in bolla'), v('2026-03-01T10:00:00Z', 150, 90)];
+    const r = riepilogoStagione(st, new Date('2026-12-15T10:00:00Z'))!;
+    expect(r.nome).toBe('2026/27');
+    expect(r.analisi).toBe(2);
+    expect(r.migliore?.score).toBe(141);
+    expect(r.primo).toBe(136); expect(r.ultimo).toBe(141);
+    expect(r.migliorati).toEqual([{ voce: 'Spalle in bolla', da: 60, a: 72 }]);
+    expect(r.focus).toEqual({ fatti: 1, riusciti: 1 });
+  });
+  it('con una sola analisi non c\'è riepilogo', () => {
+    expect(riepilogoStagione([v('2026-12-14T10:00:00Z', 141, 72)], new Date('2026-12-15'))).toBeNull();
+  });
+});
