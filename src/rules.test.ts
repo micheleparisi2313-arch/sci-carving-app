@@ -276,3 +276,23 @@ describe('referto a voce', () => {
     expect(f.at(-1)).toBe('Gambe sempre flesse.');
   });
 });
+
+import { creaLinkSfida, esitoSfida, leggiSfida, nomePulito } from './sfida';
+describe('sfida un amico', () => {
+  it('il link porta solo nome pulito e punteggio, e si rilegge', () => {
+    const l = creaLinkSfida('https://x.github.io/sci-carving-app/?debug#guida', 144, ' Marco <script> 123 ');
+    expect(l).toBe('https://x.github.io/sci-carving-app/?sfida=144&da=Marco+script');
+    expect(leggiSfida(new URL(l).search)).toEqual({ punti: 144, da: 'Marco script' });
+  });
+  it('ignora sfide fuori scala e dà un nome di ripiego', () => {
+    expect(leggiSfida('?sfida=999')).toBeNull();
+    expect(leggiSfida('?sfida=abc')).toBeNull();
+    expect(leggiSfida('?sfida=130')).toEqual({ punti: 130, da: 'Un amico' });
+    expect(nomePulito("D'Angelo-Rossi Maria Teresa Lunga")).toBe("D'Angelo-Rossi Maria");
+  });
+  it('dice chi ha vinto', () => {
+    expect(esitoSfida(146, 144).testo).toBe('Hai vinto di 2');
+    expect(esitoSfida(139, 144)).toEqual({ vinta: false, diff: -5, testo: 'Ti mancano 5 punti' });
+    expect(esitoSfida(144, 144).vinta).toBeNull();
+  });
+});

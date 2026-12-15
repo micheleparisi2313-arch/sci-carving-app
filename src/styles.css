@@ -327,3 +327,17 @@ html.sole .scelta button.on { background: #000; color: #fff; }
 .ascolta { width: auto; margin-top: 10px; padding: 9px 16px; border-radius: 999px; font: 600 14px/1.2 var(--body);
   background: transparent; color: var(--abete); border: 1.5px solid var(--abete); box-shadow: none; }
 .ascolta.on { background: var(--abete); color: var(--carta); }
+
+/* sfida un amico: il punteggio viaggia nel link */
+.sfida-ricevuta { border-left: 4px solid var(--larice); }
+.sfida-ricevuta p { margin: 4px 0; font-size: 1.05rem; }
+.sfida-eti { font: 600 11px/1.4 var(--mono); text-transform: uppercase; letter-spacing: .06em; color: var(--larice); }
+.sfida-num { font-family: var(--mono); color: var(--larice); }
+.sfida-ricevuta small { color: var(--roccia); }
+.sfida-esito { margin: 10px 0 0; padding: 10px 14px; border-radius: 12px; background: var(--soft); }
+.sfida-esito.vinta b { color: var(--ok); } .sfida-esito.persa b { color: var(--larice); }
+.sfida-manda { display: grid; grid-template-columns: 1fr auto; gap: 8px 10px; align-items: end; margin-top: 12px; }
+.sfida-manda label { display: flex; flex-direction: column; gap: 4px; font-size: .8rem; color: var(--roccia); }
+.sfida-manda input { min-height: 44px; font: inherit; font-size: 1rem; padding: 0 12px; border-radius: 12px; border: 1px solid var(--line); background: var(--card); color: var(--text); }
+.sfida-manda button { width: auto; min-height: 44px; padding: 10px 16px; }
+.sfida-manda small { grid-column: 1 / -1; color: var(--roccia); }
