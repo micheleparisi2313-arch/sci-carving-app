@@ -14,7 +14,7 @@ export const MAESTRO = {
 const base = import.meta.env.BASE_URL;
 export const LOGO_BIANCO = `${base}brand/logo-mp-bianco.png`;
 export const LOGO_NERO = `${base}brand/logo-mp-nero.png`;
-export const FOTO = `${base}brand/michele.jpg`;
+export const FOTO = `${base}brand/michele.webp`;
 
 const cache = new Map<string, Promise<HTMLImageElement | null>>();
 /** Carica un'immagine del marchio (una volta sola); se manca, il referto si fa lo stesso senza. */

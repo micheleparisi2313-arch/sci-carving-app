@@ -296,3 +296,13 @@ describe('sfida un amico', () => {
     expect(esitoSfida(144, 144).vinta).toBeNull();
   });
 });
+
+import { angoloTraLinee } from './linee';
+describe('angolo tra due linee', () => {
+  it('non dipende dal verso in cui si traccia', () => {
+    const o = { a: { x: 0, y: 0 }, b: { x: 10, y: 0 } };
+    expect(angoloTraLinee(o, { a: { x: 0, y: 0 }, b: { x: 10, y: 10 } })).toBe(45);
+    expect(angoloTraLinee(o, { a: { x: 10, y: 10 }, b: { x: 0, y: 0 } })).toBe(45);
+    expect(angoloTraLinee(o, { a: { x: 0, y: 0 }, b: { x: -10, y: 2 } })).toBe(11);
+  });
+});

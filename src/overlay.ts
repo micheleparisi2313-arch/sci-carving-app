@@ -6,7 +6,7 @@ import type { Analisi } from './analyze';
 import type { P2 } from './metrics';
 import { EDGES } from './pose';
 import { scheletriLisci } from './liscio';
-import { angoloLinea, type Linea, type Punto } from './linee';
+import { angoloLinea, angoloTraLinee, type Linea, type Punto } from './linee';
 export type { Linea, Punto, Tratti } from './linee';
 import { lineTilt } from './metrics';
 import { giudizio7, scalaCarv, type Giudizio } from './rules';
@@ -144,6 +144,18 @@ export function disegnaLinee(ctx: CanvasRenderingContext2D, linee: Linea[], map:
     ctx.beginPath(); ctx.roundRect(x, y, w, h, h / 2); ctx.fill();
     ctx.fillStyle = '#fff'; ctx.textBaseline = 'middle';
     ctx.fillText(testo, x + 5 * k, y + h / 2);
+  }
+  // con due o più linee: anche l'angolo tra le ultime due, vicino alla fine dell'ultima
+  if (linee.length >= 2) {
+    const l = linee[linee.length - 1], b = map(l.b);
+    const testo = `tra le linee ${angoloTraLinee(linee[linee.length - 2], l)}°`;
+    ctx.font = `700 ${13 * k}px system-ui, sans-serif`;
+    const w = ctx.measureText(testo).width + 12 * k, h = 22 * k;
+    const x = Math.min(b.x + 8 * k, ctx.canvas.width / (ctx.getTransform().a || 1) - w - 4 * k), y = b.y + 8 * k;
+    ctx.fillStyle = '#e0913a';
+    ctx.beginPath(); ctx.roundRect(x, y, w, h, h / 2); ctx.fill();
+    ctx.fillStyle = '#10130f'; ctx.textBaseline = 'middle';
+    ctx.fillText(testo, x + 6 * k, y + h / 2);
   }
   ctx.restore();
 }

@@ -186,7 +186,6 @@ export async function fotogrammaAnnotato(video: HTMLVideoElement, analisi: Anali
   const k = Math.max(1, Math.min(W, H) / 400);
   const pts = posaVicina(analisi, t);
   if (pts) disegnaPosa(ctx, pts, mappa, k);
-  if (linee.length) disegnaLinee(ctx, linee, mappa, k);
   // firma in basso a destra (misure prima del riquadro dei giudizi, che le lascia spazio)
   const fs = Math.round(Math.min(W, H) / 34), h = Math.round(fs * 1.5), m = fs;
   const i = dati.curve.findIndex((cv) => t >= cv.inizio - 0.15 && t <= cv.fine + 0.15);
@@ -197,6 +196,8 @@ export async function fotogrammaAnnotato(video: HTMLVideoElement, analisi: Anali
     pannello(ctx, W / k, (H - h - fs * 0.4 - m * 1.6) / k + 64, 0, sotto, i, dati.curve[i].lato, dati.perCurva[i], dati.giudizi[i]);
     ctx.restore();
   }
+  // le linee del maestro sopra a tutto: sono la correzione che vuole far vedere
+  if (linee.length) disegnaLinee(ctx, linee, mappa, k);
   const testo = `${MAESTRO.nome} · maestro di sci · ${t.toFixed(2)} s`;
   ctx.font = `600 ${fs}px system-ui, sans-serif`;
   const tw = ctx.measureText(testo).width, lw = logo ? (logo.naturalWidth / logo.naturalHeight) * h * 0.7 : 0;
