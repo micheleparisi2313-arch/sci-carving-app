@@ -3,7 +3,7 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { analizza, Annullata, DURATA_MAX_S, FotogrammiNeri, MSG_NON_TROVATO, trovaSciatore, type Analisi } from './analyze';
 import { convertiVideo, DURATA_MAX_CONVERSIONE_S } from './converti';
 import { fotogrammaNero, loadPose } from './pose';
-import { disegnaPosa, pannello, posaVicina } from './overlay';
+import { disegnaLinee, disegnaPosa, pannello, posaVicina, type Punto, type Tratti } from './overlay';
 import { creaPdf, fotogrammiApice, scarica } from './pdf';
 import type { P2 } from './metrics';
 import { trovaCurve } from './turns';
@@ -70,6 +70,11 @@ export default function App() {
   const [zoom, setZoom] = useState(true);
   const [lettore, setLettore] = useState({ ora: 0, inPlay: false, vel: 1, ripeti: false });
   // confronto affiancato tra due curve (di default la migliore e la peggiore)
+  // disegno sul fermo immagine (linee con l'angolo), per le correzioni di Michele
+  const [disegna, setDisegna] = useState(false);
+  const [nLinee, setNLinee] = useState(0);
+  const tratti = useRef<Tratti>({ t: -1, linee: [] });
+  const inversa = useRef<((sx: number, sy: number) => Punto) | null>(null);
   const [confronto, setConfronto] = useState<[number, number] | null>(null);
   const [fotoConfronto, setFotoConfronto] = useState<{ chiave: string; img: string[] } | null>(null);
   const [caricoConfronto, setCaricoConfronto] = useState(false);
@@ -139,6 +144,9 @@ export default function App() {
           mappa = (q) => ({ x: (q.x - r.x) * z, y: (q.y - r.y) * z });
           alto = 0;
         }
+        inversa.current = r && v.readyState >= 2
+          ? (sx, sy) => ({ x: r.x + (sx * r.w) / cw, y: r.y + (sy * r.w) / cw })
+          : (sx, sy) => ({ x: (sx - ox) / s, y: (sy - oy) / s });
         // i puntini dell'allineamento del tronco restano sempre sopra il video
         const pts = posaVicina(analisi, v.currentTime);
         const skierY = pts ? mappa({ x: 0, y: (pts[23].y + pts[24].y) / 2 }).y : NaN;
@@ -150,6 +158,7 @@ export default function App() {
           // il pannello va dal lato opposto allo sciatore, per non coprirlo
           if (i >= 0) pannello(ctx, cw, ch, alto, skierY < ch / 2, i, referto.curve[i].lato, referto.perCurva[i], referto.giudizi[i]);
         }
+        if (tratti.current.linee.length && Math.abs(v.currentTime - tratti.current.t) < 0.04) disegnaLinee(ctx, tratti.current.linee, mappa, 1);
       }
     };
     draw();
@@ -253,7 +262,8 @@ export default function App() {
     if (!v || !analisi || !referto || scarico.cosa) return;
     v.pause();
     try {
-      const f = await fotogrammaAnnotato(v, analisi, { curve: referto.curve, perCurva: referto.perCurva, giudizi: referto.giudizi }, zoom ? camera : null);
+      const f = await fotogrammaAnnotato(v, analisi, { curve: referto.curve, perCurva: referto.perCurva, giudizi: referto.giudizi }, zoom ? camera : null,
+        Math.abs(v.currentTime - tratti.current.t) < 0.04 ? tratti.current.linee : []);
       const esito = await condividi(f);
       setScarico({ cosa: null, p: 0, msg: esito === 'condivisa' ? 'Fotogramma condiviso.' : 'Fotogramma scaricato.' });
     } catch (err) {
@@ -270,6 +280,31 @@ export default function App() {
       const f = await fotogrammiApice(v, analisi, sel.map((i) => referto.curve[i].apice), 480);
       setFotoConfronto({ chiave: sel.join('-'), img: f.map((x) => x.img) });
     } finally { setCaricoConfronto(false); }
+  }
+
+  /** Disegno: si traccia una linea col dito e compare il suo angolo rispetto all'orizzontale del video. */
+  function puntoVideo(e: React.PointerEvent<HTMLCanvasElement>): Punto | null {
+    const r = e.currentTarget.getBoundingClientRect();
+    return inversa.current?.(e.clientX - r.left, e.clientY - r.top) ?? null;
+  }
+  function iniziaLinea(e: React.PointerEvent<HTMLCanvasElement>) {
+    const v = videoRef.current, p = puntoVideo(e);
+    if (!v || !p) return;
+    v.pause();
+    if (Math.abs(v.currentTime - tratti.current.t) >= 0.04) tratti.current = { t: v.currentTime, linee: [] };
+    tratti.current.linee.push({ a: p, b: p });
+    e.currentTarget.setPointerCapture(e.pointerId);
+  }
+  function muoviLinea(e: React.PointerEvent<HTMLCanvasElement>) {
+    if (!e.currentTarget.hasPointerCapture(e.pointerId)) return;
+    const p = puntoVideo(e), l = tratti.current.linee.at(-1);
+    if (p && l) l.b = p;
+  }
+  function chiudiLinea(e: React.PointerEvent<HTMLCanvasElement>) {
+    const l = tratti.current.linee.at(-1);
+    if (l && Math.hypot(l.b.x - l.a.x, l.b.y - l.a.y) < 6) tratti.current.linee.pop(); // un tocco non è una linea
+    setNLinee(tratti.current.linee.length);
+    if (e.currentTarget.hasPointerCapture(e.pointerId)) e.currentTarget.releasePointerCapture(e.pointerId);
   }
 
   /** Avanti o indietro di un fotogramma (1/30 s), col video fermo: per guardare un momento preciso della curva. */
@@ -474,7 +509,11 @@ export default function App() {
               }}
               onPlay={() => setLettore((l) => ({ ...l, inPlay: true }))} onPause={() => setLettore((l) => ({ ...l, inPlay: false }))}
               playsInline controls={fase === 'analisi' || (fase === 'referto' && !zoom)} muted preload="auto" />
-            <canvas ref={overlayRef} className={fase === 'tocco' ? 'tap' : 'over'} onPointerDown={tocca} />
+            <canvas ref={overlayRef} className={fase === 'tocco' ? 'tap' : fase === 'referto' && disegna ? 'disegno' : 'over'}
+              onPointerDown={(e) => (fase === 'referto' && disegna ? iniziaLinea(e) : tocca(e))}
+              onPointerMove={(e) => { if (fase === 'referto' && disegna) muoviLinea(e); }}
+              onPointerUp={(e) => { if (fase === 'referto' && disegna) chiudiLinea(e); }}
+              onPointerCancel={(e) => { if (fase === 'referto' && disegna) chiudiLinea(e); }} />
             {fase === 'tocco' && (statoVideo === 'pronto' || statoVideo === 'carico') && <span className="stage-hint">{!tap ? 'Tocca lo sciatore' : selezione?.stato === 'cerco' ? 'Cerco lo sciatore…' : selezione?.stato === 'trovato' ? 'Sciatore trovato' : selezione?.nero ? 'Sciatore scelto' : 'Non lo trovo: tocca di nuovo'}</span>}
             {statoVideo === 'fermo' && (
               <div className="stage-avviso">
@@ -533,8 +572,13 @@ export default function App() {
                 curvaRipetuta.current = referto?.curve.slice().sort((a, b) => Math.abs(a.apice - t) - Math.abs(b.apice - t))[0] ?? null;
                 setLettore((l) => ({ ...l, ripeti: !l.ripeti }));
               }}>Ripeti curva</button>
+              <button type="button" className={disegna ? 'on' : ''} aria-pressed={disegna} onClick={() => { videoRef.current?.pause(); setDisegna((d) => !d); }}>Linee</button>
+              {nLinee > 0 && <button type="button" onClick={() => { tratti.current = { t: -1, linee: [] }; setNLinee(0); }}>Cancella</button>}
               <button type="button" disabled={!!scarico.cosa} onClick={esportaFotogramma}>Foto</button>
             </div>
+          )}
+          {fase === 'referto' && analisi && disegna && (
+            <p className="sub disegno-nota">Trascina il dito sul video per tracciare una linea: vedi il suo angolo rispetto all'orizzontale del video (se il telefono era storto, l'angolo lo è anche lui). Con "Foto" le linee finiscono nell'immagine.</p>
           )}
           {fase === 'referto' && analisi && referto && referto.curve.length > 0 && (
             <LineaCurve curve={referto.curve} punti={referto.perCurva} ora={lettore.ora}

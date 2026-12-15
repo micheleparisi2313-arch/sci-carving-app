@@ -5,6 +5,8 @@
 import type { Analisi } from './analyze';
 import type { P2 } from './metrics';
 import { EDGES } from './pose';
+import { angoloLinea, type Linea, type Punto } from './linee';
+export type { Linea, Punto, Tratti } from './linee';
 import { lineTilt } from './metrics';
 import { giudizio7, scalaCarv, type Giudizio } from './rules';
 
@@ -119,4 +121,28 @@ export function pannello(ctx: CanvasRenderingContext2D, cw: number, ch: number, 
     ctx.fillText(`${giudizio7(g.punti)} ${g.punti}`, x + w - 12, yy);
   });
   ctx.textAlign = 'left';
+}
+
+/** Linee di correzione col loro angolo, nel colore del marchio (larice). */
+export function disegnaLinee(ctx: CanvasRenderingContext2D, linee: Linea[], map: (q: Punto) => Punto, k = 1) {
+  ctx.save();
+  ctx.lineCap = 'round';
+  for (const l of linee) {
+    const a = map(l.a), b = map(l.b);
+    ctx.strokeStyle = 'rgba(10,16,14,.55)'; ctx.lineWidth = 5 * k;
+    ctx.beginPath(); ctx.moveTo(a.x, a.y); ctx.lineTo(b.x, b.y); ctx.stroke();
+    ctx.strokeStyle = '#e0913a'; ctx.lineWidth = 3 * k;
+    ctx.beginPath(); ctx.moveTo(a.x, a.y); ctx.lineTo(b.x, b.y); ctx.stroke();
+    ctx.fillStyle = '#e0913a';
+    for (const q of [a, b]) { ctx.beginPath(); ctx.arc(q.x, q.y, 4 * k, 0, Math.PI * 2); ctx.fill(); }
+    const testo = `${angoloLinea(l)}°`;
+    ctx.font = `700 ${13 * k}px system-ui, sans-serif`;
+    const w = ctx.measureText(testo).width + 10 * k, h = 20 * k;
+    const x = (a.x + b.x) / 2 + 8 * k, y = (a.y + b.y) / 2 - h - 6 * k;
+    ctx.fillStyle = 'rgba(10,16,14,.75)';
+    ctx.beginPath(); ctx.roundRect(x, y, w, h, h / 2); ctx.fill();
+    ctx.fillStyle = '#fff'; ctx.textBaseline = 'middle';
+    ctx.fillText(testo, x + 5 * k, y + h / 2);
+  }
+  ctx.restore();
 }
