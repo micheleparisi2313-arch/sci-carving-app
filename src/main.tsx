@@ -39,7 +39,12 @@ if ('serviceWorker' in navigator && import.meta.env.PROD) {
     navigator.serviceWorker.register(`${import.meta.env.BASE_URL}sw.js`).then(() => {
       // a pagina ferma scarico anche le parti che servono solo durante l'analisi e il PDF,
       // così restano sul telefono e funzionano anche senza rete
-      setTimeout(() => { void import('mediabunny').catch(() => undefined); void import('jspdf').catch(() => undefined); }, 4000);
+      setTimeout(() => {
+        void import('mediabunny').catch(() => undefined); void import('jspdf').catch(() => undefined);
+        // tutti i caratteri usati dal referto, così in pista senza rete non manca nessun peso
+        for (const f of ['500 1em Besley', '600 1em Besley', '700 1em Besley', 'italic 500 1em Besley', '400 1em "IBM Plex Mono"', '500 1em "IBM Plex Mono"',
+          '600 1em "IBM Plex Mono"', '400 1em "Instrument Sans"', '500 1em "Instrument Sans"', '600 1em "Instrument Sans"']) void document.fonts?.load(f).catch(() => undefined);
+      }, 4000);
     }).catch(() => { /* senza: funziona solo online */ });
   });
 }
