@@ -28,7 +28,7 @@ Regola d'oro: la correttezza tecnica dello sci viene prima della grafica. Niente
 10. **Confronto con una curva di riferimento** (Livello 7) affiancato o sovrapposto. (Fatto 15/12 il confronto tra due curve dello stesso video.)
 11. **Commento vocale di Michele** sul video scaricato (registrato dal telefono) per le correzioni a pagamento, come OnForm/Givego.
 12. **Strumenti di disegno** sul fermo immagine: fatte le linee con l'angolo (15/12); mancano cerchi e frecce.
-13. **Interfaccia da pista**: bottoni grandi per i guanti, contrasto alto al sole, modalità scura automatica.
+13. **Interfaccia da pista**: fatta la modalità Sole (15/12). Prossimo: referto letto ad alta voce (sintesi vocale del telefono).
 14. **Alleggerire ancora**: immagini in WebP (i caratteri: valutati il 15/12, non serve).
 15. **Distanza tra le gambe / base d'appoggio** come misura (solo se affidabile da davanti).
 16. **Flessione di caviglia, ginocchio e anca** per fase di curva, mostrata come stima con margine d'errore.
@@ -110,6 +110,10 @@ Regola d'oro: la correttezza tecnica dello sci viene prima della grafica. Niente
 - **Scheletro senza tremolio** (src/liscio.ts): lo scheletro disegnato nel lettore, nel video scaricato, nella Foto e nei fotogrammi del PDF è la media pesata 1-2-3-2-1 dei fotogrammi misurati vicini, centrata (nessun ritardo). Tremolio misurato (seconda differenza dei punti di spalle, anche, ginocchia): L7 da 26 a 9 px, IMG_3126 da 10 a 5 px, IMG_5305 da 34 a 13 px. Solo grafica: i voti usano le misure originali e non cambiano (idea dalla ricerca delle 09:52).
 - Risultato: L7 143, IMG_3126 145, IMG_5305 139; zero errori in console; 37 test passati.
 
+### Giro automatico – 15/12/2026 13:52 (con ricerca avanzata)
+- **Modalità Sole** (pulsante sotto "Scegli o registra un video", si ricorda la scelta): sfondo bianco, testo nero, accento larice più scuro (#8f4a00), bordi neri sulle schede e sui pulsanti, testo secondario quasi nero, caratteri un po' più grandi. Funziona anche se il telefono è in modalità scura. Per leggere il referto in pista, al sole sulla neve.
+- Risultato: L7 143 (una volta 141 in un giro più lento: variazione di ±2 tra esecuzioni, già vista), IMG_3126 145, IMG_5305 139; zero errori in console; 37 test passati.
+
 ## 4. Ricerche fatte
 
 - 14/12 Carv 25/26: percorso di coaching per "Skills" invece che per sole metriche ([blog Carv](https://getcarv.com/blog/skills-carvs-new-coaching-pathway-2), [novità 25/26](https://getcarv.com/whats-new), [changelog](https://carv.featurebase.app/changelog)). Idea: legare ogni criterio a un esercizio e a un obiettivo della settimana.
@@ -142,6 +146,10 @@ Regola d'oro: la correttezza tecnica dello sci viene prima della grafica. Niente
   - Studio sulla posa 3D da una sola telecamera ([The SAI 2026](https://thesai.org/Downloads/Volume17No10/Paper_65-Accuracy_and_Reliability_of_Monocular_3D_Pose.pdf)): il 3D di BlazePose (MediaPipe) da solo sbaglia in media 12 cm per articolazione, contro 3 cm con un modello temporale addestrato; l'errore fotogramma per fotogramma cresce del 234% con poco rumore 2D, mentre l'errore medio quasi non cambia → **mai giudicare su un solo fotogramma**, usare mediane/filtri nel tempo. Applicato all'apice.
   - Studio storico sullo sci ([ResearchGate](https://www.researchgate.net/publication/336307190_Are_Existing_Monocular_Computer_Vision-Based_3D_Motion_Capture_Approaches_Ready_for_Deployment_A_Methodological_Study_on_the_Example_of_Alpine_Skiing)) e rassegna 2026 sui sistemi da smartphone ([PMC](https://pmc.ncbi.nlm.nih.gov/articles/PMC13807752)): il 3D da una telecamera non è ancora affidabile per misure fini → conferma di mostrare "stima" su Spalle alle punte e bacino.
   - Filtro One Euro per togliere il tremolio dello scheletro ([mediapipe-pose-smooth](https://www.npmjs.com/package/mediapipe-pose-smooth), [discussione MediaPipe](https://groups.google.com/g/mediapipe/c/3Xkewnq4_gU)): utile per lo scheletro disegnato nel video; da provare in un prossimo giro (solo grafica, non i voti).
+
+- 15/12 13:52 ricerca avanzata (leggibilità in pista):
+  - Studio Graphics Interface 2026 ([PDF](https://cs.uwaterloo.ca/~dvogel/gi2026/papers/1075b.pdf)): con lo sfondo intorno molto luminoso la differenza minima percepibile tra colori chiari sale di circa il 60%, e la neve al sole è 10 volte più luminosa del caso testato. Raccomanda: niente grigio chiaro su bianco o colori pastello, accenti più scuri, contrasto alto e segnali non solo di colore (testo, bordi). Il 4,5:1 delle WCAG ([W3C](https://www.w3.org/WAI/WCAG22/Understanding/contrast-minimum.html)) non basta all'aperto. → Fatta la modalità Sole; i giudizi hanno già testo oltre al colore.
+  - App per l'aperto ([Adobe](https://blog.adobe.com/en/publish/2017/06/09/designing-for-the-great-outdoors-solving-the-ux-challenges-of-outdoor-app-use), [kitesurf UX](https://maxfi.beehiiv.com/p/uxui-best-practices-for-kitesurfing-apps)): pochi elementi durante l'attività, pulsanti grandi, guida a voce per non guardare lo schermo. → Idea per il backlog: referto letto ad alta voce (sintesi vocale del telefono, gratis, offline), come Nivo AI.
 
 ## 5. Domande per Michele
 
