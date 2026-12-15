@@ -27,9 +27,9 @@ Regola d'oro: la correttezza tecnica dello sci viene prima della grafica. Niente
 9. **Fasi della curva** (impostazione, conduzione, chiusura) mostrate sulla timeline e usate nei giudizi.
 10. **Confronto con una curva di riferimento** (Livello 7) affiancato o sovrapposto. (Fatto 15/12 il confronto tra due curve dello stesso video.)
 11. **Commento vocale di Michele** sul video scaricato (registrato dal telefono) per le correzioni a pagamento, come OnForm/Givego.
-12. **Strumenti di disegno** sul fermo immagine: fatte le linee con l'angolo (15/12); mancano cerchi e frecce.
+12. **Strumenti di disegno** sul fermo immagine: fatte le linee con l'angolo e l'angolo tra due linee (15-16/12); mancano cerchi e frecce.
 13. **Interfaccia da pista**: fatta la modalità Sole (15/12). Fatto anche il referto letto ad alta voce (15/12).
-14. **Alleggerire ancora**: immagini in WebP (i caratteri: valutati il 15/12, non serve).
+14. **Alleggerire ancora**: fatta la foto in WebP (16/12); i caratteri non servono.
 15. **Distanza tra le gambe / base d'appoggio** come misura (solo se affidabile da davanti).
 16. **Flessione di caviglia, ginocchio e anca** per fase di curva, mostrata come stima con margine d'errore.
 17. **Confronto tra due video** dello stesso allievo (prima/dopo).
@@ -132,6 +132,11 @@ Regola d'oro: la correttezza tecnica dello sci viene prima della grafica. Niente
 - **La tua stagione nel PDF**: dopo il confronto tra curve, se lo storico ha almeno 2 analisi della stagione, il referto riporta analisi, giorni sulla neve, Carving Score migliore, differenza dalla prima analisi, criteri migliorati e focus riusciti. Utile a Michele per le correzioni a pagamento e come report di fine stagione (idea da Ski Lab).
 - **Provata e scartata** la "velocità di messa sullo spigolo" (°/s, dalla ricerca qui sotto) calcolata dall'inclinazione delle gambe nel video: mediane per curva L7 111, IMG_3126 110, IMG_5305 143 con valori per curva da 52 a 143 → troppo rumorosa e non distingue i livelli. Non entra nell'app (regola: niente misure inaffidabili).
 - Risultato: L7 143, IMG_3126 145, IMG_5305 139; zero errori in console; 41 test passati.
+
+### Giro automatico – 16/12/2026 00:52 ora italiana (giro delle 23:52 UTC, senza ricerca: tocca al prossimo giro)
+- **Angolo tra due linee**: con lo strumento "Linee", dalla seconda linea compare anche "tra le linee X°" (angolo tra le ultime due, 0-90°, non dipende dal verso in cui si traccia). Serve per misurare a mano, per esempio, tibia contro busto (angolazione) o spalle contro pendio. Nella Foto le linee ora stanno sopra al riquadro dei giudizi.
+- **Foto del maestro in WebP**: da 74 a 41 kB (−45%), stessa risoluzione 1200 px; testata, PDF, video e Foto la usano come prima.
+- Risultato: L7 143, IMG_3126 145, IMG_5305 139; zero errori in console; 42 test passati.
 
 ## 4. Ricerche fatte
 
