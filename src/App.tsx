@@ -11,6 +11,7 @@ import { creaCamera } from './zoom';
 import { CURVE_CLASSIFICA, CURVE_MINIME, carvingScore, giudizio7, punteggioClassifica, punteggioCurva, giudicaCurva, giudicaRitmo, priorita, puntiDiForza, OBIETTIVI, curveDaConfrontare, differenzeCurve, esitoFocus, punteggi, riconosciArco, scalaCarv, simmetria, type Curva, type Esito, type Giudizio, type Livello } from './rules';
 import { affidabilita } from './affidabilita';
 import { parla, testoReferto, voceDisponibile } from './voce';
+import { creaLinkSfida, esitoSfida, leggiSfida, testoSfida } from './sfida';
 import { caricaStorico, salvaNelloStorico, type VoceStorico } from './storage';
 import { fotogrammaAnnotato, condividi, creaClip } from './share';
 import { Progressi, RiepilogoStagione } from './Progressi';
@@ -78,6 +79,10 @@ export default function App() {
   // confronto affiancato tra due curve (di default la migliore e la peggiore)
   // disegno sul fermo immagine (linee con l'angolo), per le correzioni di Michele
   const [disegna, setDisegna] = useState(false);
+  // sfida ricevuta con un link (?sfida=144&da=Marco) e nome di chi sfida, ricordato sul telefono
+  const [sfida] = useState(() => leggiSfida(location.search));
+  const [mioNome, setMioNome] = useState(() => { try { return localStorage.getItem('nome-sfida') ?? ''; } catch { return ''; } });
+  const [msgSfida, setMsgSfida] = useState<string | null>(null);
   // referto letto ad alta voce
   const [inAscolto, setInAscolto] = useState(false);
   const fermaVoce = useRef<(() => void) | null>(null);
@@ -278,6 +283,20 @@ export default function App() {
       setScarico({ cosa: null, p: 0, msg: esito === 'condivisa' ? 'Fotogramma condiviso.' : 'Fotogramma scaricato.' });
     } catch (err) {
       setScarico({ cosa: null, p: 0, msg: `Non riesco a creare il fotogramma: ${err instanceof Error ? err.message : String(err)}` });
+    }
+  }
+
+  /** Manda il link della sfida: foglio di condivisione su iPhone (WhatsApp), altrimenti lo copia. */
+  async function mandaSfida(punti: number) {
+    scrivi('nome-sfida', mioNome);
+    const url = creaLinkSfida(location.href, punti, mioNome), text = testoSfida(punti, mioNome);
+    try {
+      if (navigator.share) { await navigator.share({ title: 'Sfida di carving', text, url }); setMsgSfida('Sfida inviata.'); return; }
+      await navigator.clipboard.writeText(`${text} ${url}`);
+      setMsgSfida('Link copiato: incollalo in WhatsApp.');
+    } catch (err) {
+      if (err instanceof DOMException && err.name === 'AbortError') return; // condivisione annullata
+      setMsgSfida(`Copia questo link: ${url}`);
     }
   }
 
@@ -488,6 +507,14 @@ export default function App() {
         </ol>
       </header>
 
+      {sfida && fase !== 'referto' && (
+        <section className="card sfida-ricevuta" aria-live="polite">
+          <span className="sfida-eti">Sfida di carving</span>
+          <p><b>{sfida.da}</b> ti sfida con <b className="sfida-num">{sfida.punti}</b> nella classifica con gli amici.</p>
+          <small>Carica un tuo video con almeno 5 curve di fila: alla fine vedi chi ha vinto.</small>
+        </section>
+      )}
+
       <section className="card inizio">
         <div className="campo">
           <span className="campo-nome">Il tuo livello</span>
@@ -657,6 +684,21 @@ export default function App() {
                   ? <>Classifica con gli amici <b>{referto.classifica}</b><small>migliori {CURVE_CLASSIFICA} curve di fila</small></>
                   : <>Classifica con gli amici <small>servono {CURVE_CLASSIFICA} curve di fila</small></>}
               </div>
+
+              {sfida && (() => {
+                if (referto.classifica === null) return <p className="sfida-esito">Sfida di {sfida.da} ({sfida.punti}): per rispondere servono {CURVE_CLASSIFICA} curve di fila. Prova con un video più lungo.</p>;
+                const e = esitoSfida(referto.classifica, sfida.punti);
+                return <p className={`sfida-esito ${e.vinta === true ? 'vinta' : e.vinta === false ? 'persa' : ''}`}><b>{e.testo}</b> · tu {referto.classifica}, {sfida.da} {sfida.punti}</p>;
+              })()}
+              {referto.classifica !== null && (
+                <div className="sfida-manda">
+                  <label><span>Il tuo nome nella sfida</span>
+                    <input type="text" value={mioNome} maxLength={20} autoComplete="given-name" placeholder="facoltativo" onChange={(e) => setMioNome(e.target.value)} />
+                  </label>
+                  <button type="button" onClick={() => mandaSfida(referto.classifica!)}>{sfida ? 'Rilancia la sfida' : 'Sfida un amico'}</button>
+                  <small>{msgSfida ?? 'Nel link ci sono solo il tuo nome e il punteggio: niente video, niente account.'}</small>
+                </div>
+              )}
 
               <Traccia curve={referto.curve} punti={referto.perCurva} onSelect={vaiA} />
               <p className="note">Punteggi sulla scala dello Ski:IQ di Carv: sciatore medio 100, esperto 125-140, professionista 140+. I criteri qui sotto restano su 100.</p>
