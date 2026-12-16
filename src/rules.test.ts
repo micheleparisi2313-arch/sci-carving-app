@@ -319,3 +319,13 @@ describe('affidabilità: sciatore piccolo', () => {
     expect(affidabilita(grande, [curva])!.livello).toBe('alta');
   });
 });
+
+describe('cerchi sul fermo immagine', () => {
+  it('i cerchi non contano per gli angoli tra le linee', async () => {
+    const { soloLinee } = await import('./linee');
+    const l = { a: { x: 0, y: 0 }, b: { x: 10, y: 0 } };
+    const c = { a: { x: 5, y: 5 }, b: { x: 9, y: 5 }, forma: 'cerchio' as const };
+    expect(soloLinee([l, c, l])).toHaveLength(2);
+    expect(soloLinee([c])).toHaveLength(0);
+  });
+});

@@ -89,6 +89,7 @@ export default function App() {
   const fermaVoce = useRef<(() => void) | null>(null);
   useEffect(() => () => fermaVoce.current?.(), []);
   const [nLinee, setNLinee] = useState(0);
+  const [strumento, setStrumento] = useState<'linea' | 'cerchio'>('linea');
   const tratti = useRef<Tratti>({ t: -1, linee: [] });
   const inversa = useRef<((sx: number, sy: number) => Punto) | null>(null);
   const [confronto, setConfronto] = useState<[number, number] | null>(null);
@@ -322,7 +323,7 @@ export default function App() {
     if (!v || !p) return;
     v.pause();
     if (Math.abs(v.currentTime - tratti.current.t) >= 0.04) tratti.current = { t: v.currentTime, linee: [] };
-    tratti.current.linee.push({ a: p, b: p });
+    tratti.current.linee.push({ a: p, b: p, forma: strumento });
     e.currentTarget.setPointerCapture(e.pointerId);
   }
   function muoviLinea(e: React.PointerEvent<HTMLCanvasElement>) {
@@ -332,7 +333,7 @@ export default function App() {
   }
   function chiudiLinea(e: React.PointerEvent<HTMLCanvasElement>) {
     const l = tratti.current.linee.at(-1);
-    if (l && Math.hypot(l.b.x - l.a.x, l.b.y - l.a.y) < 6) tratti.current.linee.pop(); // un tocco non è una linea
+    if (l && Math.hypot(l.b.x - l.a.x, l.b.y - l.a.y) < 6) tratti.current.linee.pop(); // un tocco non è un tratto
     setNLinee(tratti.current.linee.length);
     if (e.currentTarget.hasPointerCapture(e.pointerId)) e.currentTarget.releasePointerCapture(e.pointerId);
   }
@@ -615,13 +616,21 @@ export default function App() {
                 curvaRipetuta.current = referto?.curve.slice().sort((a, b) => Math.abs(a.apice - t) - Math.abs(b.apice - t))[0] ?? null;
                 setLettore((l) => ({ ...l, ripeti: !l.ripeti }));
               }}>Ripeti curva</button>
-              <button type="button" className={disegna ? 'on' : ''} aria-pressed={disegna} onClick={() => { videoRef.current?.pause(); setDisegna((d) => !d); }}>Linee</button>
+              <button type="button" className={disegna ? 'on' : ''} aria-pressed={disegna} onClick={() => { videoRef.current?.pause(); setDisegna((d) => !d); }}>Disegna</button>
               {nLinee > 0 && <button type="button" onClick={() => { tratti.current = { t: -1, linee: [] }; setNLinee(0); }}>Cancella</button>}
               <button type="button" disabled={!!scarico.cosa} onClick={esportaFotogramma}>Foto</button>
             </div>
           )}
           {fase === 'referto' && analisi && disegna && (
-            <p className="sub disegno-nota">Trascina il dito sul video per tracciare una linea: vedi il suo angolo rispetto all'orizzontale del video (se il telefono era storto, l'angolo lo è anche lui). Con "Foto" le linee finiscono nell'immagine.</p>
+            <div className="disegno-box">
+              <div className="scelta strumenti" role="group" aria-label="Cosa disegnare">
+                <button type="button" className={strumento === 'linea' ? 'on' : ''} aria-pressed={strumento === 'linea'} onClick={() => setStrumento('linea')}>Linea</button>
+                <button type="button" className={strumento === 'cerchio' ? 'on' : ''} aria-pressed={strumento === 'cerchio'} onClick={() => setStrumento('cerchio')}>Cerchio</button>
+              </div>
+              <p className="sub disegno-nota">{strumento === 'linea'
+                ? "Trascina il dito sul video per tracciare una linea: vedi il suo angolo rispetto all'orizzontale del video (se il telefono era storto, l'angolo lo è anche lui). Con due linee vedi anche l'angolo tra loro."
+                : 'Parti dal punto da evidenziare (ginocchio, spalla, bastoncino) e trascina verso l\'esterno: il cerchio cresce col dito.'} Con "Foto" i disegni finiscono nell'immagine.</p>
+            </div>
           )}
           {fase === 'referto' && analisi && referto && referto.curve.length > 0 && (
             <LineaCurve curve={referto.curve} punti={referto.perCurva} ora={lettore.ora}

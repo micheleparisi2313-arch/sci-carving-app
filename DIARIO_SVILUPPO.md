@@ -27,7 +27,7 @@ Regola d'oro: la correttezza tecnica dello sci viene prima della grafica. Niente
 9. **Fasi della curva** (impostazione, conduzione, chiusura) mostrate sulla timeline e usate nei giudizi.
 10. **Confronto con una curva di riferimento** (Livello 7) affiancato o sovrapposto. (Fatto 15/12 il confronto tra due curve dello stesso video.)
 11. **Commento vocale di Michele** sul video scaricato (registrato dal telefono) per le correzioni a pagamento, come OnForm/Givego.
-12. **Strumenti di disegno** sul fermo immagine: fatte le linee con l'angolo e l'angolo tra due linee (15-16/12); mancano cerchi e frecce.
+12. **Strumenti di disegno** sul fermo immagine: fatte le linee con l'angolo, l'angolo tra due linee (15-16/12) e i cerchi (16/12); mancano le frecce.
 13. **Interfaccia da pista**: fatta la modalità Sole (15/12). Fatto anche il referto letto ad alta voce (15/12).
 14. **Alleggerire ancora**: fatta la foto in WebP (16/12); i caratteri non servono.
 15. **Distanza tra le gambe / base d'appoggio** come misura (solo se affidabile da davanti).
@@ -142,6 +142,10 @@ Regola d'oro: la correttezza tecnica dello sci viene prima della grafica. Niente
 - **Riprovati i video con sciatori lontani** che l'11/12 davano "sciatore non trovato": registrazione schermo Instagram (421da543, sciatore alto ~61 px) → 3 curve, 125; video .mov 478x850 (0a86cce2, tocco a 14 s, ~54 px) → 2 curve, 130. Ora funzionano grazie al tracciamento e ai ritagli ingranditi dei giorni scorsi.
 - **Affidabilità con la grandezza dello sciatore**: si misura l'altezza mediana spalle-caviglie nel video; sotto 70 px l'affidabilità scende a "media" e spiega "sciatore piccolo nel video (61 px): misure meno precise, riprendi più da vicino". Video di riferimento: Michele 87 px, L7 141, IMG_5305 177 (nessun cambiamento per loro). Punteggi invariati.
 - Risultato: L7 143, IMG_3126 145, IMG_5305 139; zero errori in console; 43 test passati.
+
+### Giro automatico – 16/12/2026 03:52 ora italiana (giro delle 02:52 UTC, senza ricerca: tocca al prossimo giro)
+- **Cerchi sul fermo immagine**: il pulsante "Linee" ora si chiama "Disegna" e permette di scegliere Linea o Cerchio. Il cerchio parte dal punto da evidenziare (ginocchio, spalla, bastoncino) e cresce col dito; non ha un angolo, quindi non entra nel calcolo "tra le linee". Anche i cerchi finiscono nella "Foto".
+- Risultato: L7 143, IMG_3126 145, IMG_5305 139; zero errori in console; 44 test passati.
 
 ## 4. Ricerche fatte
 
