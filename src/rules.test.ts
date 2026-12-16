@@ -306,3 +306,16 @@ describe('angolo tra due linee', () => {
     expect(angoloTraLinee(o, { a: { x: 0, y: 0 }, b: { x: -10, y: 2 } })).toBe(11);
   });
 });
+
+describe('affidabilità: sciatore piccolo', () => {
+  const m = { ginocchio: 150, anca: 120, spalleIncl: 5, gambeIncl: 40, bustoIncl: 10, spalleVsSci: 10, spalleRot: 10, ancheAvanti: 0, tibieDiff: 5, vista: 'fronte' as const, visibilita: 0.95 };
+  const curva = { inizio: 0, fine: 1, apice: 0.5, lato: 'destra' as const, frames: [], apiceFrame: m, costruzioneSpigolo: 0.2 };
+  const posa = (alto: number) => ({ pts: Array.from({ length: 33 }, (_, i) => ({ y: i >= 11 && i <= 28 ? ((i - 11) / 17) * alto : 0 })) });
+  it('sotto 70 px avvisa e scende a media, sopra resta alta', () => {
+    const piccolo = Array.from({ length: 10 }, (_, i) => ({ t: i / 10, m, pose: posa(55) }));
+    const a = affidabilita(piccolo, [curva])!;
+    expect(a.livello).toBe('media'); expect(a.altezza).toBe(55); expect(a.motivo).toContain('sciatore piccolo');
+    const grande = Array.from({ length: 10 }, (_, i) => ({ t: i / 10, m, pose: posa(140) }));
+    expect(affidabilita(grande, [curva])!.livello).toBe('alta');
+  });
+});
