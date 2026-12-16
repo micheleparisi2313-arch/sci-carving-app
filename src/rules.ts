@@ -437,3 +437,15 @@ export function tempiSequenza(c: Pick<Curva, 'inizio' | 'apice' | 'fine'>): { t:
     { t: c.fine, nome: 'fine' },
   ];
 }
+
+/**
+ * Sposta ogni momento della sequenza sul fotogramma misurato più vicino (stessa curva, max 0,25 s):
+ * così ogni immagine ha lo scheletro e l'inquadratura giusta. Se non ce n'è, il momento resta com'è.
+ */
+export function agganciaMisurati(momenti: { t: number; nome: string }[], misurati: number[], max = 0.25): { t: number; nome: string }[] {
+  return momenti.map((m) => {
+    let best = m.t, d = Infinity;
+    for (const t of misurati) { const x = Math.abs(t - m.t); if (x < d) { d = x; best = t; } }
+    return d <= max ? { ...m, t: best } : m;
+  });
+}

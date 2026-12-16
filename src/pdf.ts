@@ -24,6 +24,8 @@ export type DatiReferto = {
   ritmo: Giudizio | null;
   simm: { destra: number; sinistra: number; esito: Esito } | null;
   stagione?: Stagione | null;
+  /** La curva migliore dall'inizio alla fine: cinque fotogrammi (vedi tempiSequenza). */
+  sequenza?: { curva: number; foto: { img: string; w: number; h: number }[]; momenti: { t: number; nome: string }[] } | null;
 };
 
 const ABETE: [number, number, number] = [30, 58, 47];
@@ -278,6 +280,24 @@ export async function creaPdf(d: DatiReferto, fotogrammi: { img: string; w: numb
       testo(`${x.voce}: ${x.a} nella migliore, ${x.b} nella peggiore.`, 9.5);
     }
     testo('Riguarda nel video queste due curve: la differenza tra le due ti dice cosa ripetere e cosa correggere.', 8.5, { color: ROCCIA });
+  }
+
+  // --- la curva migliore dall'inizio alla fine, in sequenza ---
+  const sq = d.sequenza;
+  if (sq && sq.foto.length === sq.momenti.length && sq.foto.length) {
+    const n = sq.foto.length, gap = 3, cw = (L - gap * (n - 1)) / n, f0 = sq.foto[0];
+    const h = (cw * f0.h) / f0.w;
+    spazio(h + 26);
+    titolo(`La curva migliore dall'inizio alla fine (curva ${sq.curva + 1} a ${d.curve[sq.curva].lato} · ${scalaCarv(d.perCurva[sq.curva])})`);
+    sq.foto.forEach((f, k) => {
+      const x = M + k * (cw + gap), m = sq.momenti[k];
+      doc.addImage(f.img, 'JPEG', x, y, cw, h);
+      doc.setFont('helvetica', m.nome === 'apice' ? 'bold' : 'normal'); doc.setFontSize(8);
+      doc.setTextColor(...(m.nome === 'apice' ? ABETE : ROCCIA));
+      doc.text(pulito(m.nome ? `${m.nome} · ${m.t.toFixed(1)} s` : `${m.t.toFixed(1)} s`), x, y + h + 4);
+    });
+    y += h + 8;
+    testo('Guarda come cambiano spalle, bacino e ginocchia lungo la curva: è la tua curva da ripetere.', 8.5, { color: ROCCIA });
   }
 
   // --- la stagione dell'allievo (dallo storico sul telefono) ---

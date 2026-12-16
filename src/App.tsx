@@ -9,7 +9,7 @@ import { creaPdf, fotogrammiApice, scarica } from './pdf';
 import type { P2 } from './metrics';
 import { trovaCurve } from './turns';
 import { creaCamera } from './zoom';
-import { CURVE_CLASSIFICA, CURVE_MINIME, carvingScore, giudizio7, punteggioClassifica, punteggioCurva, giudicaCurva, giudicaRitmo, priorita, puntiDiForza, OBIETTIVI, curveDaConfrontare, differenzeCurve, esitoFocus, punteggi, riconosciArco, scalaCarv, simmetria, type Curva, type Esito, type Giudizio, type Livello } from './rules';
+import { CURVE_CLASSIFICA, CURVE_MINIME, carvingScore, giudizio7, punteggioClassifica, punteggioCurva, giudicaCurva, giudicaRitmo, priorita, puntiDiForza, OBIETTIVI, curveDaConfrontare, differenzeCurve, esitoFocus, punteggi, riconosciArco, scalaCarv, simmetria, tempiSequenza, agganciaMisurati, type Curva, type Esito, type Giudizio, type Livello } from './rules';
 import { affidabilita } from './affidabilita';
 import { parla, testoReferto, voceDisponibile } from './voce';
 import { riepilogoStagione } from './stagione';
@@ -466,11 +466,19 @@ export default function App() {
       // un fotogramma all'apice di ogni curva (al massimo 12), con i puntini del tronco
       const curve = referto.curve.slice(0, 12);
       const foto = await fotogrammiApice(v, analisi, curve.map((c) => c.apice));
+      // la curva migliore in sequenza (inizio, apice, fine), se ci sono almeno due curve
+      let sequenza = null;
+      if (referto.curve.length >= 2) {
+        const best = referto.perCurva.indexOf(Math.max(...referto.perCurva));
+        const momenti = agganciaMisurati(tempiSequenza(referto.curve[best]), analisi.campioni.filter((c) => c.pose && c.m).map((c) => c.t));
+        const fs = await fotogrammiApice(v, analisi, momenti.map((m) => m.t), 400);
+        if (fs.length === momenti.length) sequenza = { curva: best, foto: fs, momenti };
+      }
       const f = await creaPdf({
         nome: nome || 'video', data: new Date(), livello, arco: referto.arco,
         score: referto.score, aff: referto.aff, classifica: referto.classifica, curve: referto.curve, perCurva: referto.perCurva,
         giudizi: referto.giudizi, punti: referto.punti, top: referto.top, ritmo: referto.ritmo, simm: referto.simm,
-        stagione: riepilogoStagione(storico),
+        stagione: riepilogoStagione(storico), sequenza,
       }, foto.map((x, i) => ({ ...x, didascalia: `Curva ${i + 1} a ${curve[i].lato} · ${giudizio7(referto.perCurva[i])} ${scalaCarv(referto.perCurva[i])}` })));
       scarica(f);
       setScarico({ cosa: null, p: 1, msg: `Referto salvato: ${f.name}` });
