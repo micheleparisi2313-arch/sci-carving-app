@@ -359,3 +359,17 @@ describe('sequenza sui fotogrammi misurati', () => {
     expect(m[1].t).toBe(2); // 2.4 è troppo lontano
   });
 });
+
+describe('fasi della curva', () => {
+  it('impostazione fino al 70% dello spigolo, conduzione fino all\'apice, poi chiusura', async () => {
+    const { fasiCurva, faseA } = await import('./rules');
+    const c = { inizio: 0, fine: 2, apice: 1.2, costruzioneSpigolo: 0.3 };
+    expect(fasiCurva(c).map((f) => [f.fase, f.da, f.a])).toEqual([['impostazione', 0, 0.6], ['conduzione', 0.6, 1.2], ['chiusura', 1.2, 2]]);
+    expect(faseA(c, 0.1)).toBe('impostazione');
+    expect(faseA(c, 1)).toBe('conduzione');
+    expect(faseA(c, 1.9)).toBe('chiusura');
+    expect(faseA(c, 2.5)).toBeNull();
+    // spigolo pieno dopo l'apice (dato sporco): la conduzione non va oltre l'apice
+    expect(fasiCurva({ ...c, costruzioneSpigolo: 0.9 })[0].a).toBe(1.2);
+  });
+});

@@ -24,7 +24,7 @@ Regola d'oro: la correttezza tecnica dello sci viene prima della grafica. Niente
 1. **Robustezza su iPhone vero**: chiedere a Michele una prova; se qualcosa si blocca, la riga "Dettagli per Michele" o una registrazione dello schermo.
 6. **Pagina referto stile Carv**: punteggio grande con scala delle fasce, 3 "focus" con esercizio correttivo, criteri a schede.
 7. **Esercizi correttivi** per ogni criterio (testi di Michele) nel referto e nel PDF.
-9. **Fasi della curva** (impostazione, conduzione, chiusura) mostrate sulla timeline e usate nei giudizi.
+9. **Fasi della curva** (impostazione, conduzione, chiusura): mostrate sulla linea del tempo e sotto il video (16/12); manca usarle nei giudizi (serve il parere di Michele su cosa guardare in ogni fase).
 10. **Confronto con una curva di riferimento** (Livello 7) affiancato o sovrapposto. (Fatto 15/12 il confronto tra due curve dello stesso video.)
 11. **Commento vocale di Michele** sul video scaricato (registrato dal telefono) per le correzioni a pagamento, come OnForm/Givego.
 12. **Strumenti di disegno** sul fermo immagine: fatte le linee con l'angolo, l'angolo tra due linee, i cerchi, le frecce e "Togli l'ultimo" (15-16/12). Possibili in futuro: testo e colori.
@@ -160,6 +160,10 @@ Regola d'oro: la correttezza tecnica dello sci viene prima della grafica. Niente
 - **Sequenza nel referto PDF**: dopo "La curva migliore e la peggiore a confronto" c'è "La curva migliore dall'inizio alla fine", con 5 fotogrammi affiancati (inizio, apice, fine e i due momenti in mezzo).
 - **Sequenza più pulita**: ogni momento si aggancia al fotogramma misurato più vicino (entro 0,25 s). Prima, su L7, un fotogramma usciva senza scheletro e con lo sciatore tagliato; ora sono tutti inquadrati. Vale anche per il tasto "Sequenza".
 - Risultato: L7 143, IMG_3126 145, IMG_5305 139; zero errori in console; 47 test passati.
+
+### Giro automatico – 16/12/2026 11:52 ora italiana (giro delle 10:52 UTC, senza ricerca: tocca al prossimo giro)
+- **Fasi della curva**: ogni curva sulla linea del tempo ha due tacche che la dividono in impostazione, conduzione e chiusura; sotto il video, mentre scorre, compare la fase del momento ("Curva 1 a destra · buono 143 · conduzione"). Le fasi si stimano dallo spigolo misurato: impostazione finché lo spigolo non arriva al 70% del massimo, conduzione fino all'apice (massimo spigolo), poi chiusura. Nessun nuovo punteggio: solo per orientarsi nel video.
+- Risultato: L7 143, IMG_3126 145, IMG_5305 139; zero errori in console; 48 test passati.
 
 ## 4. Ricerche fatte
 

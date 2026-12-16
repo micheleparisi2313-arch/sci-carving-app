@@ -205,6 +205,9 @@ td { font-family: var(--mono); }
 .lc-curva.v-insufficiente { background: var(--g1); } .lc-curva.v-sufficiente { background: var(--g2); } .lc-curva.v-discreto { background: var(--g3); }
 .lc-curva.v-buono { background: var(--g4); } .lc-curva.v-molto-buono { background: var(--g5); } .lc-curva.v-ottimo { background: var(--g6); } .lc-curva.v-perfetto { background: var(--g7); }
 .lc-ora { position: absolute; top: -3px; bottom: -3px; width: 3px; margin-left: -1.5px; border-radius: 2px; background: var(--abete); pointer-events: none; }
+.lc-fase { position: absolute; bottom: 3px; height: 7px; width: 2px; margin-left: -1px; border-radius: 1px; background: rgba(255, 255, 255, .7); pointer-events: none; }
+.lc-curva span { position: relative; }
+.lc-fase-nome { color: var(--abete); font-weight: 600; }
 .lc-nota { margin: 6px 0 0; font-size: 14px; color: var(--roccia); min-height: 1.5em; }
 .secondario { margin-top: 10px; background: var(--soft); color: var(--abete); box-shadow: none; }
 
