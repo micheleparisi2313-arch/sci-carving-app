@@ -15,7 +15,7 @@ import { parla, testoReferto, voceDisponibile } from './voce';
 import { riepilogoStagione } from './stagione';
 import { creaLinkSfida, esitoSfida, leggiSfida, testoSfida } from './sfida';
 import { caricaStorico, salvaNelloStorico, type VoceStorico } from './storage';
-import { fotogrammaAnnotato, condividi, creaClip } from './share';
+import { fotogrammaAnnotato, condividi, creaClip, sequenzaCurva } from './share';
 import { Progressi, RiepilogoStagione } from './Progressi';
 import { Traccia } from './Traccia';
 import { Guida } from './Guida';
@@ -66,7 +66,7 @@ export default function App() {
   // l'analisi precedente, per dire com'è andato il focus della volta scorsa
   const [precedente, setPrecedente] = useState<VoceStorico | null>(null);
   // download: referto PDF e video analizzato, creati sul telefono
-  const [scarico, setScarico] = useState<{ cosa: 'pdf' | 'video' | null; p: number; msg?: string }>({ cosa: null, p: 0 });
+  const [scarico, setScarico] = useState<{ cosa: 'pdf' | 'video' | 'sequenza' | null; p: number; msg?: string }>({ cosa: null, p: 0 });
   const videoRef = useRef<HTMLVideoElement>(null);
   const overlayRef = useRef<HTMLCanvasElement>(null);
   const refertoRef = useRef<HTMLElement>(null);
@@ -286,6 +286,25 @@ export default function App() {
       setScarico({ cosa: null, p: 0, msg: esito === 'condivisa' ? 'Fotogramma condiviso.' : 'Fotogramma scaricato.' });
     } catch (err) {
       setScarico({ cosa: null, p: 0, msg: `Non riesco a creare il fotogramma: ${err instanceof Error ? err.message : String(err)}` });
+    }
+  }
+
+  /** La curva che si sta guardando (o la più vicina) in un'unica immagine: dall'inizio alla fine, cinque fotogrammi. */
+  async function esportaSequenza() {
+    const v = videoRef.current;
+    if (!v || !analisi || !referto || scarico.cosa || !referto.curve.length) return;
+    v.pause();
+    const t = v.currentTime;
+    const i = referto.curve.map((c, j) => ({ j, d: t >= c.inizio && t <= c.fine ? 0 : Math.min(Math.abs(t - c.inizio), Math.abs(t - c.fine)) }))
+      .sort((a, b) => a.d - b.d)[0].j;
+    setScarico({ cosa: 'sequenza', p: 0 });
+    try {
+      const f = await sequenzaCurva(v, analisi, referto.curve[i], i, referto.perCurva[i]);
+      v.currentTime = t;
+      const esito = await condividi(f);
+      setScarico({ cosa: null, p: 0, msg: esito === 'condivisa' ? `Sequenza della curva ${i + 1} condivisa.` : `Sequenza della curva ${i + 1} scaricata.` });
+    } catch (err) {
+      setScarico({ cosa: null, p: 0, msg: `Non riesco a creare la sequenza: ${err instanceof Error ? err.message : String(err)}` });
     }
   }
 
@@ -621,6 +640,7 @@ export default function App() {
               {nLinee > 0 && <button type="button" onClick={() => { tratti.current.linee.pop(); setNLinee(tratti.current.linee.length); }}>Togli l'ultimo</button>}
               {nLinee > 1 && <button type="button" onClick={() => { tratti.current = { t: -1, linee: [] }; setNLinee(0); }}>Cancella</button>}
               <button type="button" disabled={!!scarico.cosa} onClick={esportaFotogramma}>Foto</button>
+              <button type="button" disabled={!!scarico.cosa} onClick={esportaSequenza}>{scarico.cosa === 'sequenza' ? 'Preparo…' : 'Sequenza'}</button>
             </div>
           )}
           {fase === 'referto' && analisi && disegna && (

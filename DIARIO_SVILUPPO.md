@@ -36,7 +36,7 @@ Regola d'oro: la correttezza tecnica dello sci viene prima della grafica. Niente
 18. **Valutare RTMPose / RTMW3D** (via onnxruntime-web, rtmlib-ts) come alternativa a MediaPipe per sciatori piccoli o lontani.
 20. **Ricerca dello sciatore al primo tocco lenta** (una volta su 4 nel cloud > 30 s): ora il modello parte già al tocco su "Scegli"; verificare.
 22. **Riepilogo di stagione**: fatto nell'app e nel PDF (15/12).
-23. **Sequenza della curva in un'immagine** (come la "Motion Photo" di EDGIN): 4-5 fotogrammi della stessa curva (inizio, apice, chiusura) affiancati, con lo scheletro, da scaricare o mettere nel PDF.
+23. **Sequenza della curva in un'immagine** (come la "Motion Photo" di EDGIN): fatta come immagine da scaricare (16/12); manca nel PDF.
 21. **Analisi più veloce**: misurare su iPhone; nel cloud 50-90 s per 10-20 s di video.
 
 ## 3. Registro dei cicli
@@ -151,6 +151,10 @@ Regola d'oro: la correttezza tecnica dello sci viene prima della grafica. Niente
 ### Giro automatico – 16/12/2026 05:52 ora italiana (giro delle 04:52 UTC, con ricerca avanzata)
 - **Frecce sul fermo immagine**: in "Disegna" ora c'è anche Freccia (parti dalla parte del corpo e trascina dove dovrebbe andare). Nuovo tasto **"Togli l'ultimo"** per annullare solo l'ultimo disegno; "Cancella" (tutto) compare da due disegni in su. Le frecce non entrano nell'angolo "tra le linee".
 - Risultato: L7 143, IMG_3126 145, IMG_5305 139; zero errori in console; 45 test passati.
+
+### Giro automatico – 16/12/2026 07:52 ora italiana (giro delle 06:52 UTC, senza ricerca: tocca al prossimo giro)
+- **Sequenza della curva**: nuovo tasto "Sequenza" sotto il video. Prende la curva che si sta guardando (o la più vicina) e crea un'unica immagine con 5 fotogrammi ingranditi sullo sciatore (inizio, verso l'apice, apice, verso la fine, fine), lo scheletro, il punteggio della curva e la firma di Michele. Si condivide su WhatsApp come la Foto. Tempo: 2-6 s nel cloud.
+- Risultato: L7 143, IMG_3126 145, IMG_5305 139; zero errori in console; 46 test passati.
 
 ## 4. Ricerche fatte
 

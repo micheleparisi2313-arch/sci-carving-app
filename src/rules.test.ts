@@ -339,3 +339,14 @@ describe('frecce sul fermo immagine', () => {
     expect(soloLinee([{ a: { x: 0, y: 0 }, b: { x: 1, y: 1 }, forma: 'freccia' }])).toHaveLength(0);
   });
 });
+
+describe('sequenza della curva', () => {
+  it('cinque momenti in ordine, apice al centro', async () => {
+    const { tempiSequenza } = await import('./rules');
+    const m = tempiSequenza({ inizio: 2, apice: 3, fine: 5 });
+    expect(m.map((x) => x.t)).toEqual([2, 2.5, 3, 4, 5]);
+    expect(m[2].nome).toBe('apice');
+    // apice fuori dalla curva (dato sporco): resta dentro
+    expect(tempiSequenza({ inizio: 2, apice: 9, fine: 5 })[2].t).toBe(5);
+  });
+});
