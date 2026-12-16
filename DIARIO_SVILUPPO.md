@@ -138,6 +138,11 @@ Regola d'oro: la correttezza tecnica dello sci viene prima della grafica. Niente
 - **Foto del maestro in WebP**: da 74 a 41 kB (−45%), stessa risoluzione 1200 px; testata, PDF, video e Foto la usano come prima.
 - Risultato: L7 143, IMG_3126 145, IMG_5305 139; zero errori in console; 42 test passati.
 
+### Giro automatico – 16/12/2026 02:52 ora italiana (giro delle 01:52 UTC, con ricerca avanzata)
+- **Riprovati i video con sciatori lontani** che l'11/12 davano "sciatore non trovato": registrazione schermo Instagram (421da543, sciatore alto ~61 px) → 3 curve, 125; video .mov 478x850 (0a86cce2, tocco a 14 s, ~54 px) → 2 curve, 130. Ora funzionano grazie al tracciamento e ai ritagli ingranditi dei giorni scorsi.
+- **Affidabilità con la grandezza dello sciatore**: si misura l'altezza mediana spalle-caviglie nel video; sotto 70 px l'affidabilità scende a "media" e spiega "sciatore piccolo nel video (61 px): misure meno precise, riprendi più da vicino". Video di riferimento: Michele 87 px, L7 141, IMG_5305 177 (nessun cambiamento per loro). Punteggi invariati.
+- Risultato: L7 143, IMG_3126 145, IMG_5305 139; zero errori in console; 43 test passati.
+
 ## 4. Ricerche fatte
 
 - 14/12 Carv 25/26: percorso di coaching per "Skills" invece che per sole metriche ([blog Carv](https://getcarv.com/blog/skills-carvs-new-coaching-pathway-2), [novità 25/26](https://getcarv.com/whats-new), [changelog](https://carv.featurebase.app/changelog)). Idea: legare ogni criterio a un esercizio e a un obiettivo della settimana.
@@ -183,6 +188,12 @@ Regola d'oro: la correttezza tecnica dello sci viene prima della grafica. Niente
   - "Edging velocity" ([SciTePress 2025](https://www.scitepress.org/publishedPapers/2025/136651/pdf/index.html)): velocità con cui lo sci va sullo spigolo a inizio curva, misurata con sensori negli scarponi su un solo sciatore esperto: 41 °/s in curva condotta derapata, 69 °/s carving moderato, 82 °/s carving da gara; spigolo massimo 35°/54°/62°. Ipotesi: spigolo precoce = curva più efficace. Dal video con la posa non è abbastanza stabile (provato, vedi sopra); il nostro "Tempismo di curva" (quando lo spigolo è pieno) resta la misura giusta.
   - Divisione automatica in curve dai sensori del telefono sul polpaccio ([IJCAI 2026](https://www.ijcai.org/proceedings/2026/0828.pdf)): 90% di accuratezza, errori soprattutto nei passaggi tra curve e coi principianti. Conferma che il cambio curva è il punto più delicato anche per noi (soglie di inclinazione e GAP_S).
   - Carv senza sensori: pagine di supporto sul telefono ([compatibilità](https://getcarv.com/blog/phone-compatibility-with-carv)) senza dettagli tecnici sull'accuratezza; nessuna analisi video del corpo trovata → il nostro vantaggio sul corpo e sui criteri del maestro resta.
+
+- 16/12 01:52 ricerca avanzata (persone piccole nell'immagine):
+  - Super-risoluzione e posa ([SciTePress 2022](https://www.scitepress.org/PublishedPapers/2022/108637/108637.pdf)): ingrandire l'immagine aiuta molto le persone piccole (fino a +160% di precisione per le più piccole) ma peggiora quelle già grandi; conviene solo sotto ~3500 pixel di area. Il nostro ritaglio ingrandito a 384 px fa già questo in modo semplice; una super-risoluzione vera sarebbe troppo pesante per il telefono.
+  - Modelli per persone medio-piccole ([HRPVT](https://arxiv.org/html/2410.22079v1)) e localizzazione di atleti lontani ([arXiv 2609.02705](https://arxiv.org/pdf/2609.02705)): migliori sui dataset, ma non disponibili per il browser.
+  - MediaPipe Pose Landmarker ([guida web](https://developers.google.com/edge/mediapipe/solutions/vision/pose_landmarker/web_js)): nessuna versione nuova rispetto alla 1.2.3 in uso.
+  - → Conclusione: niente cambio di modello; meglio dire chiaramente quando lo sciatore è piccolo (fatto).
 
 ## 5. Domande per Michele
 
