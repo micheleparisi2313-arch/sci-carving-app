@@ -469,3 +469,14 @@ export function faseA(c: Pick<Curva, 'inizio' | 'fine' | 'apice' | 'costruzioneS
   if (t < c.inizio || t > c.fine) return null;
   return fasiCurva(c).find((f) => t < f.a)?.fase ?? 'chiusura';
 }
+
+/** La sequenza pronta: momenti agganciati ai fotogrammi misurati e chiamati con la loro fase (l'apice resta "apice"). */
+export function sequenzaConFasi(c: Curva, misurati: number[]): { t: number; nome: string }[] {
+  return agganciaMisurati(tempiSequenza(c), misurati).map((m, i) => ({ t: m.t, nome: i === 2 ? 'apice' : faseA(c, m.t) ?? '' }));
+}
+
+/** Tra due curve (spigoli che cambiano): l'indice della curva appena finita, o -1. */
+export function cambioTraCurve(curve: Pick<Curva, 'inizio' | 'fine'>[], t: number): number {
+  for (let i = 0; i + 1 < curve.length; i++) if (t > curve[i].fine && t < curve[i + 1].inizio && curve[i + 1].inizio - curve[i].fine <= 1.5) return i;
+  return -1;
+}

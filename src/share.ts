@@ -2,7 +2,7 @@
 
 import type { Analisi } from './analyze';
 import { disegnaLinee, disegnaPosa, pannello, posaVicina, type Linea } from './overlay';
-import { agganciaMisurati, giudizio7, scalaCarv, tempiSequenza, type Curva, type Giudizio } from './rules';
+import { giudizio7, scalaCarv, sequenzaConFasi, type Curva, type Giudizio } from './rules';
 import { fotogrammiApice } from './pdf';
 import type { Camera } from './zoom';
 import { MAESTRO, LOGO_BIANCO, FOTO, immagine } from './brand';
@@ -217,7 +217,7 @@ export async function fotogrammaAnnotato(video: HTMLVideoElement, analisi: Anali
  * affiancati e ingranditi sullo sciatore, con lo scheletro, il punteggio della curva e la firma di Michele.
  */
 export async function sequenzaCurva(video: HTMLVideoElement, analisi: Analisi, curva: Curva, indice: number, punti: number): Promise<File> {
-  const momenti = agganciaMisurati(tempiSequenza(curva), analisi.campioni.filter((c) => c.pose && c.m).map((c) => c.t));
+  const momenti = sequenzaConFasi(curva, analisi.campioni.filter((c) => c.pose && c.m).map((c) => c.t));
   const foto = await fotogrammiApice(video, analisi, momenti.map((m) => m.t), 480);
   if (foto.length !== momenti.length) throw new Error('video non pronto');
   const logo = await immagine(LOGO_BIANCO);

@@ -9,7 +9,7 @@ import { creaPdf, fotogrammiApice, scarica } from './pdf';
 import type { P2 } from './metrics';
 import { trovaCurve } from './turns';
 import { creaCamera } from './zoom';
-import { CURVE_CLASSIFICA, CURVE_MINIME, carvingScore, giudizio7, punteggioClassifica, punteggioCurva, giudicaCurva, giudicaRitmo, priorita, puntiDiForza, OBIETTIVI, curveDaConfrontare, differenzeCurve, esitoFocus, punteggi, riconosciArco, scalaCarv, simmetria, tempiSequenza, agganciaMisurati, fasiCurva, faseA, type Curva, type Esito, type Giudizio, type Livello } from './rules';
+import { CURVE_CLASSIFICA, CURVE_MINIME, carvingScore, giudizio7, punteggioClassifica, punteggioCurva, giudicaCurva, giudicaRitmo, priorita, puntiDiForza, OBIETTIVI, curveDaConfrontare, differenzeCurve, esitoFocus, punteggi, riconosciArco, scalaCarv, simmetria, sequenzaConFasi, cambioTraCurve, fasiCurva, faseA, type Curva, type Esito, type Giudizio, type Livello } from './rules';
 import { affidabilita } from './affidabilita';
 import { parla, testoReferto, voceDisponibile } from './voce';
 import { riepilogoStagione } from './stagione';
@@ -470,7 +470,7 @@ export default function App() {
       let sequenza = null;
       if (referto.curve.length >= 2) {
         const best = referto.perCurva.indexOf(Math.max(...referto.perCurva));
-        const momenti = agganciaMisurati(tempiSequenza(referto.curve[best]), analisi.campioni.filter((c) => c.pose && c.m).map((c) => c.t));
+        const momenti = sequenzaConFasi(referto.curve[best], analisi.campioni.filter((c) => c.pose && c.m).map((c) => c.t));
         const fs = await fotogrammiApice(v, analisi, momenti.map((m) => m.t), 400);
         if (fs.length === momenti.length) sequenza = { curva: best, foto: fs, momenti };
       }
@@ -1002,6 +1002,7 @@ function LineaCurve({ curve, punti, ora, t0, t1, onVai }: { curve: Curva[]; punt
   const d = Math.max(0.1, t1 - t0);
   const x = (t: number) => `${(100 * (t - t0)) / d}%`;
   const attiva = curve.findIndex((c) => ora >= c.inizio - 0.15 && ora <= c.fine + 0.15);
+  const cambio = cambioTraCurve(curve, ora), fase = attiva >= 0 ? faseA(curve[attiva], ora) : null;
   return (
     <div className="linea-curve" role="group" aria-label="Curve nel video">
       <div className="lc-pista">
@@ -1017,7 +1018,7 @@ function LineaCurve({ curve, punti, ora, t0, t1, onVai }: { curve: Curva[]; punt
         ))}
         <i className="lc-ora" style={{ left: x(Math.min(t1, Math.max(t0, ora))) }} />
       </div>
-      <p className="lc-nota">{attiva >= 0 ? <>Curva {attiva + 1} a {curve[attiva].lato} · <b>{giudizio7(punti[attiva])} {scalaCarv(punti[attiva])}</b>{faseA(curve[attiva], ora) && <> · <span className="lc-fase-nome">{faseA(curve[attiva], ora)}</span></>}</> : 'Tocca una curva per rivederla nel punto di massimo spigolo'}</p>
+      <p className="lc-nota">{cambio >= 0 ? <>Cambio di spigolo tra la curva {cambio + 1} e la {cambio + 2}</> : attiva >= 0 ? <>Curva {attiva + 1} a {curve[attiva].lato} · <b>{giudizio7(punti[attiva])} {scalaCarv(punti[attiva])}</b>{fase && <> · <span className="lc-fase-nome">{fase}</span></>}</> : 'Tocca una curva per rivederla nel punto di massimo spigolo'}</p>
     </div>
   );
 }

@@ -373,3 +373,14 @@ describe('fasi della curva', () => {
     expect(fasiCurva({ ...c, costruzioneSpigolo: 0.9 })[0].a).toBe(1.2);
   });
 });
+
+describe('sequenza con le fasi e cambio tra curve', () => {
+  it('nomina i fotogrammi con la fase', async () => {
+    const { sequenzaConFasi, cambioTraCurve } = await import('./rules');
+    const c = { inizio: 0, fine: 2, apice: 1.2, costruzioneSpigolo: 0.3, lato: 'destra', frames: [], apiceFrame: {} } as never;
+    expect(sequenzaConFasi(c, []).map((m) => m.nome)).toEqual(['impostazione', 'conduzione', 'apice', 'chiusura', 'chiusura']);
+    const curve = [{ inizio: 0, fine: 2 }, { inizio: 2.6, fine: 4 }, { inizio: 8, fine: 9 }];
+    expect(cambioTraCurve(curve, 2.3)).toBe(0);
+    expect(cambioTraCurve(curve, 5)).toBe(-1); // pausa lunga: non è un cambio
+  });
+});
