@@ -6,7 +6,7 @@ import type { Analisi } from './analyze';
 import type { P2 } from './metrics';
 import { EDGES } from './pose';
 import { scheletriLisci } from './liscio';
-import { angoloLinea, angoloTraLinee, type Linea, type Punto } from './linee';
+import { angoloLinea, angoloTraLinee, soloLinee, type Linea, type Punto } from './linee';
 export type { Linea, Punto, Tratti } from './linee';
 import { lineTilt } from './metrics';
 import { giudizio7, scalaCarv, type Giudizio } from './rules';
@@ -130,6 +130,14 @@ export function disegnaLinee(ctx: CanvasRenderingContext2D, linee: Linea[], map:
   ctx.lineCap = 'round';
   for (const l of linee) {
     const a = map(l.a), b = map(l.b);
+    if (l.forma === 'cerchio') {
+      const r = Math.hypot(b.x - a.x, b.y - a.y);
+      ctx.strokeStyle = 'rgba(10,16,14,.55)'; ctx.lineWidth = 5 * k;
+      ctx.beginPath(); ctx.arc(a.x, a.y, r, 0, Math.PI * 2); ctx.stroke();
+      ctx.strokeStyle = '#e0913a'; ctx.lineWidth = 3 * k;
+      ctx.beginPath(); ctx.arc(a.x, a.y, r, 0, Math.PI * 2); ctx.stroke();
+      continue;
+    }
     ctx.strokeStyle = 'rgba(10,16,14,.55)'; ctx.lineWidth = 5 * k;
     ctx.beginPath(); ctx.moveTo(a.x, a.y); ctx.lineTo(b.x, b.y); ctx.stroke();
     ctx.strokeStyle = '#e0913a'; ctx.lineWidth = 3 * k;
@@ -146,9 +154,10 @@ export function disegnaLinee(ctx: CanvasRenderingContext2D, linee: Linea[], map:
     ctx.fillText(testo, x + 5 * k, y + h / 2);
   }
   // con due o più linee: anche l'angolo tra le ultime due, vicino alla fine dell'ultima
-  if (linee.length >= 2) {
-    const l = linee[linee.length - 1], b = map(l.b);
-    const testo = `tra le linee ${angoloTraLinee(linee[linee.length - 2], l)}°`;
+  const vere = soloLinee(linee);
+  if (vere.length >= 2) {
+    const l = vere[vere.length - 1], b = map(l.b);
+    const testo = `tra le linee ${angoloTraLinee(vere[vere.length - 2], l)}°`;
     ctx.font = `700 ${13 * k}px system-ui, sans-serif`;
     const w = ctx.measureText(testo).width + 12 * k, h = 22 * k;
     const x = Math.min(b.x + 8 * k, ctx.canvas.width / (ctx.getTransform().a || 1) - w - 4 * k), y = b.y + 8 * k;

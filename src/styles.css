@@ -279,6 +279,7 @@ input[type=range] { accent-color: var(--larice); }
 .cf-forte td { font-weight: 700; }
 .cf-forte td:last-child { color: #c2701c; }
 .stage canvas.disegno { cursor: crosshair; touch-action: none; }
+.disegno-box { margin: 8px 0 0; }
 .disegno-nota { margin: 6px 2px 0; }
 
 /* un solo focus per la prossima discesa (come il "Focus skill" di Carv) */
