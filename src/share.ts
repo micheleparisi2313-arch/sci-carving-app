@@ -2,7 +2,8 @@
 
 import type { Analisi } from './analyze';
 import { disegnaLinee, disegnaPosa, pannello, posaVicina, type Linea } from './overlay';
-import type { Curva, Giudizio } from './rules';
+import { giudizio7, scalaCarv, tempiSequenza, type Curva, type Giudizio } from './rules';
+import { fotogrammiApice } from './pdf';
 import type { Camera } from './zoom';
 import { MAESTRO, LOGO_BIANCO, FOTO, immagine } from './brand';
 
@@ -209,4 +210,49 @@ export async function fotogrammaAnnotato(video: HTMLVideoElement, analisi: Anali
   ctx.fillText(testo, W - m - tw - fs * 0.5, H - m - bh / 2); ctx.textBaseline = 'alphabetic';
   const blob = await new Promise<Blob>((res, rej) => c.toBlob((b) => (b ? res(b) : rej(new Error('immagine non creata'))), 'image/jpeg', 0.9));
   return new File([blob], `fotogramma-${t.toFixed(2).replace('.', '-')}s.jpg`, { type: 'image/jpeg' });
+}
+
+/**
+ * La curva intera in un'immagine: cinque fotogrammi (inizio, verso l'apice, apice, verso la fine, fine)
+ * affiancati e ingranditi sullo sciatore, con lo scheletro, il punteggio della curva e la firma di Michele.
+ */
+export async function sequenzaCurva(video: HTMLVideoElement, analisi: Analisi, curva: Curva, indice: number, punti: number): Promise<File> {
+  const momenti = tempiSequenza(curva);
+  const foto = await fotogrammiApice(video, analisi, momenti.map((m) => m.t), 480);
+  if (foto.length !== momenti.length) throw new Error('video non pronto');
+  const logo = await immagine(LOGO_BIANCO);
+  const fw = foto[0].w, fh = foto[0].h, gap = 8, testa = 64, piede = 54;
+  const W = fw * foto.length + gap * (foto.length + 1), H = testa + fh + piede;
+  const c = document.createElement('canvas'); c.width = W; c.height = H;
+  const ctx = c.getContext('2d')!;
+  ctx.fillStyle = '#10130f'; ctx.fillRect(0, 0, W, H);
+  ctx.fillStyle = '#fff'; ctx.textBaseline = 'middle';
+  ctx.font = '700 28px system-ui, sans-serif';
+  ctx.fillText(`Curva ${indice + 1} a ${curva.lato}`, gap * 2, testa / 2);
+  ctx.fillStyle = '#e0913a'; ctx.textAlign = 'right';
+  ctx.fillText(`${giudizio7(punti)} ${scalaCarv(punti)}`, W - gap * 2, testa / 2);
+  ctx.textAlign = 'left';
+  const imgs = await Promise.all(foto.map((f) => new Promise<HTMLImageElement>((res, rej) => {
+    const im = new Image(); im.onload = () => res(im); im.onerror = () => rej(new Error('fotogramma non creato')); im.src = f.img;
+  })));
+  imgs.forEach((im, i) => {
+    const x = gap + i * (fw + gap);
+    ctx.drawImage(im, x, testa, fw, fh);
+    const m = momenti[i], testo = m.nome ? `${m.nome} · ${m.t.toFixed(1)} s` : `${m.t.toFixed(1)} s`;
+    ctx.font = '600 20px system-ui, sans-serif';
+    const tw = ctx.measureText(testo).width + 20;
+    ctx.fillStyle = m.nome === 'apice' ? '#e0913a' : 'rgba(10,16,14,.7)';
+    ctx.beginPath(); ctx.roundRect(x + 10, testa + 10, tw, 32, 16); ctx.fill();
+    ctx.fillStyle = m.nome === 'apice' ? '#10130f' : '#fff';
+    ctx.fillText(testo, x + 20, testa + 26);
+  });
+  // firma in basso
+  const lh = 30, lw = logo ? (logo.naturalWidth / logo.naturalHeight) * lh : 0;
+  if (logo) ctx.drawImage(logo, gap * 2, testa + fh + (piede - lh) / 2, lw, lh);
+  ctx.fillStyle = '#fff'; ctx.font = '600 22px system-ui, sans-serif';
+  ctx.fillText(`${MAESTRO.nome} · maestro di sci`, gap * 2 + lw + (lw ? 14 : 0), testa + fh + piede / 2);
+  ctx.fillStyle = 'rgba(255,255,255,.6)'; ctx.textAlign = 'right'; ctx.font = '500 18px system-ui, sans-serif';
+  ctx.fillText('La curva dall\'inizio alla fine', W - gap * 2, testa + fh + piede / 2);
+  const blob = await new Promise<Blob>((res, rej) => c.toBlob((b) => (b ? res(b) : rej(new Error('immagine non creata'))), 'image/jpeg', 0.9));
+  return new File([blob], `sequenza-curva-${indice + 1}.jpg`, { type: 'image/jpeg' });
 }

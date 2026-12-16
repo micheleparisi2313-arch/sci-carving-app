@@ -425,3 +425,15 @@ export function priorita(curve: Giudizio[][], max = 3): Giudizio[] {
   }
   return [...conta.values()].sort((a, b) => b.peso - a.peso).slice(0, max).map((x) => x.g);
 }
+
+/** I momenti di una curva per la "sequenza" in un'immagine: inizio, metà verso l'apice, apice, metà verso la fine, fine. */
+export function tempiSequenza(c: Pick<Curva, 'inizio' | 'apice' | 'fine'>): { t: number; nome: string }[] {
+  const apice = Math.min(Math.max(c.apice, c.inizio), c.fine);
+  return [
+    { t: c.inizio, nome: 'inizio' },
+    { t: (c.inizio + apice) / 2, nome: '' },
+    { t: apice, nome: 'apice' },
+    { t: (apice + c.fine) / 2, nome: '' },
+    { t: c.fine, nome: 'fine' },
+  ];
+}
