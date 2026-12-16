@@ -480,3 +480,19 @@ export function cambioTraCurve(curve: Pick<Curva, 'inizio' | 'fine'>[], t: numbe
   for (let i = 0; i + 1 < curve.length; i++) if (t > curve[i].fine && t < curve[i + 1].inizio && curve[i + 1].inizio - curve[i].fine <= 1.5) return i;
   return -1;
 }
+
+/**
+ * Di quanto è cambiato ogni criterio rispetto all'analisi precedente (solo variazioni di almeno 3 punti:
+ * sotto è rumore della misura). Vuoto se non c'è un'analisi precedente.
+ */
+export function variazioni(ora: { voce: string; punti: number }[], prima?: { punti: { voce: string; punti: number }[] } | null, soglia = 3): Map<string, number> {
+  const m = new Map<string, number>();
+  if (!prima) return m;
+  for (const p of ora) {
+    const q = prima.punti.find((x) => x.voce === p.voce);
+    if (!q || !Number.isFinite(p.punti) || !Number.isFinite(q.punti)) continue;
+    const d = Math.round(p.punti - q.punti);
+    if (Math.abs(d) >= soglia) m.set(p.voce, d);
+  }
+  return m;
+}

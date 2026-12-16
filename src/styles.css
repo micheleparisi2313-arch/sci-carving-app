@@ -158,6 +158,8 @@ button:disabled { opacity: .45; cursor: default; transform: none; }
 .bar { height: 8px; border-radius: 999px; background: var(--soft); overflow: hidden; }
 .bar div { height: 100%; border-radius: inherit; background: var(--g4); transition: width .6s cubic-bezier(.3, .6, .2, 1); }
 .score b { text-align: right; font: 600 15px var(--mono); }
+.score b .vari { display: block; font: 600 11px var(--mono); }
+.vari.su { color: var(--ok); } .vari.giu { color: var(--bad); }
 .extra { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 16px; }
 .extra p { margin: 0; padding: 10px 12px; border-radius: 12px; background: var(--soft); font-size: 14px; }
 .extra b { margin-left: 6px; } .extra small { display: block; color: var(--roccia); font-size: 12px; }

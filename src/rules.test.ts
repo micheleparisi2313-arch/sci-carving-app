@@ -384,3 +384,13 @@ describe('sequenza con le fasi e cambio tra curve', () => {
     expect(cambioTraCurve(curve, 5)).toBe(-1); // pausa lunga: non è un cambio
   });
 });
+
+describe('variazioni rispetto alla volta scorsa', () => {
+  it('solo cambi di almeno 3 punti, niente senza analisi precedente', async () => {
+    const { variazioni } = await import('./rules');
+    const ora = [{ voce: 'A', punti: 80 }, { voce: 'B', punti: 70 }, { voce: 'C', punti: NaN }, { voce: 'D', punti: 60 }];
+    const v = variazioni(ora, { punti: [{ voce: 'A', punti: 72 }, { voce: 'B', punti: 69 }, { voce: 'C', punti: 50 }, { voce: 'D', punti: 66 }] });
+    expect([...v]).toEqual([['A', 8], ['D', -6]]);
+    expect(variazioni(ora, null).size).toBe(0);
+  });
+});

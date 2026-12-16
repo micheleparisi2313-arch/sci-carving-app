@@ -9,7 +9,7 @@ import { creaPdf, fotogrammiApice, scarica } from './pdf';
 import type { P2 } from './metrics';
 import { trovaCurve } from './turns';
 import { creaCamera } from './zoom';
-import { CURVE_CLASSIFICA, CURVE_MINIME, carvingScore, giudizio7, punteggioClassifica, punteggioCurva, giudicaCurva, giudicaRitmo, priorita, puntiDiForza, OBIETTIVI, curveDaConfrontare, differenzeCurve, esitoFocus, punteggi, riconosciArco, scalaCarv, simmetria, sequenzaConFasi, cambioTraCurve, fasiCurva, faseA, type Curva, type Esito, type Giudizio, type Livello } from './rules';
+import { CURVE_CLASSIFICA, CURVE_MINIME, carvingScore, giudizio7, punteggioClassifica, punteggioCurva, giudicaCurva, giudicaRitmo, priorita, puntiDiForza, OBIETTIVI, curveDaConfrontare, differenzeCurve, esitoFocus, punteggi, riconosciArco, scalaCarv, simmetria, sequenzaConFasi, cambioTraCurve, fasiCurva, faseA, variazioni, type Curva, type Esito, type Giudizio, type Livello } from './rules';
 import { affidabilita } from './affidabilita';
 import { parla, testoReferto, voceDisponibile } from './voce';
 import { riepilogoStagione } from './stagione';
@@ -478,7 +478,7 @@ export default function App() {
         nome: nome || 'video', data: new Date(), livello, arco: referto.arco,
         score: referto.score, aff: referto.aff, classifica: referto.classifica, curve: referto.curve, perCurva: referto.perCurva,
         giudizi: referto.giudizi, punti: referto.punti, top: referto.top, ritmo: referto.ritmo, simm: referto.simm,
-        stagione: riepilogoStagione(storico), sequenza,
+        stagione: riepilogoStagione(storico), sequenza, variazioni: Object.fromEntries(variazioni(referto.punti, precedente)),
       }, foto.map((x, i) => ({ ...x, didascalia: `Curva ${i + 1} a ${curve[i].lato} · ${giudizio7(referto.perCurva[i])} ${scalaCarv(referto.perCurva[i])}` })));
       scarica(f);
       setScarico({ cosa: null, p: 1, msg: `Referto salvato: ${f.name}` });
@@ -786,9 +786,9 @@ export default function App() {
               )}
 
               <h3>I criteri del maestro</h3>
-              <Barre punti={referto.punti.filter((p) => p.gruppo === 'maestro')} record={recordCriteri(storico, referto.score.punti)} />
+              <Barre punti={referto.punti.filter((p) => p.gruppo === 'maestro')} record={recordCriteri(storico, referto.score.punti)} vari={variazioni(referto.punti, precedente)} />
               <h3>Gli sci, stimati dal corpo</h3>
-              <Barre punti={referto.punti.filter((p) => p.gruppo === 'sci')} record={recordCriteri(storico, referto.score.punti)} />
+              <Barre punti={referto.punti.filter((p) => p.gruppo === 'sci')} record={recordCriteri(storico, referto.score.punti)} vari={variazioni(referto.punti, precedente)} />
               <div className="extra">
                 {referto.ritmo && <p>Ritmo <b style={{ color: COLORE[referto.ritmo.esito] }}>{referto.ritmo.esito}</b><small>{referto.ritmo.misura}</small></p>}
                 {referto.simm && <p>Simmetria <b style={{ color: COLORE[referto.simm.esito] }}>{referto.simm.esito}</b><small>destra {referto.simm.destra}, sinistra {referto.simm.sinistra}</small></p>}
@@ -1031,7 +1031,7 @@ function recordCriteri(storico: VoceStorico[], punti: number): Map<string, numbe
   return m;
 }
 
-function Barre({ punti, record }: { punti: { voce: string; punti: number }[]; record?: Map<string, number> }) {
+function Barre({ punti, record, vari }: { punti: { voce: string; punti: number }[]; record?: Map<string, number>; vari?: Map<string, number> }) {
   return (
     <div className="scores">
       {punti.map((p) => {
@@ -1040,7 +1040,11 @@ function Barre({ punti, record }: { punti: { voce: string; punti: number }[]; re
           <div key={p.voce} className="score">
             <span>{p.voce}<small className="g7">{giudizio7(p.punti)}{rec !== undefined && Number.isFinite(p.punti) ? (p.punti > rec ? ' · nuovo record' : ` · record ${rec}`) : ''}</small></span>
             <div className="bar"><div className={`v-${slug(giudizio7(p.punti))}`} style={{ width: `${Number.isNaN(p.punti) ? 0 : p.punti}%` }} /></div>
-            <b>{Number.isNaN(p.punti) ? '–' : p.punti}</b>
+            <b>{Number.isNaN(p.punti) ? '–' : p.punti}{vari?.has(p.voce) && (
+              <small className={`vari ${vari.get(p.voce)! > 0 ? 'su' : 'giu'}`} title="Rispetto all'analisi precedente">
+                {vari.get(p.voce)! > 0 ? `▲${vari.get(p.voce)}` : `▼${-vari.get(p.voce)!}`}
+              </small>
+            )}</b>
             {OBIETTIVI[p.voce] && <small className="obiettivo">Obiettivo: {OBIETTIVI[p.voce]}</small>}
           </div>
         );

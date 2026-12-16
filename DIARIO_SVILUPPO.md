@@ -170,6 +170,10 @@ Regola d'oro: la correttezza tecnica dello sci viene prima della grafica. Niente
 - **Cambio di spigolo**: tra una curva e l'altra (pausa fino a 1,5 s) sotto il video compare "Cambio di spigolo tra la curva 1 e la 2", il momento che i maestri guardano di più (vedi ricerca).
 - Risultato: L7 143, IMG_3126 145, IMG_5305 139; zero errori in console; 49 test passati.
 
+### Giro automatico – 16/12/2026 15:52 ora italiana (giro delle 14:52 UTC, senza ricerca: tocca al prossimo giro)
+- **Criteri rispetto alla volta scorsa**: accanto al punteggio di ogni criterio compare quanto è salito (▲8, verde) o sceso (▼5, rosso) rispetto all'analisi precedente dello stesso telefono; anche nel PDF (+8 / -5 sotto il punteggio). Si mostrano solo cambi di almeno 3 punti: sotto è rumore della misura (L7 varia di ±2 tra due analisi uguali).
+- Risultato: L7 143, IMG_3126 145, IMG_5305 139; zero errori in console; 50 test passati.
+
 ## 4. Ricerche fatte
 
 - 14/12 Carv 25/26: percorso di coaching per "Skills" invece che per sole metriche ([blog Carv](https://getcarv.com/blog/skills-carvs-new-coaching-pathway-2), [novità 25/26](https://getcarv.com/whats-new), [changelog](https://carv.featurebase.app/changelog)). Idea: legare ogni criterio a un esercizio e a un obiettivo della settimana.
