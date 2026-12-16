@@ -350,3 +350,12 @@ describe('sequenza della curva', () => {
     expect(tempiSequenza({ inizio: 2, apice: 9, fine: 5 })[2].t).toBe(5);
   });
 });
+
+describe('sequenza sui fotogrammi misurati', () => {
+  it('aggancia al misurato più vicino entro 0,25 s', async () => {
+    const { agganciaMisurati } = await import('./rules');
+    const m = agganciaMisurati([{ t: 1, nome: 'inizio' }, { t: 2, nome: '' }], [0.9, 1.5, 2.4]);
+    expect(m[0]).toEqual({ t: 0.9, nome: 'inizio' });
+    expect(m[1].t).toBe(2); // 2.4 è troppo lontano
+  });
+});

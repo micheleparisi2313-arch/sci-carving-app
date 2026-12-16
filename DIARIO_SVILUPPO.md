@@ -36,7 +36,7 @@ Regola d'oro: la correttezza tecnica dello sci viene prima della grafica. Niente
 18. **Valutare RTMPose / RTMW3D** (via onnxruntime-web, rtmlib-ts) come alternativa a MediaPipe per sciatori piccoli o lontani.
 20. **Ricerca dello sciatore al primo tocco lenta** (una volta su 4 nel cloud > 30 s): ora il modello parte già al tocco su "Scegli"; verificare.
 22. **Riepilogo di stagione**: fatto nell'app e nel PDF (15/12).
-23. **Sequenza della curva in un'immagine** (come la "Motion Photo" di EDGIN): fatta come immagine da scaricare (16/12); manca nel PDF.
+23. **Sequenza della curva in un'immagine** (come la "Motion Photo" di EDGIN): fatta come immagine da scaricare e nel PDF con la curva migliore (16/12).
 21. **Analisi più veloce**: misurare su iPhone; nel cloud 50-90 s per 10-20 s di video.
 
 ## 3. Registro dei cicli
@@ -156,6 +156,11 @@ Regola d'oro: la correttezza tecnica dello sci viene prima della grafica. Niente
 - **Sequenza della curva**: nuovo tasto "Sequenza" sotto il video. Prende la curva che si sta guardando (o la più vicina) e crea un'unica immagine con 5 fotogrammi ingranditi sullo sciatore (inizio, verso l'apice, apice, verso la fine, fine), lo scheletro, il punteggio della curva e la firma di Michele. Si condivide su WhatsApp come la Foto. Tempo: 2-6 s nel cloud.
 - Risultato: L7 143, IMG_3126 145, IMG_5305 139; zero errori in console; 46 test passati.
 
+### Giro automatico – 16/12/2026 09:52 ora italiana (giro delle 08:52 UTC, con ricerca avanzata)
+- **Sequenza nel referto PDF**: dopo "La curva migliore e la peggiore a confronto" c'è "La curva migliore dall'inizio alla fine", con 5 fotogrammi affiancati (inizio, apice, fine e i due momenti in mezzo).
+- **Sequenza più pulita**: ogni momento si aggancia al fotogramma misurato più vicino (entro 0,25 s). Prima, su L7, un fotogramma usciva senza scheletro e con lo sciatore tagliato; ora sono tutti inquadrati. Vale anche per il tasto "Sequenza".
+- Risultato: L7 143, IMG_3126 145, IMG_5305 139; zero errori in console; 47 test passati.
+
 ## 4. Ricerche fatte
 
 - 14/12 Carv 25/26: percorso di coaching per "Skills" invece che per sole metriche ([blog Carv](https://getcarv.com/blog/skills-carvs-new-coaching-pathway-2), [novità 25/26](https://getcarv.com/whats-new), [changelog](https://carv.featurebase.app/changelog)). Idea: legare ogni criterio a un esercizio e a un obiettivo della settimana.
@@ -213,6 +218,10 @@ Regola d'oro: la correttezza tecnica dello sci viene prima della grafica. Niente
   - **EDGIN** ([confronto app, 7/12/2026](https://aitoolsbakery.com/blog/best-ai-ski-coach-apps/)): solo video, 129,99 $/anno o 15,99 $/mese, con maestro 90,99 $; nuova "Motion Photo" = fasi di una curva in un'unica immagine, e confronto di discese affiancate. Idea #23 nel backlog.
   - **Skihelper**: video analizzato con Gemini, confronto con un video di riferimento e disegni sovrapposti (solo Premium). **Nivo AI** ([App Store](https://apps.apple.com/me/app/ski-tracker-coach-nivo-ai/id6756864896)): ora anche Apple Watch, mappe delle discese e community. **Carv**: rileva il terreno (polvere, battuto, gobbe). **Zipperline** ([sito](https://www.zipperline.com/)): analisi video con confronto coi professionisti.
   - Conclusione: il confronto con un riferimento e l'immagine a sequenza sono ormai comuni; il nostro vantaggio restano i criteri di Michele, il maestro dentro l'app e tutto gratis sul telefono senza inviare il video a server.
+
+- 16/12 09:52 – Modelli di posa e Carv:
+  - **Modelli di posa** ([confronto Forasoft 2026](https://www.forasoft.com/learn/ai-for-video-engineering/articles-ai/openpose-mediapipe-rtmpose-pose-tracking), [MediaPipe Pose Landmarker web](https://ai.google.dev/edge/mediapipe/solutions/vision/pose_landmarker/web_js)): RTMPose-m 75,8 AP COCO, ~26 ms su telefono, ma nel browser solo via ONNX Runtime Web (più attrito); MediaPipe resta l'unico con supporto ufficiale nel browser. Per lo sport ad alta precisione si usa ViTPose su server con GPU (costi). Decisione: restiamo su MediaPipe, tutto sul telefono e gratis; RTMPose resta nel backlog (#18) solo per gli sciatori lontani.
+  - **Carv** ([changelog](https://carv.featurebase.app/changelog)): ultime novità pubblicate fino a maggio 2026: riepilogo di stagione, "Day Highlights" al posto della timeline delle discese, badge di stagione, integrazione Strava, modalità audio (Track, Learn, Train). Noi abbiamo già riepilogo di stagione, focus e referto letto; idea per il futuro: "momenti migliori della giornata" se l'allievo carica più video lo stesso giorno.
 
 ## 5. Domande per Michele
 
