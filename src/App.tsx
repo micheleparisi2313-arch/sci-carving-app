@@ -682,7 +682,8 @@ export default function App() {
       )}
 
       {fase === 'referto' && referto && (
-        <section className="card referto" ref={refertoRef}>
+        <section className="card referto" ref={refertoRef} aria-labelledby="referto-titolo">
+          <h2 id="referto-titolo" className="solo-lettori">Il tuo referto</h2>
           {referto.curve.length === 0 ? (
             <>
               <h2>Nessuna curva riconosciuta</h2>
