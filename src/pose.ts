@@ -59,6 +59,11 @@ function riavviaSuCPU() {
   landmarker = null;
   riavvio = loadPose().finally(() => { riavvio = null; });
 }
+/** Dove gira il modello adesso: serve a capire la velocità sui telefoni veri. */
+export function motore(): 'scheda grafica' | 'processore' {
+  return soloCPU ? 'processore' : 'scheda grafica';
+}
+
 /** Aspetta che il modello sia pronto dopo un riavvio. */
 export async function modelloPronto(): Promise<void> {
   if (riavvio) await riavvio.catch(() => undefined);
@@ -104,7 +109,9 @@ export function detectIn(src: CanvasImageSource, w: number, h: number, box: Box,
   const bw = x1 - x0, bh = y1 - y0;
   if (bw < 8 || bh < 8) return null;
   const s = size / Math.max(bw, bh);
-  crop.width = Math.round(bw * s); crop.height = Math.round(bh * s);
+  // la tela si ridimensiona solo se cambia misura (ridimensionarla la svuota e la rialloca)
+  const cw = Math.round(bw * s), chh = Math.round(bh * s);
+  if (crop.width !== cw || crop.height !== chh) { crop.width = cw; crop.height = chh; }
   const ctx = crop.getContext('2d')!;
   ctx.drawImage(src, x0, y0, bw, bh, 0, 0, crop.width, crop.height);
   if (!landmarker) return null;

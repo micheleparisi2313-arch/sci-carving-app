@@ -2,7 +2,7 @@ import { MAESTRO, LOGO_NERO, LOGO_BIANCO, FOTO } from './brand';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { analizza, Annullata, DURATA_MAX_S, FotogrammiNeri, MSG_NON_TROVATO, trovaSciatore, type Analisi } from './analyze';
 import { convertiVideo, DURATA_MAX_CONVERSIONE_S } from './converti';
-import { fotogrammaNero, loadPose } from './pose';
+import { fotogrammaNero, loadPose, motore } from './pose';
 import { disegnaLinee, disegnaPosa, pannello, posaVicina, type Punto, type Tratti } from './overlay';
 import type { Forma } from './linee';
 import { azioneTasto, apiceVicino } from './tasti';
@@ -46,6 +46,8 @@ export default function App() {
   const [selezione, setSelezione] = useState<{ stato: 'cerco' | 'trovato' | 'non trovato'; pts?: P2[]; nero?: boolean } | null>(null);
   const [progress, setProgress] = useState(0);
   const [inizioAnalisi, setInizioAnalisi] = useState(0);
+  // quanto ha impiegato l'analisi su questo telefono (per capire la velocità sugli iPhone veri)
+  const [tempoAnalisi, setTempoAnalisi] = useState<{ sec: number; video: number; motore: string } | null>(null);
   const [errore, setErrore] = useState<string | null>(null);
   const [analisi, setAnalisi] = useState<Analisi | null>(null);
   const [durata, setDurata] = useState(1);
@@ -452,12 +454,14 @@ export default function App() {
     if (statoVideo === 'illeggibile' || statoVideo === 'converto') return;
     let riprova = false;
     const ctrl = new AbortController(); annullaRef.current = ctrl;
-    setFase('analisi'); setProgress(0); setErrore(null); setInizioAnalisi(performance.now());
+    const t0 = performance.now();
+    setFase('analisi'); setProgress(0); setErrore(null); setInizioAnalisi(t0);
     const lock = await schermoAcceso();
     try {
       posaLive.current = null;
       const a = await analizza(videoRef.current, tap, setProgress, { file: sorgenteRef.current, annulla: ctrl.signal, onPosa: (pts, t) => { if (Math.abs((videoRef.current?.currentTime ?? -1) - t) < 0.02) posaLive.current = { pts, t }; } });
       setAnalisi(a); setFase('referto'); setConfronto(null); setFotoConfronto(null);
+      setTempoAnalisi({ sec: Math.round((performance.now() - t0) / 1000), video: Math.round((a.campioni.at(-1)?.t ?? 0) - (a.campioni[0]?.t ?? 0)), motore: motore() });
       if (location.search.includes('debug')) (window as unknown as { __analisi: unknown }).__analisi = a; // banco di prova
       videoRef.current.currentTime = tap.t;
       const curve = trovaCurve(a.campioni);
@@ -781,6 +785,7 @@ export default function App() {
 
               <Traccia curve={referto.curve} punti={referto.perCurva} onSelect={vaiA} />
               <p className="note">Punteggi sulla scala dello Ski:IQ di Carv: sciatore medio 100, esperto 125-140, professionista 140+. I criteri qui sotto restano su 100.</p>
+              {tempoAnalisi && <p className="sub tempo-analisi">Analisi fatta su questo dispositivo in {tempoAnalisi.sec} s per {tempoAnalisi.video} s di video ({tempoAnalisi.motore}).</p>}
 
               {puntiDiForza(referto.punti).length > 0 && (
                 <>

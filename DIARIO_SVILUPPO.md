@@ -183,6 +183,12 @@ Regola d'oro: la correttezza tecnica dello sci viene prima della grafica. Niente
 - **Tastiera**: il tasto "Scegli o registra un video" non si raggiungeva col Tab (input nascosto con display:none); ora sì, con il bordo di focus visibile. Gli altri controlli della home erano già a posto.
 - Risultato: L7 143, IMG_3126 145, IMG_5305 139; zero errori in console; axe zero violazioni; 51 test passati.
 
+### Giro automatico – 16/12/2026 21:52 ora italiana (giro delle 20:52 UTC, con ricerca avanzata)
+- **Dove va il tempo dell'analisi** (misurato su L7 nel cloud): 256 letture del modello per ~240 fotogrammi, cioè quasi sempre una sola per fotogramma; il modello della posa prende il 99% del tempo (~350 ms a lettura nel cloud, che non ha una vera scheda grafica). Il resto (ritagli, colore del busto, impronte) è trascurabile. Quindi per accelerare non resta da togliere lavoro inutile: conta solo la velocità del modello sul telefono.
+- **Tempo dell'analisi nel referto**: sotto il punteggio compare "Analisi fatta su questo dispositivo in 42 s per 14 s di video (scheda grafica)". Così Michele può dirci la velocità vera sul suo iPhone senza strumenti (backlog #21).
+- Piccola ottimizzazione: la tela del ritaglio si ridimensiona solo quando cambia misura.
+- Risultato: L7 143, IMG_3126 145, IMG_5305 139; zero errori in console; axe zero violazioni; 51 test passati.
+
 ## 4. Ricerche fatte
 
 - 14/12 Carv 25/26: percorso di coaching per "Skills" invece che per sole metriche ([blog Carv](https://getcarv.com/blog/skills-carvs-new-coaching-pathway-2), [novità 25/26](https://getcarv.com/whats-new), [changelog](https://carv.featurebase.app/changelog)). Idea: legare ogni criterio a un esercizio e a un obiettivo della settimana.
@@ -253,6 +259,10 @@ Regola d'oro: la correttezza tecnica dello sci viene prima della grafica. Niente
 - 16/12 17:52 – Accessibilità (European Accessibility Act, in vigore dal 28/6/2025):
   - ([guida iubenda](https://www.iubenda.com/en/help/179096-eaa-compliance), [Deque, 20 domande](https://www.deque.com/blog/european-accessibility-act-eaa-top-20-key-questions-answered/)): vale per servizi digitali ai consumatori nell'UE (e-commerce, app). Esenti le microimprese (meno di 10 dipendenti e meno di 2 milioni di fatturato), ma è consigliato rispettarla comunque; serve una dichiarazione di accessibilità. Lo standard tecnico di riferimento è EN 301 549, che rimanda a WCAG 2.1 AA (contrasto 4,5:1, tastiera, testi alternativi).
   - Per Michele oggi: probabilmente esente come microimpresa, ma la lista legale del 27/11 chiede già contrasto, tastiera e testi alternativi. Prima del lancio a pagamento: scrivere la dichiarazione di accessibilità.
+
+- 16/12 21:52 – Velocità su iPhone:
+  - **Safari 26** (iOS 26, autunno 2025) ha WebGPU attivo di default ([WebKit, Safari 26](https://webkit.org/blog/16993/news-from-wwdc25-web-technology-coming-this-fall-in-safari-26-beta/)). Però MediaPipe usa ancora WebGL2 per la "scheda grafica", non WebGPU, e accetta solo CPU o GPU ([Forasoft, MediaPipe nel browser](https://www.forasoft.com/learn/ai-for-video-engineering/articles-ai/mediapipe-selfie-segmentation-webgpu-background-blur)). Su un portatile M2 il percorso CPU (WASM SIMD) fa ~5-10 ms a fotogramma per un modello piccolo.
+  - Idee per dopo, solo se l'iPhone di Michele risulta lento: far girare il modello in un Worker con OffscreenCanvas (l'interfaccia resta fluida); confrontare scheda grafica e processore sul suo telefono. Segnalata anche una perdita di memoria WebGL nelle sessioni lunghe (Chrome): per ora le nostre analisi durano 1-2 minuti, non serve.
 
 ## 5. Domande per Michele
 
