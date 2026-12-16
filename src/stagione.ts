@@ -51,3 +51,14 @@ export function riepilogoStagione(storico: VoceStorico[], oggi = new Date()): St
     migliorati, focus: { fatti, riusciti },
   };
 }
+
+export type Giornata = { analisi: number; migliore: number; prima: number; ultima: number; nomeMigliore: string };
+
+/** La giornata di oggi sulla neve: servono almeno due analisi nello stesso giorno. */
+export function riepilogoGiornata(storico: VoceStorico[], oggi = new Date()): Giornata | null {
+  const g = storico.filter((x) => typeof x.score === 'number' && new Date(x.data).toDateString() === oggi.toDateString())
+    .sort((a, b) => a.data.localeCompare(b.data));                 // dalla prima della giornata
+  if (g.length < 2) return null;
+  const m = g.reduce((a, x) => (scoreCarv(x) > scoreCarv(a) ? x : a), g[0]);
+  return { analisi: g.length, migliore: scoreCarv(m), prima: scoreCarv(g[0]), ultima: scoreCarv(g[g.length - 1]), nomeMigliore: m.nome };
+}

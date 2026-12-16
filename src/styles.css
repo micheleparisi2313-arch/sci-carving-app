@@ -312,6 +312,7 @@ input[type=range] { accent-color: var(--larice); }
 .stagione-numeri b { font: 600 1.5rem/1.1 var(--mono); }
 .stagione-numeri b.su { color: #8fd3a8; } .stagione-numeri b.giu { color: #f0a199; }
 .stagione-numeri small { font-size: .72rem; color: rgba(255,255,255,.72); line-height: 1.25; margin-top: 2px; }
+.giornata .stagione-numeri { grid-template-columns: repeat(3, 1fr); }
 .stagione-riga { margin: 6px 0 0; font-size: .88rem; color: rgba(255,255,255,.9); }
 
 /* Modalità Sole: per leggere in pista. Al sole sulla neve le differenze tra toni chiari spariscono
