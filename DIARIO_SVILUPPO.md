@@ -165,6 +165,11 @@ Regola d'oro: la correttezza tecnica dello sci viene prima della grafica. Niente
 - **Fasi della curva**: ogni curva sulla linea del tempo ha due tacche che la dividono in impostazione, conduzione e chiusura; sotto il video, mentre scorre, compare la fase del momento ("Curva 1 a destra · buono 143 · conduzione"). Le fasi si stimano dallo spigolo misurato: impostazione finché lo spigolo non arriva al 70% del massimo, conduzione fino all'apice (massimo spigolo), poi chiusura. Nessun nuovo punteggio: solo per orientarsi nel video.
 - Risultato: L7 143, IMG_3126 145, IMG_5305 139; zero errori in console; 48 test passati.
 
+### Giro automatico – 16/12/2026 13:52 ora italiana (giro delle 12:52 UTC, con ricerca avanzata)
+- **Sequenza con le fasi**: nel tasto "Sequenza" e nel PDF ogni fotogramma porta il nome della sua fase (impostazione, conduzione, apice, chiusura) invece di "inizio/fine".
+- **Cambio di spigolo**: tra una curva e l'altra (pausa fino a 1,5 s) sotto il video compare "Cambio di spigolo tra la curva 1 e la 2", il momento che i maestri guardano di più (vedi ricerca).
+- Risultato: L7 143, IMG_3126 145, IMG_5305 139; zero errori in console; 49 test passati.
+
 ## 4. Ricerche fatte
 
 - 14/12 Carv 25/26: percorso di coaching per "Skills" invece che per sole metriche ([blog Carv](https://getcarv.com/blog/skills-carvs-new-coaching-pathway-2), [novità 25/26](https://getcarv.com/whats-new), [changelog](https://carv.featurebase.app/changelog)). Idea: legare ogni criterio a un esercizio e a un obiettivo della settimana.
@@ -226,6 +231,11 @@ Regola d'oro: la correttezza tecnica dello sci viene prima della grafica. Niente
 - 16/12 09:52 – Modelli di posa e Carv:
   - **Modelli di posa** ([confronto Forasoft 2026](https://www.forasoft.com/learn/ai-for-video-engineering/articles-ai/openpose-mediapipe-rtmpose-pose-tracking), [MediaPipe Pose Landmarker web](https://ai.google.dev/edge/mediapipe/solutions/vision/pose_landmarker/web_js)): RTMPose-m 75,8 AP COCO, ~26 ms su telefono, ma nel browser solo via ONNX Runtime Web (più attrito); MediaPipe resta l'unico con supporto ufficiale nel browser. Per lo sport ad alta precisione si usa ViTPose su server con GPU (costi). Decisione: restiamo su MediaPipe, tutto sul telefono e gratis; RTMPose resta nel backlog (#18) solo per gli sciatori lontani.
   - **Carv** ([changelog](https://carv.featurebase.app/changelog)): ultime novità pubblicate fino a maggio 2026: riepilogo di stagione, "Day Highlights" al posto della timeline delle discese, badge di stagione, integrazione Strava, modalità audio (Track, Learn, Train). Noi abbiamo già riepilogo di stagione, focus e referto letto; idea per il futuro: "momenti migliori della giornata" se l'allievo carica più video lo stesso giorno.
+
+- 16/12 13:52 – Fasi della curva secondo allenatori e Carv:
+  - **Ski Racing** ([transizione](https://skiracing.com/turn-connection-transition-the-critical-moment-between-turns/)): il cambio tra due curve dura circa una lunghezza di sci; sci piatti, baricentro tra i due sci e sopra gli scarponi; gli allenatori guardano dove si toglie lo spigolo e come si rientra; "la fine di una curva è l'inizio della nuova". Da qui il messaggio "Cambio di spigolo" sotto il video.
+  - **Carv** ([guida alle curve](https://getcarv.com/blog/ski-turns-an-expert-guide-to-ski-turn-types-and-techniques)): tre fasi, verso la linea di massima pendenza (si imposta la curva), fuori dalla linea di massima pendenza (pressione e spigolo contano di più), transizione. Nessuna metrica per fase dichiarata.
+  - Possibile passo futuro (serve Michele): un giudizio per fase, per esempio spalle in bolla in conduzione e bacino centrale nel cambio. Non lo faccio senza i suoi criteri.
 
 ## 5. Domande per Michele
 
