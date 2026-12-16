@@ -9,7 +9,7 @@ import { creaPdf, fotogrammiApice, scarica } from './pdf';
 import type { P2 } from './metrics';
 import { trovaCurve } from './turns';
 import { creaCamera } from './zoom';
-import { CURVE_CLASSIFICA, CURVE_MINIME, carvingScore, giudizio7, punteggioClassifica, punteggioCurva, giudicaCurva, giudicaRitmo, priorita, puntiDiForza, OBIETTIVI, curveDaConfrontare, differenzeCurve, esitoFocus, punteggi, riconosciArco, scalaCarv, simmetria, tempiSequenza, agganciaMisurati, type Curva, type Esito, type Giudizio, type Livello } from './rules';
+import { CURVE_CLASSIFICA, CURVE_MINIME, carvingScore, giudizio7, punteggioClassifica, punteggioCurva, giudicaCurva, giudicaRitmo, priorita, puntiDiForza, OBIETTIVI, curveDaConfrontare, differenzeCurve, esitoFocus, punteggi, riconosciArco, scalaCarv, simmetria, tempiSequenza, agganciaMisurati, fasiCurva, faseA, type Curva, type Esito, type Giudizio, type Livello } from './rules';
 import { affidabilita } from './affidabilita';
 import { parla, testoReferto, voceDisponibile } from './voce';
 import { riepilogoStagione } from './stagione';
@@ -1009,12 +1009,15 @@ function LineaCurve({ curve, punti, ora, t0, t1, onVai }: { curve: Curva[]; punt
           <button key={i} type="button" className={`lc-curva v-${slug(giudizio7(punti[i]))}${i === attiva ? ' on' : ''}`}
             style={{ left: x(c.inizio), width: `${(100 * (c.fine - c.inizio)) / d}%` }}
             aria-label={`Curva ${i + 1} a ${c.lato}, ${giudizio7(punti[i])} ${scalaCarv(punti[i])}`} onClick={() => onVai(c.apice)}>
+            {fasiCurva(c).slice(1).map((f) => (
+              <i key={f.fase} className="lc-fase" style={{ left: `${(100 * (f.da - c.inizio)) / Math.max(0.01, c.fine - c.inizio)}%` }} />
+            ))}
             <span>{i + 1}</span>
           </button>
         ))}
         <i className="lc-ora" style={{ left: x(Math.min(t1, Math.max(t0, ora))) }} />
       </div>
-      <p className="lc-nota">{attiva >= 0 ? <>Curva {attiva + 1} a {curve[attiva].lato} · <b>{giudizio7(punti[attiva])} {scalaCarv(punti[attiva])}</b></> : 'Tocca una curva per rivederla nel punto di massimo spigolo'}</p>
+      <p className="lc-nota">{attiva >= 0 ? <>Curva {attiva + 1} a {curve[attiva].lato} · <b>{giudizio7(punti[attiva])} {scalaCarv(punti[attiva])}</b>{faseA(curve[attiva], ora) && <> · <span className="lc-fase-nome">{faseA(curve[attiva], ora)}</span></>}</> : 'Tocca una curva per rivederla nel punto di massimo spigolo'}</p>
     </div>
   );
 }

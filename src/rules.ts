@@ -449,3 +449,23 @@ export function agganciaMisurati(momenti: { t: number; nome: string }[], misurat
     return d <= max ? { ...m, t: best } : m;
   });
 }
+
+export type Fase = 'impostazione' | 'conduzione' | 'chiusura';
+/**
+ * Le tre fasi di una curva, stimate dall'inclinazione misurata: impostazione finché lo spigolo
+ * non arriva al 70% del massimo, conduzione fino all'apice (massimo spigolo), poi chiusura.
+ */
+export function fasiCurva(c: Pick<Curva, 'inizio' | 'fine' | 'apice' | 'costruzioneSpigolo'>): { fase: Fase; da: number; a: number }[] {
+  const apice = Math.min(Math.max(c.apice, c.inizio), c.fine);
+  const t70 = Math.min(apice, c.inizio + Math.min(1, Math.max(0, c.costruzioneSpigolo)) * (c.fine - c.inizio));
+  return [
+    { fase: 'impostazione', da: c.inizio, a: t70 },
+    { fase: 'conduzione', da: t70, a: apice },
+    { fase: 'chiusura', da: apice, a: c.fine },
+  ];
+}
+/** In che fase della curva si trova il tempo t (null se fuori dalla curva). */
+export function faseA(c: Pick<Curva, 'inizio' | 'fine' | 'apice' | 'costruzioneSpigolo'>, t: number): Fase | null {
+  if (t < c.inizio || t > c.fine) return null;
+  return fasiCurva(c).find((f) => t < f.a)?.fase ?? 'chiusura';
+}
