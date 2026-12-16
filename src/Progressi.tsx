@@ -1,5 +1,5 @@
 import { scalaCarv } from './rules';
-import { riepilogoStagione } from './stagione';
+import { riepilogoGiornata, riepilogoStagione } from './stagione';
 import type { VoceStorico } from './storage';
 
 /** Carving Score sulla scala Carv: le analisi salvate prima dell'11/12/2026 erano su 100 e vengono convertite. */
@@ -53,6 +53,24 @@ export function RiepilogoStagione({ storico }: { storico: VoceStorico[] }) {
         <p className="stagione-riga">Migliorati: {r.migliorati.map((m, i) => <span key={m.voce}>{i ? ', ' : ''}<b>{m.voce}</b> {m.da} → {m.a}</span>)}</p>
       )}
       {r.focus.fatti > 0 && <p className="stagione-riga">Focus riusciti: <b>{r.focus.riusciti} su {r.focus.fatti}</b></p>}
+    </div>
+  );
+}
+
+/** La giornata di oggi: con più discese analizzate, la migliore e come è cambiato il punteggio dalla prima. */
+export function RiepilogoGiornata({ storico }: { storico: VoceStorico[] }) {
+  const g = riepilogoGiornata(storico);
+  if (!g) return null;
+  const d = g.ultima - g.prima;
+  return (
+    <div className="stagione giornata">
+      <span className="stagione-eti">La tua giornata</span>
+      <div className="stagione-numeri">
+        <p><b>{g.analisi}</b><small>discese analizzate</small></p>
+        <p><b>{g.migliore}</b><small>la migliore{g.nomeMigliore ? `: ${g.nomeMigliore}` : ''}</small></p>
+        <p><b className={d >= 3 ? 'su' : d <= -3 ? 'giu' : ''}>{d > 0 ? `+${d}` : d}</b><small>dalla prima di oggi</small></p>
+      </div>
+      <p className="stagione-riga">{d >= 3 ? 'Stai entrando nella giornata: continua così.' : d <= -3 ? 'Il punteggio è sceso dalla prima discesa di oggi: se senti la stanchezza, fai una pausa.' : 'Giornata costante.'}</p>
     </div>
   );
 }

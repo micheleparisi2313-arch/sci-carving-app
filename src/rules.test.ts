@@ -407,3 +407,14 @@ describe('tasti rapidi del lettore', () => {
     expect(apiceVicino([3, 1, 5], 5, 1)).toBeNull();
   });
 });
+
+describe('la giornata sulla neve', () => {
+  it('migliore, prima e ultima di oggi; niente con una sola analisi', async () => {
+    const { riepilogoGiornata } = await import('./stagione');
+    const oggi = new Date('2026-12-16T15:00:00');
+    const v = (ora: string, score: number, nome = 'x') => ({ data: new Date(`2026-12-16T${ora}`).toISOString(), nome, curve: 6, score, scala: 'carv' as const, punti: [] });
+    const g = riepilogoGiornata([v('14:00:00', 138, 'c'), v('10:00:00', 130, 'a'), v('12:00:00', 141, 'b'), { ...v('09:00:00', 150), data: '2026-12-10T09:00:00Z' }], oggi);
+    expect(g).toEqual({ analisi: 3, migliore: 141, prima: 130, ultima: 138, nomeMigliore: 'b' });
+    expect(riepilogoGiornata([v('10:00:00', 130)], oggi)).toBeNull();
+  });
+});

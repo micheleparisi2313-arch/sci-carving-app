@@ -17,7 +17,7 @@ import { riepilogoStagione } from './stagione';
 import { creaLinkSfida, esitoSfida, leggiSfida, testoSfida } from './sfida';
 import { caricaStorico, salvaNelloStorico, type VoceStorico } from './storage';
 import { fotogrammaAnnotato, condividi, creaClip, sequenzaCurva } from './share';
-import { Progressi, RiepilogoStagione } from './Progressi';
+import { Progressi, RiepilogoGiornata, RiepilogoStagione } from './Progressi';
 import { Traccia } from './Traccia';
 import { Guida } from './Guida';
 
@@ -927,6 +927,7 @@ export default function App() {
       {storico.length > 0 && (
         <section className="card">
           <h2>I tuoi progressi</h2>
+          <RiepilogoGiornata storico={storico} />
           <RiepilogoStagione storico={storico} />
           <Progressi storico={storico} />
           <table>

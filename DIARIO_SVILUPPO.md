@@ -189,6 +189,11 @@ Regola d'oro: la correttezza tecnica dello sci viene prima della grafica. Niente
 - Piccola ottimizzazione: la tela del ritaglio si ridimensiona solo quando cambia misura.
 - Risultato: L7 143, IMG_3126 145, IMG_5305 139; zero errori in console; axe zero violazioni; 51 test passati.
 
+### Giro automatico – 16/12/2026 23:52 ora italiana (giro delle 22:52 UTC, senza ricerca: tocca al prossimo giro)
+- **La tua giornata** (idea dai "Day Highlights" di Carv, ricerca del 16/12): se nello stesso giorno si analizzano almeno due discese, sopra "La tua stagione" compare una scheda con il numero di discese, la migliore (con il nome del video) e quanto è cambiato il punteggio dalla prima di oggi, più una frase: "Stai entrando nella giornata", "Giornata costante" o, se scende di 3 punti o più, l'invito a una pausa se si sente la stanchezza (non la misuriamo: è solo un suggerimento).
+- **Prova senza rete** ripetuta dopo le modifiche degli ultimi giri: l'app si apre e analizza IMG_3126 offline (145).
+- Risultato: L7 143, IMG_3126 145, IMG_5305 139; zero errori in console; axe zero violazioni; 52 test passati.
+
 ## 4. Ricerche fatte
 
 - 14/12 Carv 25/26: percorso di coaching per "Skills" invece che per sole metriche ([blog Carv](https://getcarv.com/blog/skills-carvs-new-coaching-pathway-2), [novità 25/26](https://getcarv.com/whats-new), [changelog](https://carv.featurebase.app/changelog)). Idea: legare ogni criterio a un esercizio e a un obiettivo della settimana.
