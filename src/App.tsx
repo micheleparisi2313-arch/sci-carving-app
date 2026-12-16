@@ -5,6 +5,7 @@ import { convertiVideo, DURATA_MAX_CONVERSIONE_S } from './converti';
 import { fotogrammaNero, loadPose } from './pose';
 import { disegnaLinee, disegnaPosa, pannello, posaVicina, type Punto, type Tratti } from './overlay';
 import type { Forma } from './linee';
+import { azioneTasto, apiceVicino } from './tasti';
 import { creaPdf, fotogrammiApice, scarica } from './pdf';
 import type { P2 } from './metrics';
 import { trovaCurve } from './turns';
@@ -358,6 +359,43 @@ export default function App() {
     if (e.currentTarget.hasPointerCapture(e.pointerId)) e.currentTarget.releasePointerCapture(e.pointerId);
   }
 
+  /** Play/pausa; a fine video riparte dall'inizio della parte analizzata. */
+  function playPausa() {
+    const v = videoRef.current; if (!v || !analisi) return;
+    if (v.paused) { if (v.currentTime >= (analisi.campioni.at(-1)?.t ?? v.duration) - 0.05) v.currentTime = analisi.campioni[0]?.t ?? 0; void v.play(); } else v.pause();
+  }
+  /** Rallentatore a tre velocità: per le correzioni di Michele serve anche 0,25x. */
+  function cambiaVelocita() {
+    const vel = lettore.vel === 1 ? 0.5 : lettore.vel === 0.5 ? 0.25 : 1;
+    const v = videoRef.current; if (v) v.playbackRate = vel; setLettore((l) => ({ ...l, vel }));
+  }
+
+  // tasti rapidi nel referto (dal computer): spazio, frecce, Maiusc + frecce per saltare di curva, Z, V
+  const tastiRef = useRef<(e: KeyboardEvent) => void>(() => {});
+  tastiRef.current = (e: KeyboardEvent) => {
+    if (fase !== 'referto' || !analisi || e.metaKey || e.ctrlKey || e.altKey) return;
+    const el = e.target as HTMLElement | null;
+    if (el && (el.closest('input, textarea, select, [contenteditable="true"]') || (el.tagName === 'BUTTON' && (e.key === ' ' || e.key === 'Enter')))) return;
+    const a = azioneTasto(e.key, e.shiftKey);
+    if (!a) return;
+    e.preventDefault();
+    const v = videoRef.current; if (!v) return;
+    if (a === 'play') playPausa();
+    else if (a === 'indietro') passo1(-1);
+    else if (a === 'avanti') passo1(1);
+    else if (a === 'zoom') setZoom((z) => !z);
+    else if (a === 'velocita') cambiaVelocita();
+    else {
+      const t = apiceVicino(referto?.curve.map((c) => c.apice) ?? [], v.currentTime, a === 'curvaDopo' ? 1 : -1);
+      if (t !== null) { v.pause(); v.currentTime = t; }
+    }
+  };
+  useEffect(() => {
+    const h = (e: KeyboardEvent) => tastiRef.current(e);
+    window.addEventListener('keydown', h);
+    return () => window.removeEventListener('keydown', h);
+  }, []);
+
   /** Avanti o indietro di un fotogramma (1/30 s), col video fermo: per guardare un momento preciso della curva. */
   function passo1(dir: 1 | -1) {
     const v = videoRef.current; if (!v) return;
@@ -624,20 +662,13 @@ export default function App() {
           )}
           {fase === 'referto' && analisi && (
             <div className="lettore">
-              <button type="button" aria-label={lettore.inPlay ? 'Pausa' : 'Riproduci'} onClick={() => {
-                const v = videoRef.current; if (!v) return;
-                if (v.paused) { if (v.currentTime >= (analisi.campioni.at(-1)?.t ?? v.duration) - 0.05) v.currentTime = analisi.campioni[0]?.t ?? 0; void v.play(); } else v.pause();
-              }}>{lettore.inPlay ? '❚❚' : '▶'}</button>
-              <button type="button" aria-label="Fotogramma precedente" onClick={() => passo1(-1)}>‹</button>
+              <button type="button" aria-label={lettore.inPlay ? 'Pausa' : 'Riproduci'} aria-keyshortcuts="Space" onClick={playPausa}>{lettore.inPlay ? '❚❚' : '▶'}</button>
+              <button type="button" aria-label="Fotogramma precedente" aria-keyshortcuts="ArrowLeft" onClick={() => passo1(-1)}>‹</button>
               <input type="range" min={0} max={durata} step={0.02} value={Math.min(lettore.ora, durata)} aria-label="Posizione nel video"
                 onChange={(e) => { const v = videoRef.current; if (v) { v.pause(); v.currentTime = Number(e.target.value); } }} />
-<button type="button" className={lettore.vel < 1 ? 'on' : ''} aria-label="Velocità di riproduzione" onClick={() => {
-                // rallentatore a tre velocità: per le correzioni di Michele serve anche 0,25x
-                const vel = lettore.vel === 1 ? 0.5 : lettore.vel === 0.5 ? 0.25 : 1;
-                const v = videoRef.current; if (v) v.playbackRate = vel; setLettore((l) => ({ ...l, vel }));
-              }}>{lettore.vel === 1 ? '1x' : lettore.vel === 0.5 ? '0,5x' : '0,25x'}</button>
-              <button type="button" aria-label="Fotogramma successivo" onClick={() => passo1(1)}>›</button>
-              <button type="button" className={zoom ? 'on' : ''} aria-pressed={zoom} onClick={() => setZoom((z) => !z)}>Zoom</button>
+<button type="button" className={lettore.vel < 1 ? 'on' : ''} aria-label="Velocità di riproduzione" aria-keyshortcuts="V" onClick={cambiaVelocita}>{lettore.vel === 1 ? '1x' : lettore.vel === 0.5 ? '0,5x' : '0,25x'}</button>
+              <button type="button" aria-label="Fotogramma successivo" aria-keyshortcuts="ArrowRight" onClick={() => passo1(1)}>›</button>
+              <button type="button" className={zoom ? 'on' : ''} aria-pressed={zoom} aria-keyshortcuts="Z" onClick={() => setZoom((z) => !z)}>Zoom</button>
               <button type="button" className={lettore.ripeti ? 'on' : ''} aria-pressed={lettore.ripeti} onClick={() => {
                 // si ripete la curva che si sta guardando (o la più vicina)
                 const t = videoRef.current?.currentTime ?? 0;
@@ -650,6 +681,9 @@ export default function App() {
               <button type="button" disabled={!!scarico.cosa} onClick={esportaFotogramma}>Foto</button>
               <button type="button" disabled={!!scarico.cosa} onClick={esportaSequenza}>{scarico.cosa === 'sequenza' ? 'Preparo…' : 'Sequenza'}</button>
             </div>
+          )}
+          {fase === 'referto' && analisi && (
+            <p className="tasti-nota">Dal computer: <kbd>spazio</kbd> play, <kbd>←</kbd> <kbd>→</kbd> un fotogramma, <kbd>Maiusc</kbd> + <kbd>←</kbd> <kbd>→</kbd> curva prima o dopo, <kbd>V</kbd> velocità, <kbd>Z</kbd> zoom.</p>
           )}
           {fase === 'referto' && analisi && disegna && (
             <div className="disegno-box">

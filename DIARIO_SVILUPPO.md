@@ -178,6 +178,11 @@ Regola d'oro: la correttezza tecnica dello sci viene prima della grafica. Niente
 - **Accessibilità controllata con axe-core** (lo strumento standard, regole WCAG 2.1 AA) su home e referto, in tema chiaro, scuro e modalità Sole. Trovati e corretti: 25 testi con contrasto troppo basso (arancio dell'accento, grigi degli obiettivi, giudizi bianchi su colori chiari, piè di pagina), il grafico della traccia con elementi cliccabili dentro un'immagine, un titolo mancante per i lettori di schermo. Ora **zero problemi** in tutti e tre i temi. L'arancio del marchio resta per riempimenti e titoli grandi; per il testo piccolo si usa una versione più scura (#9e5a12).
 - Risultato: L7 143, IMG_3126 145, IMG_5305 139; zero errori in console; 50 test passati.
 
+### Giro automatico – 16/12/2026 19:52 ora italiana (giro delle 18:52 UTC, senza ricerca: tocca al prossimo giro)
+- **Tasti rapidi nel lettore** (per Michele quando corregge dal computer): spazio play/pausa, ← → un fotogramma, Maiusc + ← → apice della curva prima o dopo, V velocità (1x, 0,5x, 0,25x), Z zoom. Promemoria sotto il video solo su computer (mouse o trackpad), non sul telefono. Non scattano mentre si scrive in un campo.
+- **Tastiera**: il tasto "Scegli o registra un video" non si raggiungeva col Tab (input nascosto con display:none); ora sì, con il bordo di focus visibile. Gli altri controlli della home erano già a posto.
+- Risultato: L7 143, IMG_3126 145, IMG_5305 139; zero errori in console; axe zero violazioni; 51 test passati.
+
 ## 4. Ricerche fatte
 
 - 14/12 Carv 25/26: percorso di coaching per "Skills" invece che per sole metriche ([blog Carv](https://getcarv.com/blog/skills-carvs-new-coaching-pathway-2), [novità 25/26](https://getcarv.com/whats-new), [changelog](https://carv.featurebase.app/changelog)). Idea: legare ogni criterio a un esercizio e a un obiettivo della settimana.

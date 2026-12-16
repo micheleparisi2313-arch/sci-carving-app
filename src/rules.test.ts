@@ -394,3 +394,16 @@ describe('variazioni rispetto alla volta scorsa', () => {
     expect(variazioni(ora, null).size).toBe(0);
   });
 });
+
+describe('tasti rapidi del lettore', () => {
+  it('mappa i tasti e trova la curva vicina', async () => {
+    const { azioneTasto, apiceVicino } = await import('./tasti');
+    expect(azioneTasto(' ', false)).toBe('play');
+    expect(azioneTasto('ArrowRight', false)).toBe('avanti');
+    expect(azioneTasto('ArrowRight', true)).toBe('curvaDopo');
+    expect(azioneTasto('x', false)).toBeNull();
+    expect(apiceVicino([3, 1, 5], 3, 1)).toBe(5);
+    expect(apiceVicino([3, 1, 5], 3, -1)).toBe(1);
+    expect(apiceVicino([3, 1, 5], 5, 1)).toBeNull();
+  });
+});
