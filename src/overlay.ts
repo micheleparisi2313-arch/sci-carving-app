@@ -6,7 +6,7 @@ import type { Analisi } from './analyze';
 import type { P2 } from './metrics';
 import { EDGES } from './pose';
 import { scheletriLisci } from './liscio';
-import { angoloLinea, angoloTraLinee, soloLinee, type Linea, type Punto } from './linee';
+import { angoloLinea, angoloTraLinee, puntaFreccia, soloLinee, type Linea, type Punto } from './linee';
 export type { Linea, Punto, Tratti } from './linee';
 import { lineTilt } from './metrics';
 import { giudizio7, scalaCarv, type Giudizio } from './rules';
@@ -136,6 +136,16 @@ export function disegnaLinee(ctx: CanvasRenderingContext2D, linee: Linea[], map:
       ctx.beginPath(); ctx.arc(a.x, a.y, r, 0, Math.PI * 2); ctx.stroke();
       ctx.strokeStyle = '#e0913a'; ctx.lineWidth = 3 * k;
       ctx.beginPath(); ctx.arc(a.x, a.y, r, 0, Math.PI * 2); ctx.stroke();
+      continue;
+    }
+    if (l.forma === 'freccia') {
+      const lato = Math.min(16 * k, Math.hypot(b.x - a.x, b.y - a.y) * 0.45);
+      const [p1, p2] = puntaFreccia(a, b, lato);
+      for (const [col, w] of [['rgba(10,16,14,.55)', 5], ['#e0913a', 3]] as const) {
+        ctx.strokeStyle = col; ctx.lineWidth = w * k; ctx.lineJoin = 'round';
+        ctx.beginPath(); ctx.moveTo(a.x, a.y); ctx.lineTo(b.x, b.y);
+        ctx.moveTo(p1.x, p1.y); ctx.lineTo(b.x, b.y); ctx.lineTo(p2.x, p2.y); ctx.stroke();
+      }
       continue;
     }
     ctx.strokeStyle = 'rgba(10,16,14,.55)'; ctx.lineWidth = 5 * k;

@@ -4,6 +4,7 @@ import { analizza, Annullata, DURATA_MAX_S, FotogrammiNeri, MSG_NON_TROVATO, tro
 import { convertiVideo, DURATA_MAX_CONVERSIONE_S } from './converti';
 import { fotogrammaNero, loadPose } from './pose';
 import { disegnaLinee, disegnaPosa, pannello, posaVicina, type Punto, type Tratti } from './overlay';
+import type { Forma } from './linee';
 import { creaPdf, fotogrammiApice, scarica } from './pdf';
 import type { P2 } from './metrics';
 import { trovaCurve } from './turns';
@@ -89,7 +90,7 @@ export default function App() {
   const fermaVoce = useRef<(() => void) | null>(null);
   useEffect(() => () => fermaVoce.current?.(), []);
   const [nLinee, setNLinee] = useState(0);
-  const [strumento, setStrumento] = useState<'linea' | 'cerchio'>('linea');
+  const [strumento, setStrumento] = useState<Forma>('linea');
   const tratti = useRef<Tratti>({ t: -1, linee: [] });
   const inversa = useRef<((sx: number, sy: number) => Punto) | null>(null);
   const [confronto, setConfronto] = useState<[number, number] | null>(null);
@@ -617,7 +618,8 @@ export default function App() {
                 setLettore((l) => ({ ...l, ripeti: !l.ripeti }));
               }}>Ripeti curva</button>
               <button type="button" className={disegna ? 'on' : ''} aria-pressed={disegna} onClick={() => { videoRef.current?.pause(); setDisegna((d) => !d); }}>Disegna</button>
-              {nLinee > 0 && <button type="button" onClick={() => { tratti.current = { t: -1, linee: [] }; setNLinee(0); }}>Cancella</button>}
+              {nLinee > 0 && <button type="button" onClick={() => { tratti.current.linee.pop(); setNLinee(tratti.current.linee.length); }}>Togli l'ultimo</button>}
+              {nLinee > 1 && <button type="button" onClick={() => { tratti.current = { t: -1, linee: [] }; setNLinee(0); }}>Cancella</button>}
               <button type="button" disabled={!!scarico.cosa} onClick={esportaFotogramma}>Foto</button>
             </div>
           )}
@@ -626,10 +628,13 @@ export default function App() {
               <div className="scelta strumenti" role="group" aria-label="Cosa disegnare">
                 <button type="button" className={strumento === 'linea' ? 'on' : ''} aria-pressed={strumento === 'linea'} onClick={() => setStrumento('linea')}>Linea</button>
                 <button type="button" className={strumento === 'cerchio' ? 'on' : ''} aria-pressed={strumento === 'cerchio'} onClick={() => setStrumento('cerchio')}>Cerchio</button>
+                <button type="button" className={strumento === 'freccia' ? 'on' : ''} aria-pressed={strumento === 'freccia'} onClick={() => setStrumento('freccia')}>Freccia</button>
               </div>
               <p className="sub disegno-nota">{strumento === 'linea'
                 ? "Trascina il dito sul video per tracciare una linea: vedi il suo angolo rispetto all'orizzontale del video (se il telefono era storto, l'angolo lo è anche lui). Con due linee vedi anche l'angolo tra loro."
-                : 'Parti dal punto da evidenziare (ginocchio, spalla, bastoncino) e trascina verso l\'esterno: il cerchio cresce col dito.'} Con "Foto" i disegni finiscono nell'immagine.</p>
+                : strumento === 'cerchio'
+                  ? 'Parti dal punto da evidenziare (ginocchio, spalla, bastoncino) e trascina verso l\'esterno: il cerchio cresce col dito.'
+                  : 'Parti dalla parte del corpo e trascina dove dovrebbe andare (per esempio la spalla interna più alta): la punta segue il dito.'} Con "Foto" i disegni finiscono nell'immagine.</p>
             </div>
           )}
           {fase === 'referto' && analisi && referto && referto.curve.length > 0 && (
