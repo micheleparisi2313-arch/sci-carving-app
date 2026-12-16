@@ -329,3 +329,13 @@ describe('cerchi sul fermo immagine', () => {
     expect(soloLinee([c])).toHaveLength(0);
   });
 });
+
+describe('frecce sul fermo immagine', () => {
+  it('la punta sta dietro la fine, simmetrica, e la freccia non conta negli angoli', async () => {
+    const { puntaFreccia, soloLinee } = await import('./linee');
+    const [p1, p2] = puntaFreccia({ x: 0, y: 0 }, { x: 100, y: 0 }, 10);
+    expect(p1.x).toBeLessThan(100); expect(p2.x).toBeCloseTo(p1.x);
+    expect(p1.y).toBeCloseTo(-p2.y);
+    expect(soloLinee([{ a: { x: 0, y: 0 }, b: { x: 1, y: 1 }, forma: 'freccia' }])).toHaveLength(0);
+  });
+});

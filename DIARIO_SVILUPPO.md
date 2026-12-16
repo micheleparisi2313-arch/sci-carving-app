@@ -27,7 +27,7 @@ Regola d'oro: la correttezza tecnica dello sci viene prima della grafica. Niente
 9. **Fasi della curva** (impostazione, conduzione, chiusura) mostrate sulla timeline e usate nei giudizi.
 10. **Confronto con una curva di riferimento** (Livello 7) affiancato o sovrapposto. (Fatto 15/12 il confronto tra due curve dello stesso video.)
 11. **Commento vocale di Michele** sul video scaricato (registrato dal telefono) per le correzioni a pagamento, come OnForm/Givego.
-12. **Strumenti di disegno** sul fermo immagine: fatte le linee con l'angolo, l'angolo tra due linee (15-16/12) e i cerchi (16/12); mancano le frecce.
+12. **Strumenti di disegno** sul fermo immagine: fatte le linee con l'angolo, l'angolo tra due linee, i cerchi, le frecce e "Togli l'ultimo" (15-16/12). Possibili in futuro: testo e colori.
 13. **Interfaccia da pista**: fatta la modalità Sole (15/12). Fatto anche il referto letto ad alta voce (15/12).
 14. **Alleggerire ancora**: fatta la foto in WebP (16/12); i caratteri non servono.
 15. **Distanza tra le gambe / base d'appoggio** come misura (solo se affidabile da davanti).
@@ -36,6 +36,7 @@ Regola d'oro: la correttezza tecnica dello sci viene prima della grafica. Niente
 18. **Valutare RTMPose / RTMW3D** (via onnxruntime-web, rtmlib-ts) come alternativa a MediaPipe per sciatori piccoli o lontani.
 20. **Ricerca dello sciatore al primo tocco lenta** (una volta su 4 nel cloud > 30 s): ora il modello parte già al tocco su "Scegli"; verificare.
 22. **Riepilogo di stagione**: fatto nell'app e nel PDF (15/12).
+23. **Sequenza della curva in un'immagine** (come la "Motion Photo" di EDGIN): 4-5 fotogrammi della stessa curva (inizio, apice, chiusura) affiancati, con lo scheletro, da scaricare o mettere nel PDF.
 21. **Analisi più veloce**: misurare su iPhone; nel cloud 50-90 s per 10-20 s di video.
 
 ## 3. Registro dei cicli
@@ -147,6 +148,10 @@ Regola d'oro: la correttezza tecnica dello sci viene prima della grafica. Niente
 - **Cerchi sul fermo immagine**: il pulsante "Linee" ora si chiama "Disegna" e permette di scegliere Linea o Cerchio. Il cerchio parte dal punto da evidenziare (ginocchio, spalla, bastoncino) e cresce col dito; non ha un angolo, quindi non entra nel calcolo "tra le linee". Anche i cerchi finiscono nella "Foto".
 - Risultato: L7 143, IMG_3126 145, IMG_5305 139; zero errori in console; 44 test passati.
 
+### Giro automatico – 16/12/2026 05:52 ora italiana (giro delle 04:52 UTC, con ricerca avanzata)
+- **Frecce sul fermo immagine**: in "Disegna" ora c'è anche Freccia (parti dalla parte del corpo e trascina dove dovrebbe andare). Nuovo tasto **"Togli l'ultimo"** per annullare solo l'ultimo disegno; "Cancella" (tutto) compare da due disegni in su. Le frecce non entrano nell'angolo "tra le linee".
+- Risultato: L7 143, IMG_3126 145, IMG_5305 139; zero errori in console; 45 test passati.
+
 ## 4. Ricerche fatte
 
 - 14/12 Carv 25/26: percorso di coaching per "Skills" invece che per sole metriche ([blog Carv](https://getcarv.com/blog/skills-carvs-new-coaching-pathway-2), [novità 25/26](https://getcarv.com/whats-new), [changelog](https://carv.featurebase.app/changelog)). Idea: legare ogni criterio a un esercizio e a un obiettivo della settimana.
@@ -198,6 +203,12 @@ Regola d'oro: la correttezza tecnica dello sci viene prima della grafica. Niente
   - Modelli per persone medio-piccole ([HRPVT](https://arxiv.org/html/2410.22079v1)) e localizzazione di atleti lontani ([arXiv 2609.02705](https://arxiv.org/pdf/2609.02705)): migliori sui dataset, ma non disponibili per il browser.
   - MediaPipe Pose Landmarker ([guida web](https://developers.google.com/edge/mediapipe/solutions/vision/pose_landmarker/web_js)): nessuna versione nuova rispetto alla 1.2.3 in uso.
   - → Conclusione: niente cambio di modello; meglio dire chiaramente quando lo sciatore è piccolo (fatto).
+
+- 16/12 05:52 – Strumenti di disegno dei coach e app video dello sci:
+  - **CoachNow** ([telestration](https://help.coachnow.io/en/articles/6705448-telestration)): freccia, linea, angolo, mano libera, freccia curva, cerchio, rettangolo, cronometro, testo; 6 colori; annulla; istantanea o voce sopra i disegni. Da qui le nostre frecce e "Togli l'ultimo"; il commento vocale resta nel backlog (#11).
+  - **EDGIN** ([confronto app, 7/12/2026](https://aitoolsbakery.com/blog/best-ai-ski-coach-apps/)): solo video, 129,99 $/anno o 15,99 $/mese, con maestro 90,99 $; nuova "Motion Photo" = fasi di una curva in un'unica immagine, e confronto di discese affiancate. Idea #23 nel backlog.
+  - **Skihelper**: video analizzato con Gemini, confronto con un video di riferimento e disegni sovrapposti (solo Premium). **Nivo AI** ([App Store](https://apps.apple.com/me/app/ski-tracker-coach-nivo-ai/id6756864896)): ora anche Apple Watch, mappe delle discese e community. **Carv**: rileva il terreno (polvere, battuto, gobbe). **Zipperline** ([sito](https://www.zipperline.com/)): analisi video con confronto coi professionisti.
+  - Conclusione: il confronto con un riferimento e l'immagine a sequenza sono ormai comuni; il nostro vantaggio restano i criteri di Michele, il maestro dentro l'app e tutto gratis sul telefono senza inviare il video a server.
 
 ## 5. Domande per Michele
 
