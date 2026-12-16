@@ -174,6 +174,10 @@ Regola d'oro: la correttezza tecnica dello sci viene prima della grafica. Niente
 - **Criteri rispetto alla volta scorsa**: accanto al punteggio di ogni criterio compare quanto è salito (▲8, verde) o sceso (▼5, rosso) rispetto all'analisi precedente dello stesso telefono; anche nel PDF (+8 / -5 sotto il punteggio). Si mostrano solo cambi di almeno 3 punti: sotto è rumore della misura (L7 varia di ±2 tra due analisi uguali).
 - Risultato: L7 143, IMG_3126 145, IMG_5305 139; zero errori in console; 50 test passati.
 
+### Giro automatico – 16/12/2026 17:52 ora italiana (giro delle 16:52 UTC, con ricerca avanzata)
+- **Accessibilità controllata con axe-core** (lo strumento standard, regole WCAG 2.1 AA) su home e referto, in tema chiaro, scuro e modalità Sole. Trovati e corretti: 25 testi con contrasto troppo basso (arancio dell'accento, grigi degli obiettivi, giudizi bianchi su colori chiari, piè di pagina), il grafico della traccia con elementi cliccabili dentro un'immagine, un titolo mancante per i lettori di schermo. Ora **zero problemi** in tutti e tre i temi. L'arancio del marchio resta per riempimenti e titoli grandi; per il testo piccolo si usa una versione più scura (#9e5a12).
+- Risultato: L7 143, IMG_3126 145, IMG_5305 139; zero errori in console; 50 test passati.
+
 ## 4. Ricerche fatte
 
 - 14/12 Carv 25/26: percorso di coaching per "Skills" invece che per sole metriche ([blog Carv](https://getcarv.com/blog/skills-carvs-new-coaching-pathway-2), [novità 25/26](https://getcarv.com/whats-new), [changelog](https://carv.featurebase.app/changelog)). Idea: legare ogni criterio a un esercizio e a un obiettivo della settimana.
@@ -240,6 +244,10 @@ Regola d'oro: la correttezza tecnica dello sci viene prima della grafica. Niente
   - **Ski Racing** ([transizione](https://skiracing.com/turn-connection-transition-the-critical-moment-between-turns/)): il cambio tra due curve dura circa una lunghezza di sci; sci piatti, baricentro tra i due sci e sopra gli scarponi; gli allenatori guardano dove si toglie lo spigolo e come si rientra; "la fine di una curva è l'inizio della nuova". Da qui il messaggio "Cambio di spigolo" sotto il video.
   - **Carv** ([guida alle curve](https://getcarv.com/blog/ski-turns-an-expert-guide-to-ski-turn-types-and-techniques)): tre fasi, verso la linea di massima pendenza (si imposta la curva), fuori dalla linea di massima pendenza (pressione e spigolo contano di più), transizione. Nessuna metrica per fase dichiarata.
   - Possibile passo futuro (serve Michele): un giudizio per fase, per esempio spalle in bolla in conduzione e bacino centrale nel cambio. Non lo faccio senza i suoi criteri.
+
+- 16/12 17:52 – Accessibilità (European Accessibility Act, in vigore dal 28/6/2025):
+  - ([guida iubenda](https://www.iubenda.com/en/help/179096-eaa-compliance), [Deque, 20 domande](https://www.deque.com/blog/european-accessibility-act-eaa-top-20-key-questions-answered/)): vale per servizi digitali ai consumatori nell'UE (e-commerce, app). Esenti le microimprese (meno di 10 dipendenti e meno di 2 milioni di fatturato), ma è consigliato rispettarla comunque; serve una dichiarazione di accessibilità. Lo standard tecnico di riferimento è EN 301 549, che rimanda a WCAG 2.1 AA (contrasto 4,5:1, tastiera, testi alternativi).
+  - Per Michele oggi: probabilmente esente come microimpresa, ma la lista legale del 27/11 chiede già contrasto, tastiera e testi alternativi. Prima del lancio a pagamento: scrivere la dichiarazione di accessibilità.
 
 ## 5. Domande per Michele
 
