@@ -24,6 +24,8 @@ export type DatiReferto = {
   ritmo: Giudizio | null;
   simm: { destra: number; sinistra: number; esito: Esito } | null;
   stagione?: Stagione | null;
+  /** Criteri cambiati di almeno 3 punti rispetto all'analisi precedente. */
+  variazioni?: Record<string, number>;
   /** La curva migliore dall'inizio alla fine: cinque fotogrammi (vedi tempiSequenza). */
   sequenza?: { curva: number; foto: { img: string; w: number; h: number }[]; momenti: { t: number; nome: string }[] } | null;
 };
@@ -203,6 +205,11 @@ export async function creaPdf(d: DatiReferto, fotogrammi: { img: string; w: numb
       if (!Number.isNaN(p.punti)) { doc.setFillColor(...colorePunti(p.punti)); doc.roundedRect(bx, y + 1.3, Math.max(2, (bw * p.punti) / 100), 3.4, 1.2, 1.2, 'F'); }
       doc.setFont('helvetica', 'bold'); doc.setFontSize(9.5); doc.setTextColor(23, 32, 28);
       doc.text(Number.isNaN(p.punti) ? '–' : String(p.punti), W - M, y + 4, { align: 'right' });
+      const dv = d.variazioni?.[p.voce];
+      if (dv) {
+        doc.setFontSize(7); doc.setTextColor(...(dv > 0 ? ESITO.ok : ESITO['da correggere']));
+        doc.text(dv > 0 ? `+${dv}` : String(dv), W - M, y + 7.6, { align: 'right' });
+      }
       y += 6.5;
       if (OBIETTIVI[p.voce]) {
         doc.setFont('helvetica', 'normal'); doc.setFontSize(7.5); doc.setTextColor(...ROCCIA);
