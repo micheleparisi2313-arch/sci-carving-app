@@ -81,7 +81,10 @@ select, button, input { font: inherit; }
 .scelta button.on { background: var(--card); color: var(--abete); font-weight: 600; box-shadow: 0 1px 3px rgba(0, 0, 0, .12); }
 
 /* Pulsanti */
-.file input { display: none; }
+.file { position: relative; display: block; }
+/* nascosto ma raggiungibile con la tastiera (Tab, poi Invio o spazio) */
+.file input { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; cursor: pointer; }
+.file input:focus-visible + span { outline: 2px solid var(--larice); outline-offset: 2px; }
 .file span, button { display: block; width: 100%; text-align: center; padding: 15px; border-radius: 14px; border: 0;
   background: var(--abete); color: var(--on-primary); font-weight: 600; cursor: pointer; transition: transform .12s, opacity .15s; }
 .file span { margin-top: 6px; }
@@ -354,3 +357,8 @@ html.sole .scelta button.on { background: #000; color: #fff; }
 /* visibile solo a chi usa un lettore di schermo */
 .solo-lettori { position: absolute; width: 1px; height: 1px; margin: -1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; padding: 0; }
 html.sole .voto { color: #fff; } /* in modalità Sole i colori dei giudizi sono scuri */
+
+/* tasti rapidi: solo dove c'è una tastiera vera (mouse o trackpad) */
+.tasti-nota { display: none; margin: 6px 2px 0; font-size: 12.5px; color: var(--muted); }
+.tasti-nota kbd { font: 600 11px var(--mono); padding: 1px 5px; border: 1px solid var(--dolomia); border-radius: 4px; background: var(--soft); color: var(--text); }
+@media (hover: hover) and (pointer: fine) { .tasti-nota { display: block; } }
