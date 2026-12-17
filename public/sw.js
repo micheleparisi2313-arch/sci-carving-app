@@ -3,7 +3,7 @@
 // - pagina: prima dalla rete (così arrivano sempre gli aggiornamenti), senza rete dalla copia salvata;
 // - file con l'impronta nel nome, modello, wasm, immagini: dalla copia salvata, se non c'è dalla rete.
 // Cambiare VERSIONE quando si aggiorna il modello o MediaPipe (i loro nomi non cambiano).
-const VERSIONE = 'sci-v1';
+const VERSIONE = 'sci-v2';
 
 self.addEventListener('install', () => self.skipWaiting());
 self.addEventListener('activate', (e) => {

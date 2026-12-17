@@ -239,6 +239,10 @@ Regola d'oro: la correttezza tecnica dello sci viene prima della grafica. Niente
 - **Grafico dei progressi per periodo** (come i filtri delle classifiche di Carv del 14/12): «Ultimi 30 giorni», «Stagione» (dal 1° ottobre) e «Tutto». Se nel periodo ci sono meno di due analisi lo dice e invita a sceglierne uno più lungo. 1 nuovo test (62 in tutto).
 - Punteggi invariati: L7 143, IMG_3126 145, IMG_5305 139; nessun errore in console; accessibilità (axe) 0 problemi.
 
+### Giro automatico – 17/12/2026 21:52 ora italiana (giro delle 20:52 UTC, con ricerca avanzata)
+- **Motore della postura aggiornato**: MediaPipe tasks-vision da 1.2.3 a **1.4.0** (uscita l'11/12/2026). Stessi punteggi su tutti i video di prova (L7 143, IMG_3126 145, IMG_5305 139) e tempi uguali o un po' migliori (37 s invece di 40-43 su IMG_3126, 56 invece di 58-67 su IMG_5305). Nessun errore in console. Copia per l'uso senza rete rinnovata (service worker «sci-v2»): la prova offline passa (145).
+- Altre librerie: Mediabunny 1.66.8 è solo una correzione minore; Vite 8, Vitest 5 e TypeScript 7 sono salti di versione grossi senza vantaggi per chi usa l'app: non li tocco ora.
+
 ## 4. Ricerche fatte
 
 - 14/12 Carv 25/26: percorso di coaching per "Skills" invece che per sole metriche ([blog Carv](https://getcarv.com/blog/skills-carvs-new-coaching-pathway-2), [novità 25/26](https://getcarv.com/whats-new), [changelog](https://carv.featurebase.app/changelog)). Idea: legare ogni criterio a un esercizio e a un obiettivo della settimana.
@@ -338,6 +342,11 @@ Regola d'oro: la correttezza tecnica dello sci viene prima della grafica. Niente
   - **Feedback con attenzione esterna** ([Wulf, Chiviacowsky e Cardozo, Frontiers in Psychology 2010](https://www.frontiersin.org/journals/psychology/articles/10.3389/fpsyg.2010.00190/pdf)): sulla rimessa laterale nel calcio, i feedback sull'effetto del movimento (esterni) dati dopo ogni prova hanno fatto imparare meglio la forma del gesto rispetto a quelli sul corpo (interni); con i feedback interni la frequenza non contava. Effetti modesti, da confermare. → Domanda per Michele: alcuni consigli potrebbero dire l'effetto sugli sci (es. «spingi lo sci esterno nella neve») invece della parte del corpo. Non cambio i suoi testi senza di lui.
   - **Autoosservazione col video** ([Tannoubi e altri, Frontiers in Psychology 2026](https://public-pages-files-2025.frontiersin.org/journals/psychology/articles/10.3389/fpsyg.2026.1775088/xml), opinione, non studio): conta come si mostra il video, non quanto se ne guarda: spezzoni brevi (10-20 s), un solo punto su cui guardare, una domanda di riflessione, al massimo due ripetizioni. → Fatto «Guardati quando lo fai bene» (una curva, un punto); conferma che il focus unico e la curva in loop vanno nella direzione giusta.
   - **Video in pista nello sci** ([Bacharach, Med Sci Sports Exerc 2012](https://bvbvf1.bib-bvb.de/vufind/PrimoRecord/cdi_proquest_miscellaneous_1717492624)): 30 giovani agonisti in una settimana di camp col video subito dopo le prove; chi riteneva utile il video era anche giudicato più migliorato dagli allenatori (solo correlazione).
+
+- 17/12 21:52 – Novità del motore della postura:
+  - **MediaPipe tasks-vision** ([npm](https://www.npmjs.com/package/@mediapipe/tasks-vision)): 1.3.0 il 3/12 e 1.4.0 l'11/12/2026 (date di pubblicazione da npm). Le note ufficiali delle versioni precedenti ([GitHub, releases](https://github.com/google-ai-edge/mediapipe/releases)) riportano: punteggi di presenza per ogni punto sul web (1.1.0), correzione di perdite di memoria della scheda grafica (1.2.0), correzioni per WebGPU. Per la 1.4.0 non ho trovato note leggibili da qui; l'ho quindi provata direttamente: stessi risultati, un po' più veloce.
+  - Il modello «full» della postura resta lo stesso; la guida ufficiale ([Pose Landmarker web](https://ai.google.dev/edge/mediapipe/solutions/vision/pose_landmarker/web_js)) non indica modelli nuovi.
+  - Idea per dopo: i «punteggi di presenza» per punto potrebbero affinare l'affidabilità (oggi usiamo la visibilità). Da provare solo se migliora i casi difficili, senza cambiare i punteggi buoni.
 
 ## 5. Domande per Michele
 
