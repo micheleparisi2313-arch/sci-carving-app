@@ -18,6 +18,7 @@ import { creaLinkSfida, esitoSfida, leggiSfida, testoSfida } from './sfida';
 import { caricaStorico, fileStorico, salvaNelloStorico, salvaStorico, unisciStorico, type VoceStorico } from './storage';
 import { fotogrammaAnnotato, condividi, creaClip, sequenzaCurva } from './share';
 import { Progressi, RiepilogoGiornata, RiepilogoStagione } from './Progressi';
+import { Installa } from './Installa';
 import { Traccia } from './Traccia';
 import { Guida } from './Guida';
 
@@ -964,6 +965,7 @@ export default function App() {
           {msgStorico && <p className="sub" role="status">{msgStorico}</p>}
         </section>
       )}
+      <Installa visibile={storico.length > 0 && fase !== 'analisi'} />
       {storico.length === 0 && (
         <p className="riprendi-vuoto">
           <label>Cambiato telefono? <u>Riprendi il tuo storico da un file</u><input type="file" accept="application/json,.json" onChange={(e) => { void riprendiStorico(e.target.files?.[0]); e.target.value = ''; }} /></label>
