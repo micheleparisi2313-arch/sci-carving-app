@@ -50,6 +50,7 @@ export default function App() {
   // quanto ha impiegato l'analisi su questo telefono (per capire la velocità sugli iPhone veri)
   const [tempoAnalisi, setTempoAnalisi] = useState<{ sec: number; video: number; motore: string } | null>(null);
   const [errore, setErrore] = useState<string | null>(null);
+  const [annullata, setAnnullata] = useState(false);
   const [analisi, setAnalisi] = useState<Analisi | null>(null);
   const [durata, setDurata] = useState(1);
   // stato del video caricato: 'pronto' = si vede un fotogramma, 'fermo' = il browser non lo mostra da solo,
@@ -429,13 +430,14 @@ export default function App() {
     }
     fileRef.current = f; tentativoRef.current = 0; setDettaglio('');
     cambiaUrl(URL.createObjectURL(f)); setNome(f.name); setStatoVideo('carico'); sorgenteRef.current = f;
-    setTap(null); setSelezione(null); setAnalisi(null); setErrore(null); setScarico({ cosa: null, p: 0 }); setFase('tocco');
+    setTap(null); setSelezione(null); setAnalisi(null); setErrore(null); setAnnullata(false); setScarico({ cosa: null, p: 0 }); setFase('tocco');
     loadPose().catch(() => { /* riprovo quando parte l'analisi */ }); // il modello si scarica mentre si sceglie il momento
     setTimeout(() => stageRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' }), 200);
   }
 
   function tocca(e: React.PointerEvent<HTMLCanvasElement>) {
     if (fase !== 'tocco') return;
+    setAnnullata(false);
     const v = videoRef.current!, c = overlayRef.current!;
     v.pause();
     const r = c.getBoundingClientRect();
@@ -469,7 +471,7 @@ export default function App() {
     let riprova = false;
     const ctrl = new AbortController(); annullaRef.current = ctrl;
     const t0 = performance.now();
-    setFase('analisi'); setProgress(0); setErrore(null); setInizioAnalisi(t0);
+    setFase('analisi'); setProgress(0); setErrore(null); setAnnullata(false); setInizioAnalisi(t0);
     const lock = await schermoAcceso();
     try {
       posaLive.current = null;
@@ -491,7 +493,8 @@ export default function App() {
       // fotogrammi neri: il browser mostra il video ma non lo lascia leggere (succede con l'HDR dell'iPhone).
       // Lo converto e riparto da solo dallo stesso punto.
       riprova = err instanceof FotogrammiNeri && !!fileRef.current && tentativoRef.current < 2;
-      if (!riprova && !(err instanceof Annullata)) { setErrore(err instanceof Error ? err.message : String(err)); }
+      if (err instanceof Annullata) setAnnullata(true);
+      else if (!riprova) setErrore(err instanceof Error ? err.message : String(err));
       setFase('tocco');
     } finally {
       lock?.release().catch(() => { /* già rilasciato */ });
@@ -671,6 +674,7 @@ export default function App() {
               <p className="hint">Scorri fino a quando lo sciatore si vede bene e intero, poi <b>toccalo</b>. L'analisi parte da quel momento e dura al massimo {DURATA_MAX_S} secondi di video.</p>
               {selezione?.stato === 'non trovato' && !selezione.nero && <p className="err">{MSG_NON_TROVATO}</p>}
               {errore && <p className="err">{errore}</p>}
+              {annullata && !errore && <p className="nota-annulla" role="status">Analisi annullata. Lo sciatore resta scelto: premi «Analizza la sciata» quando vuoi, oppure toccane un altro.</p>}
               <div className="azione">
                 <button disabled={!pronto || statoVideo === 'converto' || statoVideo === 'illeggibile'} onClick={() => avvia()}>
                   {!tap ? 'Prima tocca lo sciatore' : selezione?.stato === 'cerco' ? 'Cerco lo sciatore…' : pronto ? 'Analizza la sciata' : 'Tocca di nuovo lo sciatore'}

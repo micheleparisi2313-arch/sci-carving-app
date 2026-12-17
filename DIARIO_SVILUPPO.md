@@ -209,6 +209,11 @@ Regola d'oro: la correttezza tecnica dello sci viene prima della grafica. Niente
 - Provato con iPhone 13 e Pixel 7 simulati: testi giusti, "Non ora" ricordato, installazione chiamata; axe zero violazioni.
 - Risultato: L7 143, IMG_3126 145, IMG_5305 139; zero errori in console; 53 test passati.
 
+### Giro automatico – 17/12/2026 07:52 ora italiana (giro delle 06:52 UTC, senza ricerca: tocca al prossimo giro)
+- Prove di resistenza sulla catena di analisi: telefono senza lettura veloce dei fotogrammi (si passa allo spostamento del video) L7 144; decoder che si blocca a metà (ripete lo stesso fotogramma) L7 143 con ripresa automatica; analisi annullata dopo 15 s e rifatta IMG_3126 145. Nessun errore in console.
+- Unica cosa emersa: dopo «Annulla» la pagina tornava indietro senza dire nulla. Ora compare la nota «Analisi annullata. Lo sciatore resta scelto…» (letta anche dai lettori di schermo), che sparisce al nuovo tocco o alla nuova analisi.
+- Punteggi di riferimento invariati: L7 143, IMG_3126 145, IMG_5305 139.
+
 ## 4. Ricerche fatte
 
 - 14/12 Carv 25/26: percorso di coaching per "Skills" invece che per sole metriche ([blog Carv](https://getcarv.com/blog/skills-carvs-new-coaching-pathway-2), [novità 25/26](https://getcarv.com/whats-new), [changelog](https://carv.featurebase.app/changelog)). Idea: legare ogni criterio a un esercizio e a un obiettivo della settimana.
