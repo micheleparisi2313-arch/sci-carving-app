@@ -243,6 +243,12 @@ Regola d'oro: la correttezza tecnica dello sci viene prima della grafica. Niente
 - **Motore della postura aggiornato**: MediaPipe tasks-vision da 1.2.3 a **1.4.0** (uscita l'11/12/2026). Stessi punteggi su tutti i video di prova (L7 143, IMG_3126 145, IMG_5305 139) e tempi uguali o un po' migliori (37 s invece di 40-43 su IMG_3126, 56 invece di 58-67 su IMG_5305). Nessun errore in console. Copia per l'uso senza rete rinnovata (service worker «sci-v2»): la prova offline passa (145).
 - Altre librerie: Mediabunny 1.66.8 è solo una correzione minore; Vite 8, Vitest 5 e TypeScript 7 sono salti di versione grossi senza vantaggi per chi usa l'app: non li tocco ora.
 
+### Giro automatico – 17/12/2026 23:52 ora italiana (giro delle 22:52 UTC, senza ricerca: tocca al prossimo giro)
+- **Prova dei «punteggi di presenza»** del nuovo motore (idea della ricerca delle 21:52): su IMG_5305 la presenza dei punti è quasi sempre altissima (mediana 0,998, minimo 0,5) mentre la visibilità che usiamo già distingue molto meglio i punti nascosti (mediana 0,90, minimo 0,01). Non aggiunge informazioni: non la uso.
+- **«Guardati quando lo fai bene» si ferma dopo due passaggi** (consiglio della ricerca sull'autoosservazione: al massimo due ripetizioni, poi riflettere): il video si ferma e compare «Ora chiudi gli occhi e rivedi questa curva nella testa, poi vai a rifarla in pista» con il pulsante «Rivedila». Il normale «Ripeti curva» resta senza limite.
+- **Contrasto**: l'etichetta «Sufficiente» aveva contrasto 4,47 (serve 4,5), visto con axe su IMG_5305; colore leggermente schiarito (4,83). Ora 0 problemi in chiaro e scuro.
+- Punteggi invariati: L7 143, IMG_3126 145, IMG_5305 139; nessun errore in console.
+
 ## 4. Ricerche fatte
 
 - 14/12 Carv 25/26: percorso di coaching per "Skills" invece che per sole metriche ([blog Carv](https://getcarv.com/blog/skills-carvs-new-coaching-pathway-2), [novità 25/26](https://getcarv.com/whats-new), [changelog](https://carv.featurebase.app/changelog)). Idea: legare ogni criterio a un esercizio e a un obiettivo della settimana.
