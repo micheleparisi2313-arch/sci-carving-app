@@ -6,6 +6,8 @@ import { disegnaPosa, posaVicina } from './overlay';
 import { creaCamera } from './zoom';
 import { MAESTRO, LOGO_BIANCO, FOTO, dataUrl } from './brand';
 import type { Stagione } from './stagione';
+import { riquadro, type Sagoma } from './sovrapponi';
+import { EDGES } from './pose';
 import { FASCE, OBIETTIVI, curveDaConfrontare, differenzeCurve, giudizio7, puntiDiForza, scalaCarv, type Curva, type Esito, type Giudizio } from './rules';
 
 export type DatiReferto = {
@@ -26,6 +28,8 @@ export type DatiReferto = {
   stagione?: Stagione | null;
   /** Criteri cambiati di almeno 3 punti rispetto all'analisi precedente. */
   variazioni?: Record<string, number>;
+  /** Sagome all'apice della curva migliore e della peggiore, allineate sul bacino (vedi sovrapponi.ts). */
+  sagome?: { a: Sagoma; b: Sagoma; specchiata: boolean } | null;
   /** La curva migliore dall'inizio alla fine: cinque fotogrammi (vedi tempiSequenza). */
   sequenza?: { curva: number; foto: { img: string; w: number; h: number }[]; momenti: { t: number; nome: string }[] } | null;
 };
@@ -293,6 +297,30 @@ export async function creaPdf(d: DatiReferto, fotogrammi: { img: string; w: numb
       doc.text(pulito(`${k === 0 ? 'Migliore' : 'Peggiore'}: curva ${i + 1} a ${d.curve[i].lato} · ${scalaCarv(d.perCurva[i])}`), x, y + h + 4.5);
     });
     y += h + 8;
+    if (d.sagome) {
+      const { a, b, specchiata } = d.sagome, r = riquadro([a, b]);
+      const hs = 52, sc = Math.min(hs / r.h, (L * 0.45) / r.w), x0 = M + 4, ws = r.w * sc;
+      spazio(hs + 6);
+      const P = (p: { x: number; y: number }) => [x0 + (p.x - r.x) * sc, y + (p.y - r.y) * sc] as const;
+      doc.setDrawColor(215, 220, 216); doc.setLineWidth(0.2);
+      doc.line(x0, P({ x: 0, y: 0 })[1], x0 + ws, P({ x: 0, y: 0 })[1]);
+      const sagoma = (s: Sagoma, col: [number, number, number], w: number, tratteggio: boolean) => {
+        doc.setDrawColor(...col); doc.setLineWidth(w); doc.setLineCap('round');
+        doc.setLineDashPattern(tratteggio ? [1.6, 1.3] : [], 0);
+        for (const [i, j] of EDGES) if (s[i] && s[j]) { const [x1, y1] = P(s[i]), [x2, y2] = P(s[j]); doc.line(x1, y1, x2, y2); }
+        if (s[0]) { const [cx, cy] = P(s[0]); doc.circle(cx, cy, 0.16 * sc, 'S'); }
+      };
+      sagoma(b, LARICE, 0.7, true);
+      sagoma(a, ABETE, 1, false);
+      doc.setLineDashPattern([], 0);
+      const tx = x0 + ws + 8, tw = L - (tx - M);
+      doc.setFont('helvetica', 'bold'); doc.setFontSize(9.5); doc.setTextColor(...ABETE);
+      doc.text(pulito('Le due curve sovrapposte all\'apice'), tx, y + 6);
+      doc.setFont('helvetica', 'normal'); doc.setFontSize(8.5); doc.setTextColor(...ROCCIA);
+      const righe = doc.splitTextToSize(pulito(`Linea piena: la migliore (curva ${cf[0] + 1}). Tratteggio: la peggiore (curva ${cf[1] + 1})${specchiata ? ', ribaltata perché è dall\'altro lato' : ''}. Le sagome sono allineate sul bacino e alla stessa altezza del busto: conta solo la postura, non la distanza. La riga grigia è l'altezza del bacino.`), tw);
+      doc.text(righe, tx, y + 12);
+      y += hs + 6;
+    }
     for (const x of differenzeCurve(d.giudizi[cf[0]], d.giudizi[cf[1]]).filter((x) => Number.isFinite(x.diff) && Math.abs(x.diff) >= 10).slice(0, 3)) {
       testo(`${x.voce}: ${x.a} nella migliore, ${x.b} nella peggiore.`, 9.5);
     }
