@@ -204,6 +204,11 @@ Regola d'oro: la correttezza tecnica dello sci viene prima della grafica. Niente
 - **Proprietà del referto PDF**: titolo ("Referto di carving · nome video · data"), autore "Michele Parisi, maestro di sci", argomento, parole chiave e lingua italiana. Il titolo compare nell'anteprima del telefono al posto del nome del file e i lettori di schermo leggono in italiano.
 - Risultato: L7 143, IMG_3126 145, IMG_5305 139; zero errori in console; axe zero violazioni; 53 test passati.
 
+### Giro automatico – 17/12/2026 05:52 ora italiana (giro delle 04:52 UTC, con ricerca avanzata)
+- **"Mettila nella schermata Home"**: dopo la prima analisi, in home compare una scheda che spiega come installare l'app. Su iPhone: Safari, i tre puntini accanto all'indirizzo, Condividi, Aggiungi alla schermata Home con "Apri come app web" attivo (il percorso di iOS 26). Su Android/Chrome: pulsante "Installa" che apre l'installazione del browser. Non compare se l'app è già aperta dalla schermata Home, al primo uso, né dopo "Non ora".
+- Provato con iPhone 13 e Pixel 7 simulati: testi giusti, "Non ora" ricordato, installazione chiamata; axe zero violazioni.
+- Risultato: L7 143, IMG_3126 145, IMG_5305 139; zero errori in console; 53 test passati.
+
 ## 4. Ricerche fatte
 
 - 14/12 Carv 25/26: percorso di coaching per "Skills" invece che per sole metriche ([blog Carv](https://getcarv.com/blog/skills-carvs-new-coaching-pathway-2), [novità 25/26](https://getcarv.com/whats-new), [changelog](https://carv.featurebase.app/changelog)). Idea: legare ogni criterio a un esercizio e a un obiettivo della settimana.
@@ -282,6 +287,10 @@ Regola d'oro: la correttezza tecnica dello sci viene prima della grafica. Niente
 - 17/12 01:52 – Stima della posa negli sport invernali:
   - Studi recenti ([confronto dei modelli monoculari, IEEE TPAMI 2026](https://doi.org/10.1109/tpami.2026.3672463), [Nordic Skiing Dataset, WACV 2026](https://openaccess.thecvf.com/WACV2026_workshops/CV4WS), [Ski 2DPose Dataset, EPFL](https://www.epfl.ch/labs/cvlab/data/ski-2dpose-dataset), [due viste meglio di una, CVPR 2025](https://openaccess.thecvf.com/content/CVPR2025W/CVSPORTS/papers/Ingwersen_Two_Views_Are_Better_than_One_Monocular_3D_Pose_Estimation_CVPRW_2025_paper.pdf)): l'angolo della telecamera pesa molto sull'accuratezza degli angoli articolari, e gli sport sulla neve hanno dataset propri perché i modelli generici sbagliano su sci e bastoncini. Conferma la nostra scelta: ripresa da davanti standard, affidabilità mostrata, e giudizi "approssimativi" dove la misura è incerta.
   - Errori tipici da controllare: scambio sinistra/destra (da noi raro, vedi giro), punti persi con le occlusioni (già gestiti: si mostrano solo i fotogrammi misurati).
+
+- 17/12 05:52 – Installare le app web (iOS 26):
+  - Da iOS 26 qualsiasi sito aggiunto alla schermata Home si apre come app web per impostazione predefinita; c'è l'interruttore "Apri come app web" ([heise](https://heise.de/-10749652), [MacRumors, come fare](https://www.macrumors.com/how-to/save-safari-bookmark-web-app-iphone-home-screen/)). Percorso: tre puntini accanto all'indirizzo, Condividi, Aggiungi alla schermata Home. Il manifest serve per l'icona (noi abbiamo le icone MP). Il service worker non è obbligatorio ma da noi permette l'uso senza rete.
+  - Safari non ha un pulsante di installazione programmabile: si può solo spiegare il percorso. Chrome su Android sì (evento beforeinstallprompt).
 
 ## 5. Domande per Michele
 

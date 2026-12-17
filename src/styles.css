@@ -372,3 +372,11 @@ html.sole .voto { color: #fff; } /* in modalità Sole i colori dei giudizi sono 
 .storico-file label:focus-within, .riprendi-vuoto label:focus-within { outline: 2px solid var(--larice); outline-offset: 2px; }
 .riprendi-vuoto { margin: 4px 4px 16px; font-size: .85rem; color: var(--muted); text-align: center; }
 .riprendi-vuoto label { position: relative; cursor: pointer; }
+
+/* metti l'app nella schermata Home */
+.installa { display: flex; gap: 12px; align-items: center; justify-content: space-between; margin: 0 0 16px; padding: 14px 16px; border-radius: 16px; background: var(--card); box-shadow: var(--shadow); }
+.installa p { margin: 4px 0 0; font-size: .85rem; color: var(--roccia); }
+.installa-azioni { display: flex; flex-direction: column; gap: 6px; flex: 0 0 auto; }
+.installa-azioni button { width: auto; padding: 9px 14px; font-size: .85rem; }
+.installa-chiudi { background: var(--soft); color: var(--abete); box-shadow: none; }
+@media (prefers-color-scheme: dark) { .installa-chiudi { background: var(--soft); color: var(--text); } }
