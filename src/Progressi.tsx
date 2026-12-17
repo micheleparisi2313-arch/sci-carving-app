@@ -1,14 +1,31 @@
 import { scalaCarv } from './rules';
-import { riepilogoGiornata, riepilogoStagione } from './stagione';
+import { useState } from 'react';
+import { filtraPeriodo, riepilogoGiornata, riepilogoStagione, type Periodo } from './stagione';
 import type { VoceStorico } from './storage';
 
 /** Carving Score sulla scala Carv: le analisi salvate prima dell'11/12/2026 erano su 100 e vengono convertite. */
 const scoreCarv = (s: VoceStorico) => (s.scala === 'carv' ? s.score! : scalaCarv(s.score!));
 
 /** Grafico del Carving Score nel tempo, sulla scala dello Ski:IQ di Carv. */
+const PERIODI: [Periodo, string][] = [['30', 'Ultimi 30 giorni'], ['stagione', 'Stagione'], ['tutto', 'Tutto']];
+
 export function Progressi({ storico }: { storico: VoceStorico[] }) {
-  const pts = [...storico].reverse().filter((s) => typeof s.score === 'number');
-  if (pts.length < 2) return <p className="sub">Il grafico dei progressi compare dalla seconda analisi.</p>;
+  const [periodo, setPeriodo] = useState<Periodo>('tutto');
+  const tutti = storico.filter((s) => typeof s.score === 'number');
+  if (tutti.length < 2) return <p className="sub">Il grafico dei progressi compare dalla seconda analisi.</p>;
+  const pts = [...filtraPeriodo(storico, periodo)].reverse().filter((s) => typeof s.score === 'number');
+  const scelta = (
+    <span className="ascolto-scelta periodo" role="radiogroup" aria-label="Periodo del grafico">
+      {PERIODI.map(([v, t]) => (
+        <button key={v} type="button" role="radio" aria-checked={periodo === v} className={periodo === v ? 'on' : ''} onClick={() => setPeriodo(v)}>{t}</button>
+      ))}
+    </span>
+  );
+  if (pts.length < 2) return <>{scelta}<p className="sub">In questo periodo ci sono meno di due analisi: scegli un periodo più lungo.</p></>;
+  return <>{scelta}<Grafico pts={pts} /></>;
+}
+
+function Grafico({ pts }: { pts: VoceStorico[] }) {
   const W = 420, H = 200, L = 34, R = 6, T = 12, B = 26, MIN = 60, MAX = 180;
   const x = (i: number) => L + (i / (pts.length - 1)) * (W - L - R);
   const y = (v: number) => T + (1 - (Math.min(MAX, Math.max(MIN, v)) - MIN) / (MAX - MIN)) * (H - T - B);

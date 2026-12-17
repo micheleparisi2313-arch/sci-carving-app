@@ -235,6 +235,10 @@ Regola d'oro: la correttezza tecnica dello sci viene prima della grafica. Niente
 - **«Guardati quando lo fai bene»** nella scheda del focus (dalla ricerca sull'autoosservazione, vedi sotto): se in almeno una curva il criterio del focus è giudicato ok, un pulsante fa ripartire quella curva in loop a metà velocità, col video in vista. Se nessuna curva è ok il pulsante non c'è (non mostro un «modello» che non lo è). Sui video di prova compare su IMG_5305 (curva 3, Posizione di base 90); su L7 e IMG_3126 il focus non è mai ok, quindi niente pulsante. 1 nuovo test (61 in tutto).
 - Punteggi invariati: L7 143, IMG_3126 145, IMG_5305 139; nessun errore in console; accessibilità (axe) 0 problemi, chiaro e scuro.
 
+### Giro automatico – 17/12/2026 19:52 ora italiana (giro delle 18:52 UTC, senza ricerca: tocca al prossimo giro)
+- **Grafico dei progressi per periodo** (come i filtri delle classifiche di Carv del 14/12): «Ultimi 30 giorni», «Stagione» (dal 1° ottobre) e «Tutto». Se nel periodo ci sono meno di due analisi lo dice e invita a sceglierne uno più lungo. 1 nuovo test (62 in tutto).
+- Punteggi invariati: L7 143, IMG_3126 145, IMG_5305 139; nessun errore in console; accessibilità (axe) 0 problemi.
+
 ## 4. Ricerche fatte
 
 - 14/12 Carv 25/26: percorso di coaching per "Skills" invece che per sole metriche ([blog Carv](https://getcarv.com/blog/skills-carvs-new-coaching-pathway-2), [novità 25/26](https://getcarv.com/whats-new), [changelog](https://carv.featurebase.app/changelog)). Idea: legare ogni criterio a un esercizio e a un obiettivo della settimana.
