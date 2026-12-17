@@ -231,6 +231,10 @@ Regola d'oro: la correttezza tecnica dello sci viene prima della grafica. Niente
 - Unico segnale: circa 860 elementi dei vecchi referti restano in memoria per ogni analisi (pochi KB). L'istantanea della memoria li fa risalire agli strumenti di sviluppo usati dal banco di prova, quindi probabilmente non succede sul telefono; non tocco il codice per una cosa così piccola e incerta. Da ricontrollare se Michele vede l'app rallentare dopo molte analisi.
 - Nessuna modifica all'app in questo giro.
 
+### Giro automatico – 17/12/2026 17:52 ora italiana (giro delle 16:52 UTC, con ricerca avanzata)
+- **«Guardati quando lo fai bene»** nella scheda del focus (dalla ricerca sull'autoosservazione, vedi sotto): se in almeno una curva il criterio del focus è giudicato ok, un pulsante fa ripartire quella curva in loop a metà velocità, col video in vista. Se nessuna curva è ok il pulsante non c'è (non mostro un «modello» che non lo è). Sui video di prova compare su IMG_5305 (curva 3, Posizione di base 90); su L7 e IMG_3126 il focus non è mai ok, quindi niente pulsante. 1 nuovo test (61 in tutto).
+- Punteggi invariati: L7 143, IMG_3126 145, IMG_5305 139; nessun errore in console; accessibilità (axe) 0 problemi, chiaro e scuro.
+
 ## 4. Ricerche fatte
 
 - 14/12 Carv 25/26: percorso di coaching per "Skills" invece che per sole metriche ([blog Carv](https://getcarv.com/blog/skills-carvs-new-coaching-pathway-2), [novità 25/26](https://getcarv.com/whats-new), [changelog](https://carv.featurebase.app/changelog)). Idea: legare ogni criterio a un esercizio e a un obiettivo della settimana.
@@ -326,9 +330,15 @@ Regola d'oro: la correttezza tecnica dello sci viene prima della grafica. Niente
   - **Turn Lab** ([App Store](https://apps.apple.com/app/turn-lab/id6757370728)): 20 abilità su 4 livelli con spunti mentali, video e liste di controllo; sblocco a 9,99 $ una volta sola. Niente analisi video: è un percorso didattico.
   - Conclusione: il mercato va verso analisi sul telefono + esercizi guidati. Il nostro vantaggio resta il maestro vero dentro l'app (criteri e correzioni di Michele).
 
+- 17/12 17:52 – Come si impara meglio con i feedback (apprendimento motorio):
+  - **Feedback con attenzione esterna** ([Wulf, Chiviacowsky e Cardozo, Frontiers in Psychology 2010](https://www.frontiersin.org/journals/psychology/articles/10.3389/fpsyg.2010.00190/pdf)): sulla rimessa laterale nel calcio, i feedback sull'effetto del movimento (esterni) dati dopo ogni prova hanno fatto imparare meglio la forma del gesto rispetto a quelli sul corpo (interni); con i feedback interni la frequenza non contava. Effetti modesti, da confermare. → Domanda per Michele: alcuni consigli potrebbero dire l'effetto sugli sci (es. «spingi lo sci esterno nella neve») invece della parte del corpo. Non cambio i suoi testi senza di lui.
+  - **Autoosservazione col video** ([Tannoubi e altri, Frontiers in Psychology 2026](https://public-pages-files-2025.frontiersin.org/journals/psychology/articles/10.3389/fpsyg.2026.1775088/xml), opinione, non studio): conta come si mostra il video, non quanto se ne guarda: spezzoni brevi (10-20 s), un solo punto su cui guardare, una domanda di riflessione, al massimo due ripetizioni. → Fatto «Guardati quando lo fai bene» (una curva, un punto); conferma che il focus unico e la curva in loop vanno nella direzione giusta.
+  - **Video in pista nello sci** ([Bacharach, Med Sci Sports Exerc 2012](https://bvbvf1.bib-bvb.de/vufind/PrimoRecord/cdi_proquest_miscellaneous_1717492624)): 30 giovani agonisti in una settimana di camp col video subito dopo le prove; chi riteneva utile il video era anche giudicato più migliorato dagli allenatori (solo correlazione).
+
 ## 5. Domande per Michele
 
 1. **Spalle in bolla**: alcuni istruttori criticano le "spalle orizzontali" come obiettivo assoluto (dicono che nello slalom stretto la spalla interna può scendere un po'). Per l'arco corto vuoi più tolleranza che per l'arco medio, o la stessa?
+2. **Consigli con l'effetto sugli sci**: gli studi dicono che si impara un po' meglio se il consiglio parla dell'effetto (es. «fai mordere lo spigolo dello sci esterno») invece che del corpo (es. «piega il ginocchio»). Vuoi riscrivere alcuni dei tuoi consigli così, o lasciarli come sono?
 
 ### Risposte di Michele
 - 14/12: spalle da metà curva "leggermente verso la punta esterna, quindi pochi gradi" → applicato nel ciclo 2.

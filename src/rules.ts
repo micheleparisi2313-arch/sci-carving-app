@@ -496,3 +496,14 @@ export function variazioni(ora: { voce: string; punti: number }[], prima?: { pun
   }
   return m;
 }
+
+/** La curva «modello» per un criterio: quella dove l'allievo lo fa meglio, solo se lì è giudicato ok.
+ *  Rivedersi quando si fa bene (autoosservazione) aiuta a ripetere il gesto. Null se nessuna curva è ok. */
+export function curvaModello(giudizi: Giudizio[][], voce: string): { indice: number; punti: number } | null {
+  let best: { indice: number; punti: number } | null = null;
+  giudizi.forEach((gs, indice) => {
+    const g = gs.find((x) => x.voce === voce);
+    if (g && g.esito === 'ok' && Number.isFinite(g.punti) && (!best || g.punti > best.punti)) best = { indice, punti: g.punti };
+  });
+  return best;
+}

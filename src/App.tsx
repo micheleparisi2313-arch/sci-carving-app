@@ -12,7 +12,7 @@ import { creaPdf, fotogrammiApice, scarica } from './pdf';
 import type { P2 } from './metrics';
 import { trovaCurve } from './turns';
 import { creaCamera } from './zoom';
-import { CURVE_CLASSIFICA, CURVE_MINIME, carvingScore, giudizio7, punteggioClassifica, punteggioCurva, giudicaCurva, giudicaRitmo, priorita, puntiDiForza, OBIETTIVI, curveDaConfrontare, differenzeCurve, esitoFocus, punteggi, riconosciArco, scalaCarv, simmetria, sequenzaConFasi, cambioTraCurve, fasiCurva, faseA, variazioni, type Curva, type Esito, type Giudizio, type Livello } from './rules';
+import { CURVE_CLASSIFICA, CURVE_MINIME, carvingScore, giudizio7, punteggioClassifica, punteggioCurva, giudicaCurva, giudicaRitmo, priorita, puntiDiForza, OBIETTIVI, curveDaConfrontare, differenzeCurve, esitoFocus, punteggi, riconosciArco, scalaCarv, simmetria, sequenzaConFasi, cambioTraCurve, curvaModello, fasiCurva, faseA, variazioni, type Curva, type Esito, type Giudizio, type Livello } from './rules';
 import { affidabilita } from './affidabilita';
 import { ASCOLTI, parla, testoReferto, voceDisponibile, type Ascolto } from './voce';
 import { riepilogoStagione } from './stagione';
@@ -397,6 +397,17 @@ export default function App() {
     if (v.paused) { if (v.currentTime >= (analisi.campioni.at(-1)?.t ?? v.duration) - 0.05) v.currentTime = analisi.campioni[0]?.t ?? 0; void v.play(); } else v.pause();
   }
   /** Rallentatore a tre velocità: per le correzioni di Michele serve anche 0,25x. */
+  /** Rivedersi quando si fa bene: la curva in loop a metà velocità, col video in vista. */
+  function guardaCurva(c: Curva) {
+    const v = videoRef.current; if (!v) return;
+    curvaRipetuta.current = c;
+    v.playbackRate = 0.5;
+    setLettore((l) => ({ ...l, ripeti: true, vel: 0.5 }));
+    v.currentTime = Math.max(0, c.inizio - 0.25);
+    stageRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    void v.play().catch(() => { /* il telefono può chiedere un tocco */ });
+  }
+
   function cambiaVelocita() {
     const vel = lettore.vel === 1 ? 0.5 : lettore.vel === 0.5 ? 0.25 : 1;
     const v = videoRef.current; if (v) v.playbackRate = vel; setLettore((l) => ({ ...l, vel }));
@@ -857,6 +868,16 @@ export default function App() {
                         <b className="focus-voce">{f.voce}</b>
                         <p>{f.consiglio}</p>
                         {OBIETTIVI[f.voce] && <small>Obiettivo: {OBIETTIVI[f.voce]}</small>}
+                        {(() => {
+                          const m = curvaModello(referto.giudizi, f.voce);
+                          if (!m) return null;
+                          const c = referto.curve[m.indice];
+                          return (
+                            <button type="button" className="guarda-modello" onClick={() => guardaCurva(c)}>
+                              ▶ Guardati quando lo fai bene: curva {m.indice + 1} a {c.lato}, {m.punti} punti, al rallentatore
+                            </button>
+                          );
+                        })()}
                         <small className="focus-nota">Pensa solo a questo: una cosa alla volta si fissa meglio. La prossima analisi ti dirà se è migliorato.</small>
                       </>
                     )}
