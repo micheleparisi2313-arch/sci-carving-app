@@ -14,7 +14,7 @@ import { trovaCurve } from './turns';
 import { creaCamera } from './zoom';
 import { CURVE_CLASSIFICA, CURVE_MINIME, carvingScore, giudizio7, punteggioClassifica, punteggioCurva, giudicaCurva, giudicaRitmo, priorita, puntiDiForza, OBIETTIVI, curveDaConfrontare, differenzeCurve, esitoFocus, punteggi, riconosciArco, scalaCarv, simmetria, sequenzaConFasi, cambioTraCurve, fasiCurva, faseA, variazioni, type Curva, type Esito, type Giudizio, type Livello } from './rules';
 import { affidabilita } from './affidabilita';
-import { parla, testoReferto, voceDisponibile } from './voce';
+import { ASCOLTI, parla, testoReferto, voceDisponibile, type Ascolto } from './voce';
 import { riepilogoStagione } from './stagione';
 import { creaLinkSfida, esitoSfida, leggiSfida, testoSfida } from './sfida';
 import { caricaStorico, fileStorico, salvaNelloStorico, salvaStorico, unisciStorico, type VoceStorico } from './storage';
@@ -95,6 +95,8 @@ export default function App() {
   const [msgSfida, setMsgSfida] = useState<string | null>(null);
   // referto letto ad alta voce
   const [inAscolto, setInAscolto] = useState(false);
+  const [ascolto, setAscolto] = useState<Ascolto>(() => leggi('ascolto', ['breve', 'completo', 'curve'], 'completo'));
+  useEffect(() => { scrivi('ascolto', ascolto); }, [ascolto]);
   const fermaVoce = useRef<(() => void) | null>(null);
   useEffect(() => () => fermaVoce.current?.(), []);
   const [nLinee, setNLinee] = useState(0);
@@ -781,15 +783,27 @@ export default function App() {
                   )}
                   <Record storico={storico} punti={referto.score.punti} />
                   {voceDisponibile() && (
-                    <button type="button" className={`ascolta${inAscolto ? ' on' : ''}`} aria-pressed={inAscolto} onClick={() => {
-                      if (inAscolto) { fermaVoce.current?.(); return; }
-                      setInAscolto(true);
-                      fermaVoce.current = parla(testoReferto({
-                        score: referto.score.punti, fascia: referto.score.fascia, curve: referto.curve.length, valido: referto.score.valido,
-                        forza: puntiDiForza(referto.punti), focus: referto.top[0] ?? null,
-                        focusPrima: esitoFocus(precedente ?? undefined, referto.punti),
-                      }), () => { setInAscolto(false); fermaVoce.current = null; });
-                    }}>{inAscolto ? '■ Ferma' : '▶ Ascolta il referto'}</button>
+                    <div className="ascolto">
+                      <button type="button" className={`ascolta${inAscolto ? ' on' : ''}`} aria-pressed={inAscolto} onClick={() => {
+                        if (inAscolto) { fermaVoce.current?.(); return; }
+                        setInAscolto(true);
+                        fermaVoce.current = parla(testoReferto({
+                          score: referto.score.punti, fascia: referto.score.fascia, curve: referto.curve.length, valido: referto.score.valido,
+                          forza: puntiDiForza(referto.punti), focus: referto.top[0] ?? null,
+                          focusPrima: esitoFocus(precedente ?? undefined, referto.punti),
+                          perCurva: referto.curve.map((c, i) => {
+                            const peggiore = referto.giudizi[i].filter((g) => g.esito === 'da correggere' && Number.isFinite(g.punti)).sort((a, b) => a.punti - b.punti)[0];
+                            return { lato: c.lato, punti: scalaCarv(referto.perCurva[i]), giudizio: giudizio7(referto.perCurva[i]), daCurare: peggiore?.voce ?? null };
+                          }),
+                        }, ascolto), () => { setInAscolto(false); fermaVoce.current = null; });
+                      }}>{inAscolto ? '■ Ferma' : '▶ Ascolta il referto'}</button>
+                      <span className="ascolto-scelta" role="radiogroup" aria-label="Quanto ascoltare">
+                        {ASCOLTI.map((a) => (
+                          <button key={a.id} type="button" role="radio" aria-checked={ascolto === a.id} className={ascolto === a.id ? 'on' : ''}
+                            onClick={() => { fermaVoce.current?.(); setAscolto(a.id); }}>{a.nome}</button>
+                        ))}
+                      </span>
+                    </div>
                   )}
                 </div>
               </div>

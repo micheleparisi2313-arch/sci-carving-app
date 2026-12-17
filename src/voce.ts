@@ -6,14 +6,32 @@ export type DatiVoce = {
   forza: { voce: string }[];
   focus?: { voce: string; consiglio?: string } | null;
   focusPrima?: { voce: string; prima: number; ora: number; diff: number } | null;
+  /** Una riga per curva, per l'ascolto «curva per curva». */
+  perCurva?: { lato: string; punti: number; giudizio: string; daCurare?: string | null }[];
 };
 
+/** Quanto leggere, come i livelli di coaching di Carv: breve (in seggiovia), completo, curva per curva. */
+export type Ascolto = 'breve' | 'completo' | 'curve';
+export const ASCOLTI: { id: Ascolto; nome: string }[] = [
+  { id: 'breve', nome: 'Breve' }, { id: 'completo', nome: 'Completo' }, { id: 'curve', nome: 'Curva per curva' },
+];
+
 /** Il testo da leggere: breve, frasi intere, numeri detti come parole dal telefono. */
-export function testoReferto(d: DatiVoce): string[] {
+export function testoReferto(d: DatiVoce, quanto: Ascolto = 'completo'): string[] {
   const frasi: string[] = [];
   frasi.push(Number.isFinite(d.score)
     ? `Carving Score ${d.score}: ${d.fascia.toLowerCase()}, su ${d.curve} ${d.curve === 1 ? 'curva' : 'curve'}.`
     : `Ho analizzato ${d.curve} ${d.curve === 1 ? 'curva' : 'curve'}.`);
+  if (quanto === 'breve') {
+    if (d.focus) frasi.push(`Per la prossima discesa pensa a una cosa sola: ${d.focus.voce}.`);
+    return frasi;
+  }
+  if (quanto === 'curve' && d.perCurva?.length) {
+    d.perCurva.forEach((c, i) => {
+      const voto = Number.isFinite(c.punti) ? `${c.punti}, ${c.giudizio.toLowerCase()}` : 'non valutabile';
+      frasi.push(`Curva ${i + 1} a ${c.lato}: ${voto}.${c.daCurare ? ` Da curare: ${c.daCurare}.` : ''}`);
+    });
+  }
   if (!d.valido) frasi.push('Il punteggio è provvisorio: servono almeno quattro curve.');
   if (d.focusPrima) {
     const { voce, prima, ora, diff } = d.focusPrima;
@@ -21,10 +39,10 @@ export function testoReferto(d: DatiVoce): string[] {
       : diff <= -3 ? `Il focus della volta scorsa, ${voce}, è sceso da ${prima} a ${ora}. Insisti ancora.`
       : `Il focus della volta scorsa, ${voce}, è stabile a ${ora}.`);
   }
-  if (d.forza.length) frasi.push(`Punti di forza: ${d.forza.map((f) => f.voce).join(' e ')}.`);
+  if (d.forza.length && quanto === 'completo') frasi.push(`Punti di forza: ${d.forza.map((f) => f.voce).join(' e ')}.`);
   if (d.focus) {
     frasi.push(`Il tuo focus per la prossima discesa: ${d.focus.voce}.`);
-    if (d.focus.consiglio) frasi.push(d.focus.consiglio);
+    if (d.focus.consiglio && quanto === 'completo') frasi.push(d.focus.consiglio);
   }
   return frasi;
 }
