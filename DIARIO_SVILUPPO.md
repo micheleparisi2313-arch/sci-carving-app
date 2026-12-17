@@ -28,7 +28,7 @@ Regola d'oro: la correttezza tecnica dello sci viene prima della grafica. Niente
 10. **Confronto con una curva di riferimento** (Livello 7) affiancato o sovrapposto. (Fatto 15/12 il confronto tra due curve dello stesso video.)
 11. **Commento vocale di Michele** sul video scaricato (registrato dal telefono) per le correzioni a pagamento, come OnForm/Givego.
 12. **Strumenti di disegno** sul fermo immagine: fatte le linee con l'angolo, l'angolo tra due linee, i cerchi, le frecce e "Togli l'ultimo" (15-16/12). Possibili in futuro: testo e colori.
-13. **Interfaccia da pista**: fatta la modalità Sole (15/12). Fatto anche il referto letto ad alta voce (15/12).
+13. **Interfaccia da pista**: fatta la modalità Sole (15/12). Fatto anche il referto letto ad alta voce (15/12), ora in tre modi: breve, completo, curva per curva (17/12).
 14. **Alleggerire ancora**: fatta la foto in WebP (16/12); i caratteri non servono.
 15. **Distanza tra le gambe / base d'appoggio** come misura (solo se affidabile da davanti).
 16. **Flessione di caviglia, ginocchio e anca** per fase di curva, mostrata come stima con margine d'errore.
@@ -222,6 +222,10 @@ Regola d'oro: la correttezza tecnica dello sci viene prima della grafica. Niente
 - **Sagome sovrapposte anche nel PDF**: nella sezione «La curva migliore e la peggiore a confronto», sotto i due fotogrammi, le due sagome all'apice (piena la migliore, tratteggiata la peggiore, ribaltata se dall'altro lato), allineate sul bacino, con la spiegazione accanto. Stessi dati dell'app (solo fotogrammi misurati); se il busto non si vede la sezione resta com'era.
 - Punteggi invariati: L7 143, IMG_3126 145, IMG_5305 139; nessun errore in console.
 
+### Giro automatico – 17/12/2026 13:52 ora italiana (giro delle 12:52 UTC, con ricerca avanzata)
+- **Ascolta il referto in tre modi** (idea dai livelli di coaching di Carv, vedi ricerca): «Breve» (punteggio e una cosa sola per la prossima discesa, da seggiovia), «Completo» (come prima), «Curva per curva» (ogni curva col suo punteggio, il giudizio e il criterio più da correggere). La scelta resta salvata sul telefono. Solo dati già misurati. 3 nuovi test (60 in tutto).
+- Punteggi invariati: L7 143, IMG_3126 145, IMG_5305 139; nessun errore in console; accessibilità (axe) 0 problemi.
+
 ## 4. Ricerche fatte
 
 - 14/12 Carv 25/26: percorso di coaching per "Skills" invece che per sole metriche ([blog Carv](https://getcarv.com/blog/skills-carvs-new-coaching-pathway-2), [novità 25/26](https://getcarv.com/whats-new), [changelog](https://carv.featurebase.app/changelog)). Idea: legare ogni criterio a un esercizio e a un obiettivo della settimana.
@@ -310,6 +314,12 @@ Regola d'oro: la correttezza tecnica dello sci viene prima della grafica. Niente
   - **Poser: Digital Ski Coach** ([App Store](https://apps.apple.com/app/id6808670382)): gratuita, replay stabilizzato centrato sullo sciatore, confronto tra curve, consigli per la prossima discesa. Molto simile a quello che abbiamo già (zoom, confronto, focus).
   - **Snow Eye** ([Unofficial Networks, 3/12/2026](https://unofficialnetworks.com/2026/12/03/ai-ski-cameras-snow-eye-10-resorts/)), sostenuta da Bode Miller: telecamere 6K fisse in 10 comprensori (tra cui KitzSki e Saalbach), lo sciatore passa lo skipass e riceve il video montato sul telefono, con velocità, g e classifiche, ma nessuna analisi della tecnica. → Opportunità: quei video ripresi dal basso possono finire nella nostra app; da verificare con un video vero se lo sciatore è abbastanza grande.
   - Conclusione: il confronto e il disegno sono ormai normali nelle app; il nostro punto forte resta il giudizio sui criteri di Michele, curva per curva, in italiano.
+
+- 17/12 13:52 – Carv e app di sci, aggiornamenti di dicembre:
+  - **Carv** ([Google Play, aggiornata il 14/12/2026](https://play.google.com/store/apps/details?id=com.motionmetrics.carv&hl=en_US)): classifiche tra amici anche per i salti, con filtri di sempre, ultimo giorno e ultimo mese; coaching a voce a livelli (niente audio, consigli in seggiovia, commento a ogni curva); un'area di focus scelta da obiettivi e livello. → Fatto l'ascolto a tre livelli; il focus unico c'è già dal 15/12.
+  - **Ride: Ski & Snowboard Coach** ([App Store](https://apps.apple.com/us/app/-/id6758517737)): analisi sul telefono con Apple Vision, riconosce errori con un nome (sci ad A, peso indietro, poca flessione, braccia) e propone esercizi con difficoltà e prerequisiti; 1 analisi gratis, poi abbonamento (59,99 $/anno). → Gli esercizi restano in attesa dei testi di Michele (backlog 7); gli errori «con un nome» li aggiungo solo se Michele li vuole e se si misurano bene da davanti.
+  - **Turn Lab** ([App Store](https://apps.apple.com/app/turn-lab/id6757370728)): 20 abilità su 4 livelli con spunti mentali, video e liste di controllo; sblocco a 9,99 $ una volta sola. Niente analisi video: è un percorso didattico.
+  - Conclusione: il mercato va verso analisi sul telefono + esercizi guidati. Il nostro vantaggio resta il maestro vero dentro l'app (criteri e correzioni di Michele).
 
 ## 5. Domande per Michele
 

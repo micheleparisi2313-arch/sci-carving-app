@@ -393,3 +393,11 @@ html.sole .voto { color: #fff; } /* in modalità Sole i colori dei giudizi sono 
 .sovrapponi figcaption small { flex-basis: 100%; color: var(--muted); }
 .sv-seg { display: inline-block; width: 22px; height: 0; vertical-align: middle; border-top: 4px solid var(--abete); }
 .sv-seg-b { border-top: 3px dashed var(--larice); }
+
+/* quanto ascoltare: breve, completo, curva per curva */
+.ascolto { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 10px; margin-top: 10px; }
+.ascolto .ascolta { margin-top: 0; }
+.ascolto-scelta { display: inline-flex; border: 1px solid var(--line); border-radius: 999px; overflow: hidden; }
+.ascolto-scelta button { width: auto; min-height: 36px; margin: 0; padding: 6px 11px; border: 0; border-radius: 0; box-shadow: none;
+  background: transparent; color: var(--text); font: 500 13px/1.2 var(--body); }
+.ascolto-scelta button.on { background: var(--abete); color: var(--carta); }
