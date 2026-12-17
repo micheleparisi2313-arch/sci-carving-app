@@ -199,6 +199,11 @@ Regola d'oro: la correttezza tecnica dello sci viene prima della grafica. Niente
 - **Scambio sinistra/destra del modello** (problema noto negli studi sulla posa): controllato sui nostri video, fotogramma per fotogramma. Corpo intero: 0 scambi su 314 coppie di fotogrammi; solo gambe: 1 su 314 (IMG_5305 a 12,2 s). Non serve una correzione: aggiungerebbe rischio per nessun guadagno.
 - Risultato: L7 143, IMG_3126 145, IMG_5305 139; zero errori in console; axe zero violazioni; 53 test passati.
 
+### Giro automatico – 17/12/2026 03:52 ora italiana (giro delle 02:52 UTC, senza ricerca: tocca al prossimo giro)
+- **Peso al primo avvio** misurato: la pagina scarica 339 kB di codice (111 kB compressi), di cui la gran parte è React; modello della posa, PDF, lettura dei video e conversione si scaricano solo quando servono. Nessun guadagno facile da fare.
+- **Proprietà del referto PDF**: titolo ("Referto di carving · nome video · data"), autore "Michele Parisi, maestro di sci", argomento, parole chiave e lingua italiana. Il titolo compare nell'anteprima del telefono al posto del nome del file e i lettori di schermo leggono in italiano.
+- Risultato: L7 143, IMG_3126 145, IMG_5305 139; zero errori in console; axe zero violazioni; 53 test passati.
+
 ## 4. Ricerche fatte
 
 - 14/12 Carv 25/26: percorso di coaching per "Skills" invece che per sole metriche ([blog Carv](https://getcarv.com/blog/skills-carvs-new-coaching-pathway-2), [novità 25/26](https://getcarv.com/whats-new), [changelog](https://carv.featurebase.app/changelog)). Idea: legare ogni criterio a un esercizio e a un obiettivo della settimana.

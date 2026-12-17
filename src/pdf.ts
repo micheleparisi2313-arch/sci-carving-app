@@ -88,6 +88,16 @@ const pulito = (s: string) => s.replace(/[’‘]/g, "'").replace(/[“”]/g, '
 export async function creaPdf(d: DatiReferto, fotogrammi: { img: string; w: number; h: number; didascalia: string }[]): Promise<File> {
   const { jsPDF } = await import('jspdf');
   const doc = new jsPDF({ unit: 'mm', format: 'a4' });
+  // proprietà del file: titolo e lingua li leggono anche i lettori di schermo e l'anteprima del telefono
+  doc.setProperties({
+    title: pulito(`Referto di carving${d.nome ? ` · ${d.nome}` : ''} · ${d.data.toLocaleDateString('it-IT')}`),
+    subject: 'Analisi video della tecnica di carving',
+    author: `${MAESTRO.nome}, maestro di sci`,
+    creator: 'Sci Carving',
+    keywords: 'sci, carving, referto, analisi video',
+  });
+  doc.setLanguage('it');
+  doc.setDisplayMode('fullwidth', 'continuous');
   const W = 210, M = 16, L = W - 2 * M;
   let y = 0;
   const nuovaPagina = () => { doc.addPage(); y = M; };
