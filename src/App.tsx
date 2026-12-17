@@ -1,7 +1,7 @@
 import { MAESTRO, LOGO_NERO, LOGO_BIANCO, FOTO } from './brand';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { Sovrapposizione } from './Sovrapposizione';
-import { posaPiuVicina } from './sovrapponi';
+import { posaPiuVicina, sagomaNormalizzata } from './sovrapponi';
 import { analizza, Annullata, DURATA_MAX_S, FotogrammiNeri, MSG_NON_TROVATO, trovaSciatore, type Analisi } from './analyze';
 import { convertiVideo, DURATA_MAX_CONVERSIONE_S } from './converti';
 import { fotogrammaNero, loadPose, motore } from './pose';
@@ -343,6 +343,17 @@ export default function App() {
   }
 
   /** Fotogrammi all'apice delle due curve confrontate, ingranditi sullo sciatore. */
+  /** Sagome all'apice della curva migliore e della peggiore, per il PDF. */
+  function sagomePdf() {
+    if (!analisi || !referto) return null;
+    const cf = curveDaConfrontare(referto.perCurva);
+    if (!cf) return null;
+    const [ca, cb] = cf.map((i) => referto.curve[i]);
+    const pa = posaPiuVicina(analisi.campioni, ca.apice), pb = posaPiuVicina(analisi.campioni, cb.apice);
+    const a = pa && sagomaNormalizzata(pa), b = pb && sagomaNormalizzata(pb, ca.lato !== cb.lato);
+    return a && b ? { a, b, specchiata: ca.lato !== cb.lato } : null;
+  }
+
   async function mostraConfronto(sel: [number, number]) {
     const v = videoRef.current;
     if (!v || !analisi || !referto || caricoConfronto) return;
@@ -539,7 +550,7 @@ export default function App() {
         nome: nome || 'video', data: new Date(), livello, arco: referto.arco,
         score: referto.score, aff: referto.aff, classifica: referto.classifica, curve: referto.curve, perCurva: referto.perCurva,
         giudizi: referto.giudizi, punti: referto.punti, top: referto.top, ritmo: referto.ritmo, simm: referto.simm,
-        stagione: riepilogoStagione(storico), sequenza, variazioni: Object.fromEntries(variazioni(referto.punti, precedente)),
+        stagione: riepilogoStagione(storico), sequenza, variazioni: Object.fromEntries(variazioni(referto.punti, precedente)), sagome: sagomePdf(),
       }, foto.map((x, i) => ({ ...x, didascalia: `Curva ${i + 1} a ${curve[i].lato} · ${giudizio7(referto.perCurva[i])} ${scalaCarv(referto.perCurva[i])}` })));
       scarica(f);
       setScarico({ cosa: null, p: 1, msg: `Referto salvato: ${f.name}` });

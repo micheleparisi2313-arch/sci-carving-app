@@ -218,6 +218,10 @@ Regola d'oro: la correttezza tecnica dello sci viene prima della grafica. Niente
 - **Curve sovrapposte** in «Confronta due curve» (idea presa da AlpineAI, vedi ricerca): le due sagome all'apice una sopra l'altra, A piena e B tratteggiata, allineate sul bacino e portate alla stessa altezza del busto, così conta solo la postura e non la distanza dalla telecamera. Se le curve sono su lati diversi la B è ribaltata e c'è scritto. Usa solo fotogrammi misurati; se all'apice il busto non si vede bene lo dice invece di disegnare. Nuovo file src/sovrapponi.ts con 4 test (57 in tutto).
 - Punteggi invariati: L7 143, IMG_3126 145, IMG_5305 139; nessun errore in console; accessibilità (axe) 0 problemi.
 
+### Giro automatico – 17/12/2026 11:52 ora italiana (giro delle 10:52 UTC, senza ricerca: tocca al prossimo giro)
+- **Sagome sovrapposte anche nel PDF**: nella sezione «La curva migliore e la peggiore a confronto», sotto i due fotogrammi, le due sagome all'apice (piena la migliore, tratteggiata la peggiore, ribaltata se dall'altro lato), allineate sul bacino, con la spiegazione accanto. Stessi dati dell'app (solo fotogrammi misurati); se il busto non si vede la sezione resta com'era.
+- Punteggi invariati: L7 143, IMG_3126 145, IMG_5305 139; nessun errore in console.
+
 ## 4. Ricerche fatte
 
 - 14/12 Carv 25/26: percorso di coaching per "Skills" invece che per sole metriche ([blog Carv](https://getcarv.com/blog/skills-carvs-new-coaching-pathway-2), [novità 25/26](https://getcarv.com/whats-new), [changelog](https://carv.featurebase.app/changelog)). Idea: legare ogni criterio a un esercizio e a un obiettivo della settimana.
