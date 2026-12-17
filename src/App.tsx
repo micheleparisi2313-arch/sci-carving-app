@@ -1,5 +1,7 @@
 import { MAESTRO, LOGO_NERO, LOGO_BIANCO, FOTO } from './brand';
 import { useEffect, useMemo, useRef, useState } from 'react';
+import { Sovrapposizione } from './Sovrapposizione';
+import { posaPiuVicina } from './sovrapponi';
 import { analizza, Annullata, DURATA_MAX_S, FotogrammiNeri, MSG_NON_TROVATO, trovaSciatore, type Analisi } from './analyze';
 import { convertiVideo, DURATA_MAX_CONVERSIONE_S } from './converti';
 import { fotogrammaNero, loadPose, motore } from './pose';
@@ -917,6 +919,9 @@ export default function App() {
                         </button>
                       ))}
                     </div>
+                    {analisi && <Sovrapposizione
+                      a={{ pts: posaPiuVicina(analisi.campioni, referto.curve[a].apice), nome: `A · Curva ${a + 1}`, lato: referto.curve[a].lato }}
+                      b={{ pts: posaPiuVicina(analisi.campioni, referto.curve[b].apice), nome: `B · Curva ${b + 1}`, lato: referto.curve[b].lato }} />}
                     {!foto && <button className="cf-mostra" disabled={caricoConfronto} onClick={() => mostraConfronto(sel)}>{caricoConfronto ? 'Preparo i fotogrammi…' : 'Mostra i fotogrammi affiancati'}</button>}
                     {referto.curve[a].lato !== referto.curve[b].lato && <p className="sub">Una curva a destra e una a sinistra: utile per vedere il lato più debole.</p>}
                     <table className="cf-tab">

@@ -214,6 +214,10 @@ Regola d'oro: la correttezza tecnica dello sci viene prima della grafica. Niente
 - Unica cosa emersa: dopo «Annulla» la pagina tornava indietro senza dire nulla. Ora compare la nota «Analisi annullata. Lo sciatore resta scelto…» (letta anche dai lettori di schermo), che sparisce al nuovo tocco o alla nuova analisi.
 - Punteggi di riferimento invariati: L7 143, IMG_3126 145, IMG_5305 139.
 
+### Giro automatico – 17/12/2026 09:52 ora italiana (giro delle 08:52 UTC, con ricerca avanzata)
+- **Curve sovrapposte** in «Confronta due curve» (idea presa da AlpineAI, vedi ricerca): le due sagome all'apice una sopra l'altra, A piena e B tratteggiata, allineate sul bacino e portate alla stessa altezza del busto, così conta solo la postura e non la distanza dalla telecamera. Se le curve sono su lati diversi la B è ribaltata e c'è scritto. Usa solo fotogrammi misurati; se all'apice il busto non si vede bene lo dice invece di disegnare. Nuovo file src/sovrapponi.ts con 4 test (57 in tutto).
+- Punteggi invariati: L7 143, IMG_3126 145, IMG_5305 139; nessun errore in console; accessibilità (axe) 0 problemi.
+
 ## 4. Ricerche fatte
 
 - 14/12 Carv 25/26: percorso di coaching per "Skills" invece che per sole metriche ([blog Carv](https://getcarv.com/blog/skills-carvs-new-coaching-pathway-2), [novità 25/26](https://getcarv.com/whats-new), [changelog](https://carv.featurebase.app/changelog)). Idea: legare ogni criterio a un esercizio e a un obiettivo della settimana.
@@ -296,6 +300,12 @@ Regola d'oro: la correttezza tecnica dello sci viene prima della grafica. Niente
 - 17/12 05:52 – Installare le app web (iOS 26):
   - Da iOS 26 qualsiasi sito aggiunto alla schermata Home si apre come app web per impostazione predefinita; c'è l'interruttore "Apri come app web" ([heise](https://heise.de/-10749652), [MacRumors, come fare](https://www.macrumors.com/how-to/save-safari-bookmark-web-app-iphone-home-screen/)). Percorso: tre puntini accanto all'indirizzo, Condividi, Aggiungi alla schermata Home. Il manifest serve per l'icona (noi abbiamo le icone MP). Il service worker non è obbligatorio ma da noi permette l'uso senza rete.
   - Safari non ha un pulsante di installazione programmabile: si può solo spiegare il percorso. Chrome su Android sì (evento beforeinstallprompt).
+
+- 17/12 09:52 – Nuove app di analisi video dello sci (stagione 2026-27):
+  - **AlpineAI** ([App Store](https://apps.apple.com/app/id6823009577)): sciatore centrato, confronto di due clip affiancate o **sovrapposte** con colori delle differenze, modello 2D/3D del corpo, disegni e **commento vocale**; da 4,99 $/mese o 29,99 $ a stagione. Avvisa che le stime dipendono dal video. → Fatta la sovrapposizione delle due curve; il commento vocale di Michele resta in backlog (n. 11).
+  - **Poser: Digital Ski Coach** ([App Store](https://apps.apple.com/app/id6808670382)): gratuita, replay stabilizzato centrato sullo sciatore, confronto tra curve, consigli per la prossima discesa. Molto simile a quello che abbiamo già (zoom, confronto, focus).
+  - **Snow Eye** ([Unofficial Networks, 3/12/2026](https://unofficialnetworks.com/2026/12/03/ai-ski-cameras-snow-eye-10-resorts/)), sostenuta da Bode Miller: telecamere 6K fisse in 10 comprensori (tra cui KitzSki e Saalbach), lo sciatore passa lo skipass e riceve il video montato sul telefono, con velocità, g e classifiche, ma nessuna analisi della tecnica. → Opportunità: quei video ripresi dal basso possono finire nella nostra app; da verificare con un video vero se lo sciatore è abbastanza grande.
+  - Conclusione: il confronto e il disegno sono ormai normali nelle app; il nostro punto forte resta il giudizio sui criteri di Michele, curva per curva, in italiano.
 
 ## 5. Domande per Michele
 
