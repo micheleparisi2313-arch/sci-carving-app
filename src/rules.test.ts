@@ -443,3 +443,14 @@ describe('curva modello per il focus', () => {
     expect(curvaModello(gs, 'Angolazione')).toBeNull();
   });
 });
+
+import { filtraPeriodo } from './stagione';
+describe('periodo del grafico dei progressi', () => {
+  it('ultimi 30 giorni, stagione (dal 1° ottobre) e tutto', () => {
+    const oggi = new Date('2026-12-17T12:00:00Z');
+    const st = ['2026-12-10', '2026-11-01', '2026-03-01'].map((d) => ({ data: `${d}T10:00:00Z`, nome: '', curve: 6, score: 140, scala: 'carv' as const, valido: true, punti: [] }));
+    expect(filtraPeriodo(st, '30', oggi)).toHaveLength(1);
+    expect(filtraPeriodo(st, 'stagione', oggi)).toHaveLength(2);
+    expect(filtraPeriodo(st, 'tutto', oggi)).toHaveLength(3);
+  });
+});

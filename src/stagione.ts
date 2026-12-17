@@ -62,3 +62,11 @@ export function riepilogoGiornata(storico: VoceStorico[], oggi = new Date()): Gi
   const m = g.reduce((a, x) => (scoreCarv(x) > scoreCarv(a) ? x : a), g[0]);
   return { analisi: g.length, migliore: scoreCarv(m), prima: scoreCarv(g[0]), ultima: scoreCarv(g[g.length - 1]), nomeMigliore: m.nome };
 }
+
+/** Periodo del grafico dei progressi, come i filtri delle classifiche di Carv. */
+export type Periodo = '30' | 'stagione' | 'tutto';
+export function filtraPeriodo(storico: VoceStorico[], periodo: Periodo, oggi = new Date()): VoceStorico[] {
+  if (periodo === 'tutto') return storico;
+  const da = periodo === '30' ? new Date(oggi.getTime() - 30 * 86400e3) : inizioStagione(oggi);
+  return storico.filter((s) => new Date(s.data) >= da);
+}
