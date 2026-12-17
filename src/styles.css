@@ -381,3 +381,15 @@ html.sole .voto { color: #fff; } /* in modalità Sole i colori dei giudizi sono 
 .installa-azioni button { width: auto; padding: 9px 14px; font-size: .85rem; }
 .installa-chiudi { background: var(--soft); color: var(--abete); box-shadow: none; }
 @media (prefers-color-scheme: dark) { .installa-chiudi { background: var(--soft); color: var(--text); } }
+
+/* sovrapposizione di due curve */
+.sovrapponi { margin: 12px 0 0; background: var(--card); border: 1px solid var(--line); border-radius: 14px; padding: 10px; }
+.sovrapponi svg { display: block; width: 100%; max-height: 340px; }
+.sovrapponi line, .sovrapponi circle { stroke-linecap: round; vector-effect: non-scaling-stroke; fill: none; }
+.sv-a { stroke: var(--abete); stroke-width: 4; }
+.sv-b { stroke: var(--larice); stroke-width: 3; stroke-dasharray: 6 5; }
+.sv-bolla { stroke: var(--line); stroke-width: 1; }
+.sovrapponi figcaption { display: flex; flex-wrap: wrap; gap: 6px 16px; margin-top: 8px; font-size: .9rem; }
+.sovrapponi figcaption small { flex-basis: 100%; color: var(--muted); }
+.sv-seg { display: inline-block; width: 22px; height: 0; vertical-align: middle; border-top: 4px solid var(--abete); }
+.sv-seg-b { border-top: 3px dashed var(--larice); }
