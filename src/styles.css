@@ -16,7 +16,7 @@
   --body: 'Instrument Sans', system-ui, sans-serif;
   --mono: 'IBM Plex Mono', ui-monospace, monospace;
   /* scala a 7 giudizi: dal rosso dolomia al verde abete */
-  --g1: #b5453a; --g2: #c45f2c; --g3: #c2701c; --g4: #a8862a; --g5: #6f8a3a; --g6: #2f7a4f; --g7: #1e5c45;
+  --g1: #b5453a; --g2: #ca6530; --g3: #c2701c; --g4: #a8862a; --g5: #6f8a3a; --g6: #2f7a4f; --g7: #1e5c45;
   color-scheme: light dark;
 }
 @media (prefers-color-scheme: dark) {
@@ -404,3 +404,5 @@ html.sole .voto { color: #fff; } /* in modalità Sole i colori dei giudizi sono 
   background: transparent; color: var(--text); font: 500 13px/1.2 var(--body); }
 .ascolto-scelta button.on { background: var(--abete); color: var(--carta); }
 .periodo { margin: 6px 0 8px; }
+.nota-modello { margin: 10px 0 0; padding: 10px 12px; border-left: 4px solid var(--larice); background: var(--soft); border-radius: 10px; font-size: .95rem; }
+.nota-modello button { width: auto; min-height: 36px; margin-left: 4px; padding: 6px 12px; font-size: .9rem; }

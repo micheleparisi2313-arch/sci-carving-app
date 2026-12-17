@@ -59,6 +59,9 @@ export default function App() {
   // 'illeggibile' = il browser non sa decodificare il video (tipico dei video HEVC dell'iPhone su PC/Android)
   const annullaRef = useRef<AbortController | null>(null);
   const curvaRipetuta = useRef<Curva | null>(null);
+  // «Guardati quando lo fai bene»: quante volte è già ripartita la curva modello (null = non attivo)
+  const giriModello = useRef<number | null>(null);
+  const [notaModello, setNotaModello] = useState<Curva | null>(null);
   const [statoVideo, setStatoVideo] = useState<'carico' | 'pronto' | 'fermo' | 'converto' | 'illeggibile'>('carico');
   const [conversione, setConversione] = useState<{ p: number; metodo: string }>({ p: 0, metodo: '' });
   const [dettaglio, setDettaglio] = useState('');
@@ -394,13 +397,14 @@ export default function App() {
   /** Play/pausa; a fine video riparte dall'inizio della parte analizzata. */
   function playPausa() {
     const v = videoRef.current; if (!v || !analisi) return;
+    setNotaModello(null);
     if (v.paused) { if (v.currentTime >= (analisi.campioni.at(-1)?.t ?? v.duration) - 0.05) v.currentTime = analisi.campioni[0]?.t ?? 0; void v.play(); } else v.pause();
   }
   /** Rallentatore a tre velocità: per le correzioni di Michele serve anche 0,25x. */
   /** Rivedersi quando si fa bene: la curva in loop a metà velocità, col video in vista. */
   function guardaCurva(c: Curva) {
     const v = videoRef.current; if (!v) return;
-    curvaRipetuta.current = c;
+    curvaRipetuta.current = c; giriModello.current = 0; setNotaModello(null);
     v.playbackRate = 0.5;
     setLettore((l) => ({ ...l, ripeti: true, vel: 0.5 }));
     v.currentTime = Math.max(0, c.inizio - 0.25);
@@ -660,7 +664,16 @@ export default function App() {
                 // "Ripeti": la curva in corso torna all'inizio, come il loop degli strumenti per allenatori
                 if (lettore.ripeti && referto && !v.paused) {
                   const c = curvaRipetuta.current ?? referto.curve.find((cv) => ora >= cv.inizio - 0.15 && ora <= cv.fine + 0.15) ?? null;
-                  if (c) { curvaRipetuta.current = c; if (ora > c.fine + 0.25 || ora < c.inizio - 0.6) v.currentTime = Math.max(0, c.inizio - 0.25); }
+                  if (c) {
+                    curvaRipetuta.current = c;
+                    if (ora > c.fine + 0.25 || ora < c.inizio - 0.6) {
+                      // la curva modello si guarda al massimo due volte, poi la si rivede «nella testa»
+                      if (giriModello.current !== null && ++giriModello.current >= 2) {
+                        v.pause(); giriModello.current = null; setNotaModello(c);
+                        setLettore((l) => ({ ...l, ripeti: false }));
+                      } else v.currentTime = Math.max(0, c.inizio - 0.25);
+                    }
+                  }
                 }
                 setLettore((l) => ({ ...l, ora }));
               }}
@@ -729,6 +742,12 @@ export default function App() {
               <button type="button" disabled={!!scarico.cosa} onClick={esportaFotogramma}>Foto</button>
               <button type="button" disabled={!!scarico.cosa} onClick={esportaSequenza}>{scarico.cosa === 'sequenza' ? 'Preparo…' : 'Sequenza'}</button>
             </div>
+          )}
+          {fase === 'referto' && notaModello && (
+            <p className="nota-modello" role="status">
+              Ora chiudi gli occhi e rivedi questa curva nella testa, poi vai a rifarla in pista.{' '}
+              <button type="button" onClick={() => guardaCurva(notaModello)}>Rivedila</button>
+            </p>
           )}
           {fase === 'referto' && analisi && (
             <p className="tasti-nota">Dal computer: <kbd>spazio</kbd> play, <kbd>←</kbd> <kbd>→</kbd> un fotogramma, <kbd>Maiusc</kbd> + <kbd>←</kbd> <kbd>→</kbd> curva prima o dopo, <kbd>V</kbd> velocità, <kbd>Z</kbd> zoom.</p>
