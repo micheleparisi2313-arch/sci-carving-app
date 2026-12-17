@@ -432,3 +432,14 @@ describe('salvare e riprendere lo storico', () => {
     expect(fileStorico(attuale, new Date('2026-12-17T00:00:00Z')).name).toBe('storico-sci-carving-2026-12-17.json');
   });
 });
+
+import { curvaModello, type Esito, type Giudizio } from './rules';
+describe('curva modello per il focus', () => {
+  const g = (voce: string, esito: Esito, punti: number): Giudizio => ({ voce, gruppo: 'maestro', esito, punti, misura: '' });
+  it('sceglie la curva dove il criterio è fatto meglio, solo se ok', () => {
+    const gs = [[g('Spalle in bolla', 'attenzione', 70)], [g('Spalle in bolla', 'ok', 88)], [g('Spalle in bolla', 'ok', 95)], [g('Spalle in bolla', 'da correggere', 40)]];
+    expect(curvaModello(gs, 'Spalle in bolla')).toEqual({ indice: 2, punti: 95 });
+    expect(curvaModello([[g('Spalle in bolla', 'attenzione', 70)]], 'Spalle in bolla')).toBeNull();
+    expect(curvaModello(gs, 'Angolazione')).toBeNull();
+  });
+});
