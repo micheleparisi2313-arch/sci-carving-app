@@ -226,6 +226,11 @@ Regola d'oro: la correttezza tecnica dello sci viene prima della grafica. Niente
 - **Ascolta il referto in tre modi** (idea dai livelli di coaching di Carv, vedi ricerca): «Breve» (punteggio e una cosa sola per la prossima discesa, da seggiovia), «Completo» (come prima), «Curva per curva» (ogni curva col suo punteggio, il giudizio e il criterio più da correggere). La scelta resta salvata sul telefono. Solo dati già misurati. 3 nuovi test (60 in tutto).
 - Punteggi invariati: L7 143, IMG_3126 145, IMG_5305 139; nessun errore in console; accessibilità (axe) 0 problemi.
 
+### Giro automatico – 17/12/2026 15:52 ora italiana (giro delle 14:52 UTC, senza ricerca: tocca al prossimo giro)
+- **Prova di durata** (come una giornata in pista con tante analisi senza chiudere l'app): 6 analisi di fila nella stessa pagina, alternando IMG_3126 e IMG_5305. Punteggi sempre uguali (145/139), tempi stabili (42-47 s e 64-69 s), memoria JavaScript stabile (da 11 a 13 MB), un solo contesto grafico per il modello, i vecchi video vengono liberati (indirizzi temporanei revocati), nessun errore.
+- Unico segnale: circa 860 elementi dei vecchi referti restano in memoria per ogni analisi (pochi KB). L'istantanea della memoria li fa risalire agli strumenti di sviluppo usati dal banco di prova, quindi probabilmente non succede sul telefono; non tocco il codice per una cosa così piccola e incerta. Da ricontrollare se Michele vede l'app rallentare dopo molte analisi.
+- Nessuna modifica all'app in questo giro.
+
 ## 4. Ricerche fatte
 
 - 14/12 Carv 25/26: percorso di coaching per "Skills" invece che per sole metriche ([blog Carv](https://getcarv.com/blog/skills-carvs-new-coaching-pathway-2), [novità 25/26](https://getcarv.com/whats-new), [changelog](https://carv.featurebase.app/changelog)). Idea: legare ogni criterio a un esercizio e a un obiettivo della settimana.
