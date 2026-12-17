@@ -15,7 +15,7 @@ import { affidabilita } from './affidabilita';
 import { parla, testoReferto, voceDisponibile } from './voce';
 import { riepilogoStagione } from './stagione';
 import { creaLinkSfida, esitoSfida, leggiSfida, testoSfida } from './sfida';
-import { caricaStorico, salvaNelloStorico, type VoceStorico } from './storage';
+import { caricaStorico, fileStorico, salvaNelloStorico, salvaStorico, unisciStorico, type VoceStorico } from './storage';
 import { fotogrammaAnnotato, condividi, creaClip, sequenzaCurva } from './share';
 import { Progressi, RiepilogoGiornata, RiepilogoStagione } from './Progressi';
 import { Traccia } from './Traccia';
@@ -68,6 +68,7 @@ export default function App() {
   const [storico, setStorico] = useState<VoceStorico[]>(caricaStorico);
   // l'analisi precedente, per dire com'è andato il focus della volta scorsa
   const [precedente, setPrecedente] = useState<VoceStorico | null>(null);
+  const [msgStorico, setMsgStorico] = useState<string | null>(null);
   // download: referto PDF e video analizzato, creati sul telefono
   const [scarico, setScarico] = useState<{ cosa: 'pdf' | 'video' | 'sequenza' | null; p: number; msg?: string }>({ cosa: null, p: 0 });
   const videoRef = useRef<HTMLVideoElement>(null);
@@ -308,6 +309,18 @@ export default function App() {
       setScarico({ cosa: null, p: 0, msg: esito === 'condivisa' ? `Sequenza della curva ${i + 1} condivisa.` : `Sequenza della curva ${i + 1} scaricata.` });
     } catch (err) {
       setScarico({ cosa: null, p: 0, msg: `Non riesco a creare la sequenza: ${err instanceof Error ? err.message : String(err)}` });
+    }
+  }
+
+  /** Riprende uno storico salvato (es. dal telefono vecchio) e lo unisce a quello di questo telefono. */
+  async function riprendiStorico(f: File | undefined) {
+    if (!f) return;
+    try {
+      const r = unisciStorico(caricaStorico(), await f.text());
+      setStorico(salvaStorico(r.storico));
+      setMsgStorico(r.aggiunte ? `Ripresi ${r.aggiunte} ${r.aggiunte === 1 ? 'risultato' : 'risultati'}.` : 'Nessun risultato nuovo: erano già tutti qui.');
+    } catch (err) {
+      setMsgStorico(err instanceof Error ? err.message : String(err));
     }
   }
 
@@ -943,8 +956,19 @@ export default function App() {
               ))}
             </tbody>
           </table>
-          <p className="note">Il Carving Score è sulla scala dello Ski:IQ di Carv. Per ora lo storico resta solo su questo telefono.</p>
+          <p className="note">Il Carving Score è sulla scala dello Ski:IQ di Carv. Lo storico resta solo su questo telefono: se cambi telefono o svuoti il browser, salvalo prima in un file.</p>
+          <div className="storico-file">
+            <button type="button" className="secondario" onClick={() => { scarica(fileStorico(storico)); setMsgStorico('Storico salvato nei download.'); }}>Salva lo storico</button>
+            <label className="secondario">Riprendi da un file<input type="file" accept="application/json,.json" onChange={(e) => { void riprendiStorico(e.target.files?.[0]); e.target.value = ''; }} /></label>
+          </div>
+          {msgStorico && <p className="sub" role="status">{msgStorico}</p>}
         </section>
+      )}
+      {storico.length === 0 && (
+        <p className="riprendi-vuoto">
+          <label>Cambiato telefono? <u>Riprendi il tuo storico da un file</u><input type="file" accept="application/json,.json" onChange={(e) => { void riprendiStorico(e.target.files?.[0]); e.target.value = ''; }} /></label>
+          {msgStorico && <span role="status"> {msgStorico}</span>}
+        </p>
       )}
       <section className="card maestro" aria-labelledby="maestro-titolo">
         <img className="maestro-foto" src={FOTO} alt="" width="1200" height="798" loading="lazy" />

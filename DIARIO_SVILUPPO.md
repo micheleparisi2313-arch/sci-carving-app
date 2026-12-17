@@ -194,6 +194,11 @@ Regola d'oro: la correttezza tecnica dello sci viene prima della grafica. Niente
 - **Prova senza rete** ripetuta dopo le modifiche degli ultimi giri: l'app si apre e analizza IMG_3126 offline (145).
 - Risultato: L7 143, IMG_3126 145, IMG_5305 139; zero errori in console; axe zero violazioni; 52 test passati.
 
+### Giro automatico – 17/12/2026 01:52 ora italiana (giro delle 00:52 UTC, con ricerca avanzata)
+- **Salva e riprendi lo storico**: lo storico vive solo sul telefono, quindi cambiando telefono o svuotando il browser si perdeva tutto. Ora in "I tuoi progressi" ci sono "Salva lo storico" (un file .json nei download) e "Riprendi da un file"; con lo storico vuoto compare in basso "Cambiato telefono? Riprendi il tuo storico da un file". Le analisi si uniscono senza doppioni (massimo 50). Niente account, niente server.
+- **Scambio sinistra/destra del modello** (problema noto negli studi sulla posa): controllato sui nostri video, fotogramma per fotogramma. Corpo intero: 0 scambi su 314 coppie di fotogrammi; solo gambe: 1 su 314 (IMG_5305 a 12,2 s). Non serve una correzione: aggiungerebbe rischio per nessun guadagno.
+- Risultato: L7 143, IMG_3126 145, IMG_5305 139; zero errori in console; axe zero violazioni; 53 test passati.
+
 ## 4. Ricerche fatte
 
 - 14/12 Carv 25/26: percorso di coaching per "Skills" invece che per sole metriche ([blog Carv](https://getcarv.com/blog/skills-carvs-new-coaching-pathway-2), [novità 25/26](https://getcarv.com/whats-new), [changelog](https://carv.featurebase.app/changelog)). Idea: legare ogni criterio a un esercizio e a un obiettivo della settimana.
@@ -268,6 +273,10 @@ Regola d'oro: la correttezza tecnica dello sci viene prima della grafica. Niente
 - 16/12 21:52 – Velocità su iPhone:
   - **Safari 26** (iOS 26, autunno 2025) ha WebGPU attivo di default ([WebKit, Safari 26](https://webkit.org/blog/16993/news-from-wwdc25-web-technology-coming-this-fall-in-safari-26-beta/)). Però MediaPipe usa ancora WebGL2 per la "scheda grafica", non WebGPU, e accetta solo CPU o GPU ([Forasoft, MediaPipe nel browser](https://www.forasoft.com/learn/ai-for-video-engineering/articles-ai/mediapipe-selfie-segmentation-webgpu-background-blur)). Su un portatile M2 il percorso CPU (WASM SIMD) fa ~5-10 ms a fotogramma per un modello piccolo.
   - Idee per dopo, solo se l'iPhone di Michele risulta lento: far girare il modello in un Worker con OffscreenCanvas (l'interfaccia resta fluida); confrontare scheda grafica e processore sul suo telefono. Segnalata anche una perdita di memoria WebGL nelle sessioni lunghe (Chrome): per ora le nostre analisi durano 1-2 minuti, non serve.
+
+- 17/12 01:52 – Stima della posa negli sport invernali:
+  - Studi recenti ([confronto dei modelli monoculari, IEEE TPAMI 2026](https://doi.org/10.1109/tpami.2026.3672463), [Nordic Skiing Dataset, WACV 2026](https://openaccess.thecvf.com/WACV2026_workshops/CV4WS), [Ski 2DPose Dataset, EPFL](https://www.epfl.ch/labs/cvlab/data/ski-2dpose-dataset), [due viste meglio di una, CVPR 2025](https://openaccess.thecvf.com/content/CVPR2025W/CVSPORTS/papers/Ingwersen_Two_Views_Are_Better_than_One_Monocular_3D_Pose_Estimation_CVPRW_2025_paper.pdf)): l'angolo della telecamera pesa molto sull'accuratezza degli angoli articolari, e gli sport sulla neve hanno dataset propri perché i modelli generici sbagliano su sci e bastoncini. Conferma la nostra scelta: ripresa da davanti standard, affidabilità mostrata, e giudizi "approssimativi" dove la misura è incerta.
+  - Errori tipici da controllare: scambio sinistra/destra (da noi raro, vedi giro), punti persi con le occlusioni (già gestiti: si mostrano solo i fotogrammi misurati).
 
 ## 5. Domande per Michele
 
