@@ -418,3 +418,17 @@ describe('la giornata sulla neve', () => {
     expect(riepilogoGiornata([v('10:00:00', 130)], oggi)).toBeNull();
   });
 });
+
+describe('salvare e riprendere lo storico', () => {
+  it('unisce senza doppioni e scarta voci rotte', async () => {
+    const { unisciStorico, fileStorico } = await import('./storage');
+    const v = (data: string, score: number) => ({ data, nome: 'x', curve: 5, score, scala: 'carv' as const, punti: [] });
+    const attuale = [v('2026-12-15T10:00:00Z', 140)];
+    const salvato = JSON.stringify({ app: 'sci-carving', storico: [v('2026-12-15T10:00:00Z', 140), v('2026-12-10T10:00:00Z', 132), { data: 'boh' }, v('2026-12-16T10:00:00Z', 145)] });
+    const r = unisciStorico(attuale, salvato);
+    expect(r.aggiunte).toBe(2);
+    expect(r.storico.map((x) => x.score)).toEqual([145, 140, 132]);
+    expect(() => unisciStorico(attuale, 'ciao')).toThrow();
+    expect(fileStorico(attuale, new Date('2026-12-17T00:00:00Z')).name).toBe('storico-sci-carving-2026-12-17.json');
+  });
+});
