@@ -287,6 +287,10 @@ Regola d'oro: la correttezza tecnica dello sci viene prima della grafica. Niente
 - Nota per la taratura: dal tocco a 3 s il Livello 7 prende 148 (15 curve, arco corto e medio insieme); il banco di prova resta col tocco a 9,04 s.
 - Punteggi invariati: L7 143, IMG_3126 145, IMG_5305 139; nessun errore in console; accessibilità 0 problemi.
 
+### Giro automatico – 18/12/2026 17:52 ora italiana (giro delle 16:52 UTC, con ricerca avanzata)
+- **Il Livello 7 anche nel PDF**: sotto «Le due curve sovrapposte all'apice» c'è «La tua migliore e il Livello 7», con la curva migliore dell'allievo sovrapposta al Livello 7 dello stesso lato e nello stesso tipo di arco, e la stessa avvertenza dell'app (confronto indicativo, altra angolazione). Il disegno delle sagome nel PDF ora è una funzione sola per le due coppie.
+- Punteggi invariati: L7 143, IMG_3126 145, IMG_5305 139; nessun errore in console; accessibilità 0 problemi.
+
 ## 4. Ricerche fatte
 
 - 14/12 Carv 25/26: percorso di coaching per "Skills" invece che per sole metriche ([blog Carv](https://getcarv.com/blog/skills-carvs-new-coaching-pathway-2), [novità 25/26](https://getcarv.com/whats-new), [changelog](https://carv.featurebase.app/changelog)). Idea: legare ogni criterio a un esercizio e a un obiettivo della settimana.
@@ -411,6 +415,13 @@ Regola d'oro: la correttezza tecnica dello sci viene prima della grafica. Niente
   - **Skiing AI** ([sito](https://www.skiingai.app/)): voto su 100 da un video e un solo consiglio per la discesa dopo; ancora «in arrivo» su iPhone. → Conferma il nostro focus unico.
   - **WebGPU** ([web.dev, 25/11/2025](https://web.dev/blog/webgpu-supported-major-browsers?hl=en)): ora in Chrome/Edge 144, Firefox 141 e Safari 26 (anche su iPhone con iOS 26). MediaPipe sul web usa ancora WebGL per la scheda grafica, che funziona già; niente da cambiare finché MediaPipe non offre WebGPU.
   - → Fatto: il confronto con il Livello 7, che nessuna di queste app ha con i criteri di un maestro vero.
+
+- 18/12 17:52 – Motori della postura per sciatori lontani (backlog 18):
+  - **Confronto di 16 motori su video con motion capture** ([IEEE TPAMI 2026, vol. 48 n. 7](https://pub.dzne.de/record/288270)): angoli delle articolazioni misurati contro un sistema di riferimento, 9 persone, 8 esercizi, 2 angolazioni. Il migliore è MeTRAbs (3D); tra i 2D i migliori sono AlphaPose, rtmlib (RTMPose) e YOLOv7. Il riassunto non dà il risultato di MediaPipe.
+  - **RTMPose contro MediaPipe** ([Fora Soft, maggio 2026, aggiornato a novembre](https://www.forasoft.com/learn/ai-for-video-engineering/articles-ai/openpose-mediapipe-rtmpose-pose-tracking)): RTMPose-m 75,8 AP su COCO, circa 26 ms per persona su un telefono Snapdragon 865; MediaPipe non pubblica un AP confrontabile. Nel browser MediaPipe ha il supporto ufficiale; RTMPose va con ONNX Runtime Web, con strumenti meno maturi. Nessun dato sugli sciatori piccoli o lontani.
+  - **rtmlib-ts** ([jsDelivr](https://www.jsdelivr.com/package/npm/rtmlib-ts)): versione 0.1.0, ancora acerba.
+  - **Nordic Skiing Dataset** ([WACV 2026, workshop sugli sport invernali](https://openaccess.thecvf.com/content/WACV2026W/CV4WS/papers/Lundin_Nordic_Skiing_Dataset_NSD_A_Pose_Estimation_Dataset_for_Performance_WACVW_2026_paper.pdf)): un dataset di postura per lo sci nordico; non sono riuscito a leggere il testo da qui.
+  - → Per ora resta MediaPipe: è l'unico con supporto ufficiale nel browser e i nostri punteggi sono stabili. RTMPose è il candidato per una futura app nativa o per un secondo motore sui video con sciatori piccoli, da provare solo se migliora quei casi senza cambiare i punteggi buoni.
 
 ## 5. Domande per Michele
 

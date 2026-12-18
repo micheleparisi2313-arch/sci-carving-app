@@ -29,7 +29,7 @@ export type DatiReferto = {
   /** Criteri cambiati di almeno 3 punti rispetto all'analisi precedente. */
   variazioni?: Record<string, number>;
   /** Sagome all'apice della curva migliore e della peggiore, allineate sul bacino (vedi sovrapponi.ts). */
-  sagome?: { a: Sagoma; b: Sagoma; specchiata: boolean } | null;
+  sagome?: { a: Sagoma; b: Sagoma; specchiata: boolean; l7?: { s: Sagoma; arco: string } | null } | null;
   /** La curva migliore dall'inizio alla fine: cinque fotogrammi (vedi tempiSequenza). */
   sequenza?: { curva: number; foto: { img: string; w: number; h: number }[]; momenti: { t: number; nome: string }[] } | null;
 };
@@ -297,8 +297,9 @@ export async function creaPdf(d: DatiReferto, fotogrammi: { img: string; w: numb
       doc.text(pulito(`${k === 0 ? 'Migliore' : 'Peggiore'}: curva ${i + 1} a ${d.curve[i].lato} · ${scalaCarv(d.perCurva[i])}`), x, y + h + 4.5);
     });
     y += h + 8;
-    if (d.sagome) {
-      const { a, b, specchiata } = d.sagome, r = riquadro([a, b]);
+    /** Due sagome all'apice sovrapposte (piena e tratteggiata) con il loro testo a destra. */
+    const coppia = (a: Sagoma, b: Sagoma, intestazione: string, spiegazione: string) => {
+      const r = riquadro([a, b]);
       const hs = 52, sc = Math.min(hs / r.h, (L * 0.45) / r.w), x0 = M + 4, ws = r.w * sc;
       spazio(hs + 6);
       const P = (p: { x: number; y: number }) => [x0 + (p.x - r.x) * sc, y + (p.y - r.y) * sc] as const;
@@ -315,11 +316,15 @@ export async function creaPdf(d: DatiReferto, fotogrammi: { img: string; w: numb
       doc.setLineDashPattern([], 0);
       const tx = x0 + ws + 8, tw = L - (tx - M);
       doc.setFont('helvetica', 'bold'); doc.setFontSize(9.5); doc.setTextColor(...ABETE);
-      doc.text(pulito('Le due curve sovrapposte all\'apice'), tx, y + 6);
+      doc.text(pulito(intestazione), tx, y + 6);
       doc.setFont('helvetica', 'normal'); doc.setFontSize(8.5); doc.setTextColor(...ROCCIA);
-      const righe = doc.splitTextToSize(pulito(`Linea piena: la migliore (curva ${cf[0] + 1}). Tratteggio: la peggiore (curva ${cf[1] + 1})${specchiata ? ', ribaltata perché è dall\'altro lato' : ''}. Le sagome sono allineate sul bacino e alla stessa altezza del busto: conta solo la postura, non la distanza. La riga grigia è l'altezza del bacino.`), tw);
-      doc.text(righe, tx, y + 12);
+      doc.text(doc.splitTextToSize(pulito(spiegazione), tw), tx, y + 12);
       y += hs + 6;
+    };
+    if (d.sagome) {
+      const { a, b, specchiata, l7 } = d.sagome;
+      coppia(a, b, 'Le due curve sovrapposte all\'apice', `Linea piena: la migliore (curva ${cf[0] + 1}). Tratteggio: la peggiore (curva ${cf[1] + 1})${specchiata ? ', ribaltata perché è dall\'altro lato' : ''}. Le sagome sono allineate sul bacino e alla stessa altezza del busto: conta solo la postura, non la distanza. La riga grigia è l'altezza del bacino.`);
+      if (l7) coppia(a, l7.s, 'La tua migliore e il Livello 7', `Linea piena: la tua curva ${cf[0] + 1}. Tratteggio: il Livello 7 (video di taratura del maestro) nella curva dallo stesso lato, arco ${l7.arco}. È un altro sciatore ripreso da un'altra angolazione: confronto indicativo, guarda la forma generale (busto, spalle, angolazione).`);
     }
     for (const x of differenzeCurve(d.giudizi[cf[0]], d.giudizi[cf[1]]).filter((x) => Number.isFinite(x.diff) && Math.abs(x.diff) >= 10).slice(0, 3)) {
       testo(`${x.voce}: ${x.a} nella migliore, ${x.b} nella peggiore.`, 9.5);

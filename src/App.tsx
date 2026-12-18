@@ -360,7 +360,8 @@ export default function App() {
     const [ca, cb] = cf.map((i) => referto.curve[i]);
     const pa = posaPiuVicina(analisi.campioni, ca.apice), pb = posaPiuVicina(analisi.campioni, cb.apice);
     const a = pa && sagomaNormalizzata(pa), b = pb && sagomaNormalizzata(pb, ca.lato !== cb.lato);
-    return a && b ? { a, b, specchiata: ca.lato !== cb.lato } : null;
+    const l7 = sagomaLivello7(ca.lato, referto.arco);
+    return a && b ? { a, b, specchiata: ca.lato !== cb.lato, l7: l7 ? { s: l7, arco: referto.arco } : null } : null;
   }
 
   async function mostraConfronto(sel: [number, number]) {
