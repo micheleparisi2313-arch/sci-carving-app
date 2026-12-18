@@ -300,6 +300,11 @@ Regola d'oro: la correttezza tecnica dello sci viene prima della grafica. Niente
 - Da provare da Michele su iPhone: permesso del microfono in Safari e audio nel file scaricato.
 - Punteggi invariati: L7 143, IMG_3126 145, IMG_5305 139; nessun errore in console; accessibilità 0 problemi (chiaro e scuro).
 
+### Giro automatico – 18/12/2026 23:52 ora italiana (giro delle 22:52 UTC, senza ricerca: tocca al prossimo giro)
+- **I disegni del maestro nel video analizzato** (idea dalla ricerca delle 21:52, disegni «a tempo» di OnForm): se Michele ha disegnato linee, angoli, cerchi o frecce su un fermo immagine, il video scaricato si ferma su quell'istante per 3 secondi e le mostra, poi riprende. Va bene anche col commento a voce: mentre il video è fermo, Michele può spiegare il disegno. Se il disegno è fuori dal tratto del video, non cambia niente.
+- Prova nel cloud su IMG_3126 con una linea a 4 s: video da 9,0 a 12,7 s, il fermo immagine mostra la linea con il suo angolo (17°).
+- Punteggi invariati: L7 143, IMG_3126 145, IMG_5305 139; nessun errore in console; accessibilità 0 problemi.
+
 ## 4. Ricerche fatte
 
 - 14/12 Carv 25/26: percorso di coaching per "Skills" invece che per sole metriche ([blog Carv](https://getcarv.com/blog/skills-carvs-new-coaching-pathway-2), [novità 25/26](https://getcarv.com/whats-new), [changelog](https://carv.featurebase.app/changelog)). Idea: legare ogni criterio a un esercizio e a un obiettivo della settimana.
@@ -436,7 +441,7 @@ Regola d'oro: la correttezza tecnica dello sci viene prima della grafica. Niente
   - **OnForm** ([App Store](https://apps.apple.com/us/app/id1490334045), versione 5.0.0): commento vocale registrato sopra il video, «Instructor Cam» col volto dell'allenatore, trascrizione del parlato (4.7.1) e riassunto con l'IA; disegni che compaiono in momenti precisi, confronto affiancato o sovrapposto, chat con gli atleti. Abbonamenti per allenatori da 19,99 a 59,99 $/mese.
   - **CoachCam** ([App Store](https://apps.apple.com/us/app/id6764468152), versione 1.08): commento vocale con registrazione dello schermo durante la riproduzione, disegni (penna, cerchio, angolo), confronto affiancato; 4,99 $ una volta sola.
   - **Registrazione nel browser** ([MDN, MediaStream Recording](https://developer.mozilla.org/en-US/docs/Web/API/MediaStream_Recording_API), [WebKit, MediaRecorder](https://webkit.org/blog/11353/mediarecorder-api/)): si può aggiungere la traccia del microfono allo stream del canvas e registrare video e voce insieme; Safari registra in MP4. C'è un bug aperto su iOS 26.6 per la rotazione dei video della fotocamera frontale ([WebKit 323550](https://bugs.webkit.org/show_bug.cgi?id=323550)), che non ci tocca perché registriamo il canvas.
-  - → Fatto il commento a voce. Possibili in futuro, se Michele lo usa: trascrizione del commento (sul telefono) e disegni che restano visibili nel video.
+  - → Fatto il commento a voce. Possibile in futuro, se Michele lo usa: trascrizione del commento (sul telefono). I disegni nel video sono fatti (23:52).
 
 ## 5. Domande per Michele
 

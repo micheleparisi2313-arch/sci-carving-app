@@ -607,7 +607,8 @@ export default function App() {
         `${referto.score.fascia} · ${giudizio7(referto.score.base)} · ${referto.curve.length} ${referto.curve.length === 1 ? 'curva' : 'curve'}`,
         (p) => setScarico({ cosa: 'video', p }),
         { curve: referto.curve, perCurva: referto.perCurva, giudizi: referto.giudizi },
-        `video-analizzato-sci-carving-${new Date().toISOString().slice(0, 10)}${voce ? '-commento' : ''}`, zoom ? camera : null, voce);
+        `video-analizzato-sci-carving-${new Date().toISOString().slice(0, 10)}${voce ? '-commento' : ''}`, zoom ? camera : null, voce,
+        tratti.current.linee.length ? { t: tratti.current.t, linee: [...tratti.current.linee] } : null);
       scarica(f);
       setScarico({ cosa: null, p: 1, msg: `Video salvato: ${f.name}` });
     } catch (err) {
@@ -953,7 +954,7 @@ export default function App() {
                   {scarico.cosa === 'video' ? `Preparo il video, ${Math.round(scarico.p * 100)}%` : 'Video analizzato'}
                 </button>
               </div>
-              <p className="note">{scarico.msg ?? "Il PDF ha punteggi, correzioni, curva per curva e i fotogrammi chiave ingranditi sullo sciatore. Il video ha i puntini del tronco e i giudizi di ogni curva; con Zoom acceso segue lo sciatore ingrandito. Tutto creato qui sul telefono: niente viene caricato online."}</p>
+              <p className="note">{scarico.msg ?? "Il PDF ha punteggi, correzioni, curva per curva e i fotogrammi chiave ingranditi sullo sciatore. Il video ha i puntini del tronco e i giudizi di ogni curva; con Zoom acceso segue lo sciatore ingrandito; se hai disegnato sul fermo immagine, si ferma lì per 3 secondi e mostra le tue linee. Tutto creato qui sul telefono: niente viene caricato online."}</p>
               <label className="con-voce">
                 <input type="checkbox" checked={conVoce} disabled={!!scarico.cosa} onChange={(e) => setConVoce(e.target.checked)} />
                 <span>Con il mio commento a voce<small>Per il maestro: il video scorre a metà velocità e il microfono registra quello che dici. La voce resta nel video sul telefono, non va online.</small></span>
