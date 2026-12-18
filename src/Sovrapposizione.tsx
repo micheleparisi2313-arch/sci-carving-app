@@ -2,14 +2,14 @@ import { EDGES } from './pose';
 import { riquadro, sagomaNormalizzata, type Sagoma } from './sovrapponi';
 import type { P2 } from './metrics';
 
-type Lato = { pts: P2[] | null; nome: string; lato: string };
+type Lato = { pts: P2[] | null; nome: string; lato: string; sagoma?: Sagoma | null };
 
 /** Le due sagome all'apice una sopra l'altra: A piena, B tratteggiata. */
-export function Sovrapposizione({ a, b }: { a: Lato; b: Lato }) {
+export function Sovrapposizione({ a, b, nota }: { a: Lato; b: Lato; nota?: string }) {
   const specchia = a.lato !== b.lato;
   const sa = a.pts && sagomaNormalizzata(a.pts);
-  const sb = b.pts && sagomaNormalizzata(b.pts, specchia);
-  if (!sa || !sb) return <p className="sub">Non riesco a sovrapporre queste due curve: all'apice il busto non si vede abbastanza bene.</p>;
+  const sb = b.sagoma ?? (b.pts && sagomaNormalizzata(b.pts, specchia));
+  if (!sa || !sb) return <p className="sub">Non riesco a sovrapporre {b.sagoma ? 'la curva al Livello 7' : 'queste due curve'}: all'apice il busto non si vede abbastanza bene.</p>;
   const r = riquadro([sa, sb]);
   const linee = (s: Sagoma, cls: string) => [
     ...EDGES.filter(([i, j]) => s[i] && s[j]).map(([i, j]) => (
@@ -28,7 +28,7 @@ export function Sovrapposizione({ a, b }: { a: Lato; b: Lato }) {
       <figcaption>
         <span><i className="sv-seg sv-seg-a" /> {a.nome}</span>
         <span><i className="sv-seg sv-seg-b" /> {b.nome}{specchia ? ' (specchiata)' : ''}</span>
-        <small>Sagome all'apice allineate sul bacino e alla stessa altezza del busto: conta solo la postura, non la distanza. La riga orizzontale è l'altezza del bacino.{specchia ? ' Le curve sono su lati diversi, quindi la B è ribaltata per confrontarle.' : ''}</small>
+        <small>Sagome all'apice allineate sul bacino e alla stessa altezza del busto: conta solo la postura, non la distanza. La riga orizzontale è l'altezza del bacino.{specchia ? ' Le curve sono su lati diversi, quindi la B è ribaltata per confrontarle.' : ''}{nota ? ` ${nota}` : ''}</small>
       </figcaption>
     </figure>
   );

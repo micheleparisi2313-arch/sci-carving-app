@@ -1,6 +1,7 @@
 import { MAESTRO, LOGO_NERO, LOGO_BIANCO, FOTO } from './brand';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { Sovrapposizione } from './Sovrapposizione';
+import { sagomaLivello7 } from './riferimento';
 import { prendiVideoCondiviso } from './condiviso';
 import { posaPiuVicina, sagomaNormalizzata } from './sovrapponi';
 import { analizza, Annullata, DURATA_MAX_S, FotogrammiNeri, MSG_NON_TROVATO, trovaSciatore, type Analisi } from './analyze';
@@ -79,6 +80,7 @@ export default function App() {
   const [msgStorico, setMsgStorico] = useState<string | null>(null);
   const [confermaCancella, setConfermaCancella] = useState(false);
   // download: referto PDF e video analizzato, creati sul telefono
+  const [conL7, setConL7] = useState(false);
   const [scarico, setScarico] = useState<{ cosa: 'pdf' | 'video' | 'sequenza' | null; p: number; msg?: string }>({ cosa: null, p: 0 });
   const videoRef = useRef<HTMLVideoElement>(null);
   const overlayRef = useRef<HTMLCanvasElement>(null);
@@ -515,7 +517,7 @@ export default function App() {
     try {
       posaLive.current = null;
       const a = await analizza(videoRef.current, tap, setProgress, { file: sorgenteRef.current, annulla: ctrl.signal, onPosa: (pts, t) => { if (Math.abs((videoRef.current?.currentTime ?? -1) - t) < 0.02) posaLive.current = { pts, t }; } });
-      setAnalisi(a); setFase('referto'); setConfronto(null); setFotoConfronto(null);
+      setAnalisi(a); setFase('referto'); setConfronto(null); setFotoConfronto(null); setConL7(false);
       setTempoAnalisi({ sec: Math.round((performance.now() - t0) / 1000), video: Math.round((a.campioni.at(-1)?.t ?? 0) - (a.campioni[0]?.t ?? 0)), motore: motore() });
       if (location.search.includes('debug')) (window as unknown as { __analisi: unknown }).__analisi = a; // banco di prova
       videoRef.current.currentTime = tap.t;
@@ -997,6 +999,12 @@ export default function App() {
                     {analisi && <Sovrapposizione
                       a={{ pts: posaPiuVicina(analisi.campioni, referto.curve[a].apice), nome: `A · Curva ${a + 1}`, lato: referto.curve[a].lato }}
                       b={{ pts: posaPiuVicina(analisi.campioni, referto.curve[b].apice), nome: `B · Curva ${b + 1}`, lato: referto.curve[b].lato }} />}
+                    {analisi && (conL7
+                      ? <Sovrapposizione
+                          a={{ pts: posaPiuVicina(analisi.campioni, referto.curve[a].apice), nome: `A · Curva ${a + 1}`, lato: referto.curve[a].lato }}
+                          b={{ pts: null, sagoma: sagomaLivello7(referto.curve[a].lato), nome: `Livello 7 · curva a ${referto.curve[a].lato}`, lato: referto.curve[a].lato }}
+                          nota="Il Livello 7 è un altro sciatore in un altro video, in arco medio e ripreso da un'altra angolazione: il confronto è indicativo, guarda la forma generale (busto, spalle, angolazione) e non i dettagli." />
+                      : <button type="button" className="cf-mostra" onClick={() => setConL7(true)}>Confronta la curva A col Livello 7</button>)}
                     {!foto && <button className="cf-mostra" disabled={caricoConfronto} onClick={() => mostraConfronto(sel)}>{caricoConfronto ? 'Preparo i fotogrammi…' : 'Mostra i fotogrammi affiancati'}</button>}
                     {referto.curve[a].lato !== referto.curve[b].lato && <p className="sub">Una curva a destra e una a sinistra: utile per vedere il lato più debole.</p>}
                     <table className="cf-tab">

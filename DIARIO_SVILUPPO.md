@@ -25,7 +25,7 @@ Regola d'oro: la correttezza tecnica dello sci viene prima della grafica. Niente
 6. **Pagina referto stile Carv**: punteggio grande con scala delle fasce, 3 "focus" con esercizio correttivo, criteri a schede.
 7. **Esercizi correttivi** per ogni criterio (testi di Michele) nel referto e nel PDF.
 9. **Fasi della curva** (impostazione, conduzione, chiusura): mostrate sulla linea del tempo e sotto il video (16/12); manca usarle nei giudizi (serve il parere di Michele su cosa guardare in ogni fase).
-10. **Confronto con una curva di riferimento** (Livello 7) affiancato o sovrapposto. (Fatto 15/12 il confronto tra due curve dello stesso video.)
+10. **Confronto con una curva di riferimento** (Livello 7): fatto il 18/12 come sagoma all'apice sovrapposta (indicativa). Possibile in futuro: un riferimento anche in arco corto.
 11. **Commento vocale di Michele** sul video scaricato (registrato dal telefono) per le correzioni a pagamento, come OnForm/Givego.
 12. **Strumenti di disegno** sul fermo immagine: fatte le linee con l'angolo, l'angolo tra due linee, i cerchi, le frecce e "Togli l'ultimo" (15-16/12). Possibili in futuro: testo e colori.
 13. **Interfaccia da pista**: fatta la modalità Sole (15/12). Fatto anche il referto letto ad alta voce (15/12), ora in tre modi: breve, completo, curva per curva (17/12).
@@ -278,6 +278,10 @@ Regola d'oro: la correttezza tecnica dello sci viene prima della grafica. Niente
 - Controllo di cosa salva l'app: solo sul telefono (storico, nome sfida, preferenze; cache del programma). I video non vengono mai salvati dall'app.
 - Punteggi invariati: L7 143, IMG_3126 145, IMG_5305 139; nessun errore in console.
 
+### Giro automatico – 18/12/2026 13:52 ora italiana (giro delle 12:52 UTC, con ricerca avanzata)
+- **Confronta la curva A col Livello 7** (backlog 10, idea dal confronto con i professionisti delle app concorrenti): in «Confronta due curve» un pulsante sovrappone la sagoma all'apice della tua curva A a quella del Livello 7 dallo stesso lato, allineate sul bacino e alla stessa altezza del busto. Nell'app ci sono solo i punti dello scheletro del Livello 7 (src/riferimento.ts, curve migliori in arco medio, mediana dei fotogrammi vicini all'apice), nessuna immagine del video. La didascalia dice che è un altro sciatore, in arco medio e ripreso da un'altra angolazione: confronto indicativo, solo la forma generale. 1 nuovo test (64 in tutto).
+- Punteggi invariati: L7 143, IMG_3126 145, IMG_5305 139; nessun errore in console; accessibilità 0 problemi.
+
 ## 4. Ricerche fatte
 
 - 14/12 Carv 25/26: percorso di coaching per "Skills" invece che per sole metriche ([blog Carv](https://getcarv.com/blog/skills-carvs-new-coaching-pathway-2), [novità 25/26](https://getcarv.com/whats-new), [changelog](https://carv.featurebase.app/changelog)). Idea: legare ogni criterio a un esercizio e a un obiettivo della settimana.
@@ -395,6 +399,13 @@ Regola d'oro: la correttezza tecnica dello sci viene prima della grafica. Niente
 - 18/12 09:52 – Regole europee sull'IA e privacy (non è consulenza legale):
   - **AI Act, articolo 50** ([regulation-ai.eu](https://www.regulation-ai.eu/en/transparency-obligations/), [Trainera, app fitness, 28/10/2026](https://trainera.fit/blogs/eu-ai-act-fitness-apps-article-50)): dal 2 agosto 2026 chi usa sistemi che parlano con le persone deve dire che sono IA; chi genera contenuti deve marcarli; chi fa riconoscimento delle emozioni o «categorizzazione biometrica» deve informare le persone. Un'analisi della postura che dà solo un giudizio tecnico non sembra rientrare nella categorizzazione biometrica (non classifica le persone, non riconosce emozioni), ma Trainera consiglia di verificare le definizioni. Il «Digital Omnibus» ha spostato le regole per l'alto rischio al 2 dicembre 2027.
   - → Fatto: dire chiaramente che il referto è automatico. Da fare prima del lancio pubblico (lista legale del 27/11): informativa privacy che spieghi che i video restano sul telefono, consenso dei genitori per i minori di 14 anni, e una verifica con un consulente su AI Act e GDPR.
+
+- 18/12 13:52 – Nuove app di analisi video dello sci e motore grafico su iPhone:
+  - **EDGIN: AI Ski Coach** ([App Store](https://apps.apple.com/us/app/edgin-ai-ski-coach/id6754226666), versione 1.27): confronto di due video affiancati al rallentatore, progressi nel tempo, «traiettoria del centro di massa» nelle foto in sequenza, taglio automatico del video, esportazione delle analisi per gli allenatori; abbonamento (99,99 $/anno, istruttore 69,99 $). → La traiettoria del bacino l'ho valutata e scartata: con il telefono che segue lo sciatore, la linea nell'immagine mescola il movimento del corpo con quello della telecamera, quindi non è una misura affidabile.
+  - **Nivo AI** ([App Store](https://apps.apple.com/us/app/nivo-ai/id6756864896), versione 2.0.10): analisi dei video caricati con un «riassunto delle abilità», ascolto del coaching a voce, comunità (seguire, pubblicare, commenti), Apple Watch; pacchetti da 3 analisi a 5,99 $ o abbonamento. Non dice cosa misura. → L'ascolto a voce c'è già; la comunità no (servirebbe un login, da chiedere a Michele).
+  - **Skiing AI** ([sito](https://www.skiingai.app/)): voto su 100 da un video e un solo consiglio per la discesa dopo; ancora «in arrivo» su iPhone. → Conferma il nostro focus unico.
+  - **WebGPU** ([web.dev, 25/11/2025](https://web.dev/blog/webgpu-supported-major-browsers?hl=en)): ora in Chrome/Edge 144, Firefox 141 e Safari 26 (anche su iPhone con iOS 26). MediaPipe sul web usa ancora WebGL per la scheda grafica, che funziona già; niente da cambiare finché MediaPipe non offre WebGPU.
+  - → Fatto: il confronto con il Livello 7, che nessuna di queste app ha con i criteri di un maestro vero.
 
 ## 5. Domande per Michele
 
