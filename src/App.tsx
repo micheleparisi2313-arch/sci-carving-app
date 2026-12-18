@@ -1,6 +1,7 @@
 import { MAESTRO, LOGO_NERO, LOGO_BIANCO, FOTO } from './brand';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { Sovrapposizione } from './Sovrapposizione';
+import { prendiVideoCondiviso } from './condiviso';
 import { posaPiuVicina, sagomaNormalizzata } from './sovrapponi';
 import { analizza, Annullata, DURATA_MAX_S, FotogrammiNeri, MSG_NON_TROVATO, trovaSciatore, type Analisi } from './analyze';
 import { convertiVideo, DURATA_MAX_CONVERSIONE_S } from './converti';
@@ -449,6 +450,12 @@ export default function App() {
     v.pause();
     v.currentTime = Math.max(0, Math.min(v.duration || 0, v.currentTime + dir / 30));
   }
+
+  // video condiviso dalla galleria verso l'app installata (Android)
+  useEffect(() => {
+    void prendiVideoCondiviso(import.meta.env.BASE_URL).then((f) => { if (f) scegliFile(f); });
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
 
   function scegliFile(f: File | undefined) {
     if (!f) return;

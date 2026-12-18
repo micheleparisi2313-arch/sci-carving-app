@@ -8,12 +8,33 @@ const VERSIONE = 'sci-v2';
 self.addEventListener('install', () => self.skipWaiting());
 self.addEventListener('activate', (e) => {
   e.waitUntil((async () => {
-    for (const k of await caches.keys()) if (k !== VERSIONE) await caches.delete(k);
+    for (const k of await caches.keys()) if (k !== VERSIONE && k !== CONDIVISI) await caches.delete(k);
     await self.clients.claim();
   })());
 });
 
 const PAGINA = () => new URL('./', self.registration.scope).href;
+
+// Video condiviso dalla galleria (Android, app installata: «Condividi» → Sci Carving).
+// Il telefono manda il file con un POST a ./condividi: lo tengo da parte e apro l'app, che lo prende da qui.
+const CONDIVISI = 'condivisi';
+const CONDIVISO = () => new URL('./condiviso', self.registration.scope).href;
+self.addEventListener('fetch', (e) => {
+  const req = e.request;
+  if (req.method !== 'POST' || new URL(req.url).href !== new URL('./condividi', self.registration.scope).href) return;
+  e.respondWith((async () => {
+    try {
+      const f = (await req.formData()).get('video');
+      if (f && typeof f !== 'string' && (f.type.startsWith('video/') || /\.(mp4|mov|m4v|webm)$/i.test(f.name))) {
+        await (await caches.open(CONDIVISI)).put(CONDIVISO(), new Response(f, {
+          headers: { 'content-type': f.type || 'video/mp4', 'x-nome': encodeURIComponent(f.name || 'video condiviso') },
+        }));
+        return Response.redirect(PAGINA() + '?condiviso=1', 303);
+      }
+    } catch { /* file non leggibile: apro l'app normale */ }
+    return Response.redirect(PAGINA(), 303);
+  })());
+});
 const STABILI = /\/(assets|wasm|models|brand|ffmpeg)\//;
 
 self.addEventListener('fetch', (e) => {

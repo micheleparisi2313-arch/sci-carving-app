@@ -258,6 +258,12 @@ Regola d'oro: la correttezza tecnica dello sci viene prima della grafica. Niente
 - Trovato e corretto: in **modalità Sole** le scritte piccole dei riquadri «La tua giornata» e «La tua stagione» erano nere su fondo scuro (contrasto 1,3, illeggibili). Ora bianche. Dopo la correzione: 0 problemi in tutte le 12 combinazioni e nei referti (Sole, scuro).
 - Punteggi invariati: L7 143, IMG_3126 145, IMG_5305 139; nessun errore in console.
 
+### Giro automatico – 18/12/2026 05:52 ora italiana (giro delle 04:52 UTC, con ricerca avanzata)
+- **«Condividi» dalla galleria verso l'app (Android)**: con l'app installata sulla schermata Home, dalla galleria si può scegliere Condividi → Sci Carving e il video si apre già pronto per toccare lo sciatore. Il video resta sul telefono (passa dal service worker alla pagina, nessun caricamento), viene preso una volta sola e poi cancellato; i file che non sono video vengono ignorati. Su iPhone Safari non lo permette: resta il pulsante «Scegli o registra un video».
+- Prova simulata (invio del file come farebbe Android, poi apertura dell'app): video caricato (10,6 s), copia temporanea cancellata, ricaricando non riparte, file di testo ignorato, nessun errore. Manifest letto da Chromium senza errori. Da confermare su un telefono Android vero.
+- Prova senza rete: ok (145) al secondo tentativo; il primo si è fermato perché la ricerca dello sciatore al tocco ha superato i 60 s del banco di prova (backlog 20, già noto nel cloud).
+- Punteggi invariati: L7 143, IMG_3126 145, IMG_5305 139; nessun errore in console.
+
 ## 4. Ricerche fatte
 
 - 14/12 Carv 25/26: percorso di coaching per "Skills" invece che per sole metriche ([blog Carv](https://getcarv.com/blog/skills-carvs-new-coaching-pathway-2), [novità 25/26](https://getcarv.com/whats-new), [changelog](https://carv.featurebase.app/changelog)). Idea: legare ogni criterio a un esercizio e a un obiettivo della settimana.
@@ -367,6 +373,10 @@ Regola d'oro: la correttezza tecnica dello sci viene prima della grafica. Niente
   - **Poser** ([guida alle riprese](https://poser.pro/blog/how-to-film-yourself-skiing-for-video-analysis)): da davanti come priorità, a 5-10 m nel passaggio più vicino; HD o Full HD bastano (meglio zoomare che il 4K); 60 fps se possibile, 30 vanno bene; **caricare a velocità normale, non al rallentatore**; 6-8 curve di fila; meglio largo e fermo che stretto e mosso; evitare il controluce. Dicono anche che i vestiti scuri possono confondere i contorni: la nostra guida dice il contrario (tuta scura sulla neve) → domanda per Michele se cambiarla.
   - **SkiTalk** ([discussione sulle riprese](https://www.skitalk.com/threads/tips-for-getting-good-video-for-ma.7618/)): almeno 720p, 60 fps o più, panoramica lenta e in una sola direzione, zoom non eccessivo, almeno 2 curve complete (meglio 3-4); c'è chi preferisce il telefono in verticale per i primi piani.
   - Applicato: rallentatore e mano ferma nella guida. Lo zoom durante la ripresa lo lasciamo vietato (cambia la scala a metà curva).
+
+- 18/12 05:52 – Ricevere un video condiviso dalla galleria (Web Share Target):
+  - **Supporto** ([progressivewebapps.com, dati di settembre 2026](https://progressivewebapps.com/capabilities/share-target/), [openpwa.net](https://openpwa.net/reference/manifest/share-target/)): Chrome Android dalla 76 e Samsung Internet dalla 12 ricevono file, ma solo se l'app è installata; Safari su iPhone/iPad e Firefox no. Serve POST multipart, il service worker legge il file e rimanda alla pagina con un 303; un valore «accept» sbagliato fa ignorare tutto.
+  - → Fatto per Android. Per iPhone l'unica strada resta il pulsante dell'app (o una futura app nativa).
 
 ## 5. Domande per Michele
 
