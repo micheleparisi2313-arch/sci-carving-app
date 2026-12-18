@@ -269,6 +269,10 @@ Regola d'oro: la correttezza tecnica dello sci viene prima della grafica. Niente
 - **Prima volta più chiara**: se al tocco il programma (modello e motore, circa 25 MB) non è ancora scaricato, la scritta sul video dice «Preparo il programma, solo la prima volta…» invece di «Cerco lo sciatore…», così su una rete lenta in pista non sembra bloccata. Provato rallentando il modello di 6 s.
 - Punteggi invariati: L7 143, IMG_3126 145, IMG_5305 139; nessun errore in console.
 
+### Giro automatico – 18/12/2026 09:52 ora italiana (giro delle 08:52 UTC, con ricerca avanzata)
+- **Trasparenza sull'intelligenza artificiale** (dalla ricerca sull'AI Act, vedi sotto): nel referto c'è la riga «Referto automatico: lo prepara il programma di intelligenza artificiale con i criteri del maestro Michele Parisi, che non ha ancora visto questo video. Per una sua correzione scrivigli su WhatsApp». Nel PDF l'intestazione dice «con i criteri di Michele Parisi» (prima «a cura di», che poteva far pensare a un referto scritto da lui) e il piè di pagina «referto automatico (intelligenza artificiale)».
+- Punteggi invariati: L7 143, IMG_3126 145, IMG_5305 139; nessun errore in console; accessibilità 0 problemi.
+
 ## 4. Ricerche fatte
 
 - 14/12 Carv 25/26: percorso di coaching per "Skills" invece che per sole metriche ([blog Carv](https://getcarv.com/blog/skills-carvs-new-coaching-pathway-2), [novità 25/26](https://getcarv.com/whats-new), [changelog](https://carv.featurebase.app/changelog)). Idea: legare ogni criterio a un esercizio e a un obiettivo della settimana.
@@ -382,6 +386,10 @@ Regola d'oro: la correttezza tecnica dello sci viene prima della grafica. Niente
 - 18/12 05:52 – Ricevere un video condiviso dalla galleria (Web Share Target):
   - **Supporto** ([progressivewebapps.com, dati di settembre 2026](https://progressivewebapps.com/capabilities/share-target/), [openpwa.net](https://openpwa.net/reference/manifest/share-target/)): Chrome Android dalla 76 e Samsung Internet dalla 12 ricevono file, ma solo se l'app è installata; Safari su iPhone/iPad e Firefox no. Serve POST multipart, il service worker legge il file e rimanda alla pagina con un 303; un valore «accept» sbagliato fa ignorare tutto.
   - → Fatto per Android. Per iPhone l'unica strada resta il pulsante dell'app (o una futura app nativa).
+
+- 18/12 09:52 – Regole europee sull'IA e privacy (non è consulenza legale):
+  - **AI Act, articolo 50** ([regulation-ai.eu](https://www.regulation-ai.eu/en/transparency-obligations/), [Trainera, app fitness, 28/10/2026](https://trainera.fit/blogs/eu-ai-act-fitness-apps-article-50)): dal 2 agosto 2026 chi usa sistemi che parlano con le persone deve dire che sono IA; chi genera contenuti deve marcarli; chi fa riconoscimento delle emozioni o «categorizzazione biometrica» deve informare le persone. Un'analisi della postura che dà solo un giudizio tecnico non sembra rientrare nella categorizzazione biometrica (non classifica le persone, non riconosce emozioni), ma Trainera consiglia di verificare le definizioni. Il «Digital Omnibus» ha spostato le regole per l'alto rischio al 2 dicembre 2027.
+  - → Fatto: dire chiaramente che il referto è automatico. Da fare prima del lancio pubblico (lista legale del 27/11): informativa privacy che spieghi che i video restano sul telefono, consenso dei genitori per i minori di 14 anni, e una verifica con un consulente su AI Act e GDPR.
 
 ## 5. Domande per Michele
 
