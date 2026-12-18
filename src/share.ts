@@ -21,6 +21,9 @@ function pickMime(audio = false): string {
 /** Velocità del video mentre il maestro lo commenta a voce. */
 export const RALLENTATO_VOCE = 0.5;
 
+/** Durata del fermo immagine sul disegno del maestro nel video analizzato. */
+export const FERMO_DISEGNO_S = 3;
+
 export async function creaClip(
   video: HTMLVideoElement,
   analisi: Analisi,
@@ -31,6 +34,7 @@ export async function creaClip(
   nomeFile = 'sci-carving',
   camera?: Camera | null, // zoom sullo sciatore: video verticale 720x1280 che lo segue ingrandito
   voce?: MediaStream | null, // commento a voce del maestro, registrato dal microfono mentre il video scorre
+  disegno?: { t: number; linee: Linea[] } | null, // linee del maestro su un fermo immagine: il video si ferma lì e le mostra
 ): Promise<File> {
   const [logo, foto] = await Promise.all([immagine(LOGO_BIANCO), immagine(FOTO)]);
   const audio = voce?.getAudioTracks()[0] ?? null;
@@ -58,6 +62,9 @@ export async function creaClip(
   const stopped = new Promise<void>((r) => (rec.onstop = () => r()));
 
   const fs = Math.round(Math.min(W, Hv) / 16);
+  // il disegno conta solo se è nel tratto della clip
+  const conDisegno = !!disegno && disegno.linee.length > 0 && disegno.t >= t0 && disegno.t <= t1;
+  let fermo = false, fermoFatto = !conDisegno;
   const draw = () => {
     if (banda) { ctx.fillStyle = '#0f1714'; ctx.fillRect(0, Hv, W, banda); }
     const t = video.currentTime;
@@ -92,6 +99,7 @@ export async function creaClip(
         ctx.restore();
       }
     }
+    if (fermo && disegno) disegnaLinee(ctx, disegno.linee, mappa, k);
     const g = ctx.createLinearGradient(0, 0, 0, fs * 3.4);
     g.addColorStop(0, 'rgba(0,0,0,.65)'); g.addColorStop(1, 'rgba(0,0,0,0)');
     ctx.fillStyle = g; ctx.fillRect(0, 0, W, fs * 3.4);
@@ -147,8 +155,22 @@ export async function creaClip(
   draw();
   rec.start(250);
   try { await video.play(); } catch (err) { video.playbackRate = velocita; video.muted = muto; throw err; }
-  await new Promise<void>((resolve) => {
+  /** Fermo immagine col disegno del maestro: il video si ferma sull'istante del disegno per FERMO_DISEGNO_S secondi. */
+  const fermaSulDisegno = async () => {
+    fermoFatto = true;
+    video.pause();
+    await new Promise<void>((r) => { video.addEventListener('seeked', () => r(), { once: true }); video.currentTime = disegno!.t; });
+    fermo = true;
+    for (let i = 0; i < FERMO_DISEGNO_S * 30; i++) { draw(); await new Promise((r) => setTimeout(r, 33)); }
+    fermo = false;
+    await video.play();
+  };
+  await new Promise<void>((resolve, reject) => {
     const tick = () => {
+      if (!fermoFatto && video.currentTime >= disegno!.t - 0.02) {
+        fermaSulDisegno().then(() => requestAnimationFrame(tick), reject);
+        return;
+      }
       draw();
       onProgress((video.currentTime - t0) / Math.max(0.01, t1 - t0));
       if (video.currentTime >= t1 || video.ended) { video.pause(); video.playbackRate = velocita; video.muted = muto; resolve(); return; }
