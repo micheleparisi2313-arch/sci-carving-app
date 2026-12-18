@@ -409,3 +409,6 @@ html.sole .voto { color: #fff; } /* in modalità Sole i colori dei giudizi sono 
 .periodo { margin: 6px 0 8px; }
 .nota-modello { margin: 10px 0 0; padding: 10px 12px; border-left: 4px solid var(--larice); background: var(--soft); border-radius: 10px; font-size: .95rem; }
 .nota-modello button { width: auto; min-height: 36px; margin-left: 4px; padding: 6px 12px; font-size: .9rem; }
+.cancella-dati { margin-top: 14px; padding-top: 10px; border-top: 1px solid var(--line); font-size: .9rem; }
+.cancella-dati p { margin: 0 0 8px; }
+.link-cancella { width: auto; min-height: 36px; padding: 4px 0; background: none; border: 0; box-shadow: none; color: var(--muted); text-decoration: underline; font: 500 .9rem var(--body); }

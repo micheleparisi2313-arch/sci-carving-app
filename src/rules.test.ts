@@ -454,3 +454,10 @@ describe('periodo del grafico dei progressi', () => {
     expect(filtraPeriodo(st, 'tutto', oggi)).toHaveLength(3);
   });
 });
+
+import { CHIAVI_PERSONALI } from './storage';
+describe('cancella i miei dati', () => {
+  it('copre storico, nome per le sfide e preferenze', () => {
+    for (const k of ['storico-v1', 'nome-sfida', 'livello', 'sole', 'ascolto', 'installa-chiuso']) expect(CHIAVI_PERSONALI).toContain(k);
+  });
+});

@@ -273,6 +273,11 @@ Regola d'oro: la correttezza tecnica dello sci viene prima della grafica. Niente
 - **Trasparenza sull'intelligenza artificiale** (dalla ricerca sull'AI Act, vedi sotto): nel referto c'è la riga «Referto automatico: lo prepara il programma di intelligenza artificiale con i criteri del maestro Michele Parisi, che non ha ancora visto questo video. Per una sua correzione scrivigli su WhatsApp». Nel PDF l'intestazione dice «con i criteri di Michele Parisi» (prima «a cura di», che poteva far pensare a un referto scritto da lui) e il piè di pagina «referto automatico (intelligenza artificiale)».
 - Punteggi invariati: L7 143, IMG_3126 145, IMG_5305 139; nessun errore in console; accessibilità 0 problemi.
 
+### Giro automatico – 18/12/2026 11:52 ora italiana (giro delle 10:52 UTC, senza ricerca: tocca al prossimo giro)
+- **«Cancella i miei dati da questo telefono»** (lista legale del 27/11, cancellazione dei dati): in fondo a «I tuoi progressi», con conferma in due passi che avvisa di salvare prima lo storico in un file. Cancella storico (punteggi e nomi dei video), nome per le sfide, preferenze (livello, Sole, ascolto, card Installa) e un eventuale video condiviso rimasto in attesa. Restano solo i file del programma, che non contengono dati personali e servono a usarlo senza rete. Verificato: dopo la cancellazione nessuna chiave rimasta, ricaricando niente progressi, axe 0 problemi. 1 nuovo test (63 in tutto).
+- Controllo di cosa salva l'app: solo sul telefono (storico, nome sfida, preferenze; cache del programma). I video non vengono mai salvati dall'app.
+- Punteggi invariati: L7 143, IMG_3126 145, IMG_5305 139; nessun errore in console.
+
 ## 4. Ricerche fatte
 
 - 14/12 Carv 25/26: percorso di coaching per "Skills" invece che per sole metriche ([blog Carv](https://getcarv.com/blog/skills-carvs-new-coaching-pathway-2), [novità 25/26](https://getcarv.com/whats-new), [changelog](https://carv.featurebase.app/changelog)). Idea: legare ogni criterio a un esercizio e a un obiettivo della settimana.

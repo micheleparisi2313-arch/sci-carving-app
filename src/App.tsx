@@ -18,7 +18,7 @@ import { affidabilita } from './affidabilita';
 import { ASCOLTI, parla, testoReferto, voceDisponibile, type Ascolto } from './voce';
 import { riepilogoStagione } from './stagione';
 import { creaLinkSfida, esitoSfida, leggiSfida, testoSfida } from './sfida';
-import { caricaStorico, fileStorico, salvaNelloStorico, salvaStorico, unisciStorico, type VoceStorico } from './storage';
+import { cancellaDatiLocali, caricaStorico, fileStorico, salvaNelloStorico, salvaStorico, unisciStorico, type VoceStorico } from './storage';
 import { fotogrammaAnnotato, condividi, creaClip, sequenzaCurva } from './share';
 import { Progressi, RiepilogoGiornata, RiepilogoStagione } from './Progressi';
 import { Installa } from './Installa';
@@ -77,6 +77,7 @@ export default function App() {
   // l'analisi precedente, per dire com'è andato il focus della volta scorsa
   const [precedente, setPrecedente] = useState<VoceStorico | null>(null);
   const [msgStorico, setMsgStorico] = useState<string | null>(null);
+  const [confermaCancella, setConfermaCancella] = useState(false);
   // download: referto PDF e video analizzato, creati sul telefono
   const [scarico, setScarico] = useState<{ cosa: 'pdf' | 'video' | 'sequenza' | null; p: number; msg?: string }>({ cosa: null, p: 0 });
   const videoRef = useRef<HTMLVideoElement>(null);
@@ -1046,6 +1047,18 @@ export default function App() {
             <label className="secondario">Riprendi da un file<input type="file" accept="application/json,.json" onChange={(e) => { void riprendiStorico(e.target.files?.[0]); e.target.value = ''; }} /></label>
           </div>
           {msgStorico && <p className="sub" role="status">{msgStorico}</p>}
+          <div className="cancella-dati">
+            {!confermaCancella
+              ? <button type="button" className="link-cancella" onClick={() => setConfermaCancella(true)}>Cancella i miei dati da questo telefono</button>
+              : <>
+                <p>Cancello storico, nome per le sfide e preferenze. Se non hai salvato lo storico in un file, non si può recuperare.</p>
+                <button type="button" className="secondario" onClick={async () => {
+                  await cancellaDatiLocali(); setStorico([]); setMioNome(''); setPrecedente(null); setConfermaCancella(false);
+                  setMsgStorico('Dati cancellati da questo telefono.');
+                }}>Sì, cancella</button>{' '}
+                <button type="button" className="secondario" onClick={() => setConfermaCancella(false)}>Annulla</button>
+              </>}
+          </div>
         </section>
       )}
       <Installa visibile={storico.length > 0 && fase !== 'analisi'} />
