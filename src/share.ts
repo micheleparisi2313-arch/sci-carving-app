@@ -5,6 +5,7 @@ import { disegnaLinee, disegnaPosa, pannello, posaVicina, type Linea } from './o
 import { giudizio7, scalaCarv, sequenzaConFasi, type Curva, type Giudizio } from './rules';
 import { fotogrammiApice } from './pdf';
 import type { Camera } from './zoom';
+import { finestraClip } from './taglio';
 import { MAESTRO, LOGO_BIANCO, FOTO, immagine } from './brand';
 
 /** Per il video analizzato: i giudizi di ogni curva, mostrati nel riquadro mentre la curva scorre. */
@@ -40,8 +41,7 @@ export async function creaClip(
   const canvas = document.createElement('canvas');
   canvas.width = W; canvas.height = H;
   const ctx = canvas.getContext('2d')!;
-  const t0 = analisi.campioni[0]?.t ?? 0;
-  const t1 = analisi.campioni[analisi.campioni.length - 1]?.t ?? video.duration;
+  const [t0, t1] = finestraClip(analisi.campioni[0]?.t ?? 0, analisi.campioni[analisi.campioni.length - 1]?.t ?? video.duration, dati?.curve ?? []);
 
   const stream = canvas.captureStream(30);
   const rec = new MediaRecorder(stream, { mimeType: mime, videoBitsPerSecond: 4_000_000 });
