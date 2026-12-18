@@ -253,6 +253,11 @@ Regola d'oro: la correttezza tecnica dello sci viene prima della grafica. Niente
 - **Guida «Come filmare»**: (1) il titolo era bianco su fondo chiaro, quasi invisibile (contrasto 1,3: era pensato per la foto della pagina iniziale); ora è leggibile in chiaro e scuro, axe 0 problemi; (2) diceva «fino a 25 secondi» ma l'analisi ne legge 20: ora il numero viene dal programma stesso; (3) due regole nuove dalla ricerca: **niente rallentatore del telefono** (falserebbe il ritmo delle curve, il rallentatore c'è già nell'app) e **meglio inquadratura un po' più larga ma ferma** che stretta e mossa.
 - Punteggi invariati: L7 143, IMG_3126 145, IMG_5305 139; nessun errore in console.
 
+### Giro automatico – 18/12/2026 03:52 ora italiana (giro delle 02:52 UTC, senza ricerca: tocca al prossimo giro)
+- **Controllo di leggibilità su tutte le schermate** (pagina iniziale vuota e con storico, sfida ricevuta, guida, referto) in tema chiaro, scuro e modalità Sole, con axe (nuovo banco di prova /tmp/e2e/sweep.cjs, fuori dal repo).
+- Trovato e corretto: in **modalità Sole** le scritte piccole dei riquadri «La tua giornata» e «La tua stagione» erano nere su fondo scuro (contrasto 1,3, illeggibili). Ora bianche. Dopo la correzione: 0 problemi in tutte le 12 combinazioni e nei referti (Sole, scuro).
+- Punteggi invariati: L7 143, IMG_3126 145, IMG_5305 139; nessun errore in console.
+
 ## 4. Ricerche fatte
 
 - 14/12 Carv 25/26: percorso di coaching per "Skills" invece che per sole metriche ([blog Carv](https://getcarv.com/blog/skills-carvs-new-coaching-pathway-2), [novità 25/26](https://getcarv.com/whats-new), [changelog](https://carv.featurebase.app/changelog)). Idea: legare ogni criterio a un esercizio e a un obiettivo della settimana.
