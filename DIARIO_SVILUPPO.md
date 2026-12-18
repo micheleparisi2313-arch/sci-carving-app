@@ -25,7 +25,7 @@ Regola d'oro: la correttezza tecnica dello sci viene prima della grafica. Niente
 6. **Pagina referto stile Carv**: punteggio grande con scala delle fasce, 3 "focus" con esercizio correttivo, criteri a schede.
 7. **Esercizi correttivi** per ogni criterio (testi di Michele) nel referto e nel PDF.
 9. **Fasi della curva** (impostazione, conduzione, chiusura): mostrate sulla linea del tempo e sotto il video (16/12); manca usarle nei giudizi (serve il parere di Michele su cosa guardare in ogni fase).
-10. **Confronto con una curva di riferimento** (Livello 7): fatto il 18/12 come sagoma all'apice sovrapposta (indicativa). Possibile in futuro: un riferimento anche in arco corto.
+10. **Confronto con una curva di riferimento** (Livello 7): fatto il 18/12 come sagoma all'apice sovrapposta (indicativa), in arco medio e in arco corto.
 11. **Commento vocale di Michele** sul video scaricato (registrato dal telefono) per le correzioni a pagamento, come OnForm/Givego.
 12. **Strumenti di disegno** sul fermo immagine: fatte le linee con l'angolo, l'angolo tra due linee, i cerchi, le frecce e "Togli l'ultimo" (15-16/12). Possibili in futuro: testo e colori.
 13. **Interfaccia da pista**: fatta la modalità Sole (15/12). Fatto anche il referto letto ad alta voce (15/12), ora in tre modi: breve, completo, curva per curva (17/12).
@@ -280,6 +280,11 @@ Regola d'oro: la correttezza tecnica dello sci viene prima della grafica. Niente
 
 ### Giro automatico – 18/12/2026 13:52 ora italiana (giro delle 12:52 UTC, con ricerca avanzata)
 - **Confronta la curva A col Livello 7** (backlog 10, idea dal confronto con i professionisti delle app concorrenti): in «Confronta due curve» un pulsante sovrappone la sagoma all'apice della tua curva A a quella del Livello 7 dallo stesso lato, allineate sul bacino e alla stessa altezza del busto. Nell'app ci sono solo i punti dello scheletro del Livello 7 (src/riferimento.ts, curve migliori in arco medio, mediana dei fotogrammi vicini all'apice), nessuna immagine del video. La didascalia dice che è un altro sciatore, in arco medio e ripreso da un'altra angolazione: confronto indicativo, solo la forma generale. 1 nuovo test (64 in tutto).
+- Punteggi invariati: L7 143, IMG_3126 145, IMG_5305 139; nessun errore in console; accessibilità 0 problemi.
+
+### Giro automatico – 18/12/2026 15:52 ora italiana (giro delle 14:52 UTC, senza ricerca: tocca al prossimo giro)
+- **Livello 7 anche in arco corto**: il confronto «Confronta la curva A col Livello 7» ora usa la sagoma del Livello 7 nello stesso tipo di arco del tuo video. Ho analizzato la parte iniziale del video di taratura (tocco a 3 s): 7 curve in arco corto con ritmo 0,73 s, poi l'arco medio; per l'arco corto uso le curve migliori (a destra 4,67 s, a sinistra 5,40 s). La didascalia dice l'arco usato.
+- Nota per la taratura: dal tocco a 3 s il Livello 7 prende 148 (15 curve, arco corto e medio insieme); il banco di prova resta col tocco a 9,04 s.
 - Punteggi invariati: L7 143, IMG_3126 145, IMG_5305 139; nessun errore in console; accessibilità 0 problemi.
 
 ## 4. Ricerche fatte

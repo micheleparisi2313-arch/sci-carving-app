@@ -1002,8 +1002,8 @@ export default function App() {
                     {analisi && (conL7
                       ? <Sovrapposizione
                           a={{ pts: posaPiuVicina(analisi.campioni, referto.curve[a].apice), nome: `A · Curva ${a + 1}`, lato: referto.curve[a].lato }}
-                          b={{ pts: null, sagoma: sagomaLivello7(referto.curve[a].lato), nome: `Livello 7 · curva a ${referto.curve[a].lato}`, lato: referto.curve[a].lato }}
-                          nota="Il Livello 7 è un altro sciatore in un altro video, in arco medio e ripreso da un'altra angolazione: il confronto è indicativo, guarda la forma generale (busto, spalle, angolazione) e non i dettagli." />
+                          b={{ pts: null, sagoma: sagomaLivello7(referto.curve[a].lato, referto.arco), nome: `Livello 7 · curva a ${referto.curve[a].lato}, arco ${referto.arco}`, lato: referto.curve[a].lato }}
+                          nota={`Il Livello 7 è un altro sciatore in un altro video, nello stesso tipo di arco (${referto.arco}) ma ripreso da un'altra angolazione: il confronto è indicativo, guarda la forma generale (busto, spalle, angolazione) e non i dettagli.`} />
                       : <button type="button" className="cf-mostra" onClick={() => setConL7(true)}>Confronta la curva A col Livello 7</button>)}
                     {!foto && <button className="cf-mostra" disabled={caricoConfronto} onClick={() => mostraConfronto(sel)}>{caricoConfronto ? 'Preparo i fotogrammi…' : 'Mostra i fotogrammi affiancati'}</button>}
                     {referto.curve[a].lato !== referto.curve[b].lato && <p className="sub">Una curva a destra e una a sinistra: utile per vedere il lato più debole.</p>}
