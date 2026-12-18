@@ -34,8 +34,8 @@ describe('sovrapposizione delle curve', () => {
 import { sagomaLivello7 } from './riferimento';
 describe('sagoma del Livello 7', () => {
   it('ha il bacino al centro e il busto lungo circa 1 per entrambi i lati', () => {
-    for (const lato of ['destra', 'sinistra']) {
-      const s = sagomaLivello7(lato)!;
+    for (const [lato, arco] of [['destra', 'medio'], ['sinistra', 'medio'], ['destra', 'corto'], ['sinistra', 'corto']] as const) {
+      const s = sagomaLivello7(lato, arco)!;
       const ax = (s[23].x + s[24].x) / 2, ay = (s[23].y + s[24].y) / 2;
       const sx = (s[11].x + s[12].x) / 2, sy = (s[11].y + s[12].y) / 2;
       expect(Math.hypot(ax, ay)).toBeLessThan(0.05);
@@ -43,5 +43,6 @@ describe('sagoma del Livello 7', () => {
       expect(Math.hypot(sx - ax, sy - ay)).toBeLessThan(1.2);
     }
     expect(sagomaLivello7('boh')).toBeNull();
+    expect(sagomaLivello7('destra', 'corto')).not.toEqual(sagomaLivello7('destra', 'medio'));
   });
 });
