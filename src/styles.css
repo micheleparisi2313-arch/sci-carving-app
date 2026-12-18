@@ -412,3 +412,7 @@ html.sole .voto { color: #fff; } /* in modalità Sole i colori dei giudizi sono 
 .cancella-dati { margin-top: 14px; padding-top: 10px; border-top: 1px solid var(--line); font-size: .9rem; }
 .cancella-dati p { margin: 0 0 8px; }
 .link-cancella { width: auto; min-height: 36px; padding: 4px 0; background: none; border: 0; box-shadow: none; color: var(--muted); text-decoration: underline; font: 500 .9rem var(--body); }
+/* commento a voce del maestro sul video analizzato */
+.con-voce { display: flex; gap: 10px; align-items: flex-start; margin-top: 10px; font-weight: 600; cursor: pointer; }
+.con-voce input { width: 20px; height: 20px; margin-top: 2px; accent-color: var(--abete); flex: none; }
+.con-voce small { display: block; font-weight: 400; color: var(--muted, inherit); margin-top: 2px; }

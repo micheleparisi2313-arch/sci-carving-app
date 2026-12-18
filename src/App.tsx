@@ -92,6 +92,7 @@ export default function App() {
 
   // zoom automatico sullo sciatore nel lettore del referto (si può spegnere)
   const [zoom, setZoom] = useState(true);
+  const [conVoce, setConVoce] = useState(false);
   const [lettore, setLettore] = useState({ ora: 0, inPlay: false, vel: 1, ripeti: false });
   // confronto affiancato tra due curve (di default la migliore e la peggiore)
   // disegno sul fermo immagine (linee con l'angolo), per le correzioni di Michele
@@ -592,16 +593,27 @@ export default function App() {
     const v = videoRef.current;
     if (!v || !analisi || !referto || scarico.cosa) return;
     setScarico({ cosa: 'video', p: 0 });
+    let voce: MediaStream | null = null;
     try {
+      if (conVoce) {
+        try {
+          voce = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true } });
+        } catch {
+          setScarico({ cosa: null, p: 0, msg: 'Non posso usare il microfono: permettilo al browser per questo sito, oppure togli «Con il mio commento a voce».' });
+          return;
+        }
+      }
       const f = await creaClip(v, analisi, `Carving Score ${referto.score.punti}`,
         `${referto.score.fascia} · ${giudizio7(referto.score.base)} · ${referto.curve.length} ${referto.curve.length === 1 ? 'curva' : 'curve'}`,
         (p) => setScarico({ cosa: 'video', p }),
         { curve: referto.curve, perCurva: referto.perCurva, giudizi: referto.giudizi },
-        `video-analizzato-sci-carving-${new Date().toISOString().slice(0, 10)}`, zoom ? camera : null);
+        `video-analizzato-sci-carving-${new Date().toISOString().slice(0, 10)}${voce ? '-commento' : ''}`, zoom ? camera : null, voce);
       scarica(f);
       setScarico({ cosa: null, p: 1, msg: `Video salvato: ${f.name}` });
     } catch (err) {
       setScarico({ cosa: null, p: 0, msg: `Non riesco a creare il video: ${err instanceof Error ? err.message : String(err)}` });
+    } finally {
+      voce?.getTracks().forEach((t) => t.stop());
     }
   }
 
@@ -942,7 +954,11 @@ export default function App() {
                 </button>
               </div>
               <p className="note">{scarico.msg ?? "Il PDF ha punteggi, correzioni, curva per curva e i fotogrammi chiave ingranditi sullo sciatore. Il video ha i puntini del tronco e i giudizi di ogni curva; con Zoom acceso segue lo sciatore ingrandito. Tutto creato qui sul telefono: niente viene caricato online."}</p>
-              {scarico.cosa === 'video' && <p className="sub">Il video si registra mentre scorre: tieni l'app aperta.</p>}
+              <label className="con-voce">
+                <input type="checkbox" checked={conVoce} disabled={!!scarico.cosa} onChange={(e) => setConVoce(e.target.checked)} />
+                <span>Con il mio commento a voce<small>Per il maestro: il video scorre a metà velocità e il microfono registra quello che dici. La voce resta nel video sul telefono, non va online.</small></span>
+              </label>
+              {scarico.cosa === 'video' && <p className="sub">{conVoce ? 'Registro: guarda il video qui sopra e parla ora. ' : ''}Il video si registra mentre scorre: tieni l'app aperta.</p>}
               <a className="correzione" href={MAESTRO.whatsappLink} target="_blank" rel="noopener noreferrer">
                 <img src={LOGO_NERO} alt="" width="30" height="19" />
                 <span><b>Correzione video di {MAESTRO.nome}</b><small>Scrivimi su WhatsApp e mandami il referto e il video analizzato.</small></span>
