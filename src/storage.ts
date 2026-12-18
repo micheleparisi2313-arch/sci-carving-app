@@ -55,3 +55,13 @@ export function unisciStorico(attuale: VoceStorico[], testo: string): { storico:
 export function salvaStorico(s: VoceStorico[]): VoceStorico[] {
   return scrivi(s);
 }
+
+/** Tutto ciò che l'app tiene sul telefono di personale: storico, nome per le sfide, preferenze. */
+export const CHIAVI_PERSONALI = [KEY, 'nome-sfida', 'livello', 'sole', 'ascolto', 'installa-chiuso'];
+
+/** «Cancella i miei dati»: toglie storico, nome e preferenze, e un eventuale video condiviso rimasto in attesa.
+ *  Restano solo i file del programma (nessun dato personale), che servono a usarlo senza rete. */
+export async function cancellaDatiLocali(): Promise<void> {
+  for (const k of CHIAVI_PERSONALI) { try { localStorage.removeItem(k); } catch { /* navigazione privata */ } }
+  try { if ('caches' in window) await caches.delete('condivisi'); } catch { /* niente da cancellare */ }
+}
