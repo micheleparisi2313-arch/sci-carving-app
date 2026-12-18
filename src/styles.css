@@ -46,6 +46,8 @@ button { -webkit-tap-highlight-color: transparent; }
 .mast-logo { width: 56px; height: auto; }
 .mast h1 { margin: auto 0 4px; font: 700 clamp(46px, 14vw, 68px)/.92 var(--display); letter-spacing: -.02em; color: #fff; text-shadow: 0 2px 18px rgba(0, 0, 0, .35); }
 .mast h1 span { font-style: italic; font-weight: 500; color: #f0a650; }
+.guida .mast h1 { color: var(--text); text-shadow: none; }
+.guida .mast h1 span { color: var(--larice-testo); }
 .firma { margin: 0; font-size: 15px; color: rgba(255, 255, 255, .86); }
 .firma b { color: #fff; font-weight: 600; }
 .mast-traccia { position: absolute; z-index: 1; right: 6%; bottom: -4%; width: 30%; height: 70%; pointer-events: none; }

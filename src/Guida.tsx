@@ -1,3 +1,5 @@
+import { DURATA_MAX_S } from './analyze';
+
 /**
  * Guida alle riprese: come filmare perché tutti i video siano confrontabili.
  * Si apre con il link .../sci-carving-app/#guida, così il maestro la può condividere.
@@ -34,12 +36,14 @@ export function Guida() {
         <dl className="regole">
           <dt>Telefono</dt><dd>In verticale, tenuto dritto: l'orizzonte deve restare orizzontale, serve per giudicare le spalle in bolla.</dd>
           <dt>Qualità</dt><dd>1080p, 60 fotogrammi al secondo se il telefono lo permette. Niente zoom durante la ripresa.</dd>
+          <dt>Velocità</dt><dd>Filma a velocità normale, <b>non col rallentatore</b> del telefono: il ritmo delle curve risulterebbe sbagliato. Il rallentatore c'è già nell'app (0,5x e 0,25x).</dd>
+          <dt>Mano ferma</dt><dd>Meglio un'inquadratura un po' più larga ma ferma che una stretta e mossa: con l'immagine che trema il programma legge peggio la postura.</dd>
           <dt>Inquadratura</dt><dd>Lo sciatore intero, dagli sci al casco, alto almeno un terzo dell'immagine. Segui lo sciatore ruotando il telefono, senza camminare.</dd>
           <dt>Curve</dt><dd>Almeno 5 curve di fila per entrare in classifica (4 per avere il punteggio). Meglio 6-8.</dd>
           <dt>Pista</dt><dd>Battuta, pendenza media, con poca gente sullo sfondo: il programma potrebbe confondersi con altri sciatori.</dd>
           <dt>Luce</dt><dd>Sole alle spalle di chi filma o cielo coperto. Evita il controluce. Una tuta scura sulla neve si vede meglio.</dd>
           <dt>Arco</dt><dd>Arco corto o arco medio: l'app lo riconosce da sola dal ritmo delle curve.</dd>
-          <dt>Nell'app</dt><dd>Scorri fino al primo fotogramma in cui lo sciatore si vede bene e toccalo: l'analisi parte da lì e legge fino a 25 secondi di sciata.</dd>
+          <dt>Nell'app</dt><dd>Scorri fino al primo fotogramma in cui lo sciatore si vede bene e toccalo: l'analisi parte da lì e legge fino a {DURATA_MAX_S} secondi di sciata.</dd>
         </dl>
       </section>
 

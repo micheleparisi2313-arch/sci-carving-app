@@ -249,6 +249,10 @@ Regola d'oro: la correttezza tecnica dello sci viene prima della grafica. Niente
 - **Contrasto**: l'etichetta «Sufficiente» aveva contrasto 4,47 (serve 4,5), visto con axe su IMG_5305; colore leggermente schiarito (4,83). Ora 0 problemi in chiaro e scuro.
 - Punteggi invariati: L7 143, IMG_3126 145, IMG_5305 139; nessun errore in console.
 
+### Giro automatico – 18/12/2026 01:52 ora italiana (giro delle 00:52 UTC, con ricerca avanzata)
+- **Guida «Come filmare»**: (1) il titolo era bianco su fondo chiaro, quasi invisibile (contrasto 1,3: era pensato per la foto della pagina iniziale); ora è leggibile in chiaro e scuro, axe 0 problemi; (2) diceva «fino a 25 secondi» ma l'analisi ne legge 20: ora il numero viene dal programma stesso; (3) due regole nuove dalla ricerca: **niente rallentatore del telefono** (falserebbe il ritmo delle curve, il rallentatore c'è già nell'app) e **meglio inquadratura un po' più larga ma ferma** che stretta e mossa.
+- Punteggi invariati: L7 143, IMG_3126 145, IMG_5305 139; nessun errore in console.
+
 ## 4. Ricerche fatte
 
 - 14/12 Carv 25/26: percorso di coaching per "Skills" invece che per sole metriche ([blog Carv](https://getcarv.com/blog/skills-carvs-new-coaching-pathway-2), [novità 25/26](https://getcarv.com/whats-new), [changelog](https://carv.featurebase.app/changelog)). Idea: legare ogni criterio a un esercizio e a un obiettivo della settimana.
@@ -354,10 +358,16 @@ Regola d'oro: la correttezza tecnica dello sci viene prima della grafica. Niente
   - Il modello «full» della postura resta lo stesso; la guida ufficiale ([Pose Landmarker web](https://ai.google.dev/edge/mediapipe/solutions/vision/pose_landmarker/web_js)) non indica modelli nuovi.
   - Idea per dopo: i «punteggi di presenza» per punto potrebbero affinare l'affidabilità (oggi usiamo la visibilità). Da provare solo se migliora i casi difficili, senza cambiare i punteggi buoni.
 
+- 18/12 01:52 – Come filmare per l'analisi video:
+  - **Poser** ([guida alle riprese](https://poser.pro/blog/how-to-film-yourself-skiing-for-video-analysis)): da davanti come priorità, a 5-10 m nel passaggio più vicino; HD o Full HD bastano (meglio zoomare che il 4K); 60 fps se possibile, 30 vanno bene; **caricare a velocità normale, non al rallentatore**; 6-8 curve di fila; meglio largo e fermo che stretto e mosso; evitare il controluce. Dicono anche che i vestiti scuri possono confondere i contorni: la nostra guida dice il contrario (tuta scura sulla neve) → domanda per Michele se cambiarla.
+  - **SkiTalk** ([discussione sulle riprese](https://www.skitalk.com/threads/tips-for-getting-good-video-for-ma.7618/)): almeno 720p, 60 fps o più, panoramica lenta e in una sola direzione, zoom non eccessivo, almeno 2 curve complete (meglio 3-4); c'è chi preferisce il telefono in verticale per i primi piani.
+  - Applicato: rallentatore e mano ferma nella guida. Lo zoom durante la ripresa lo lasciamo vietato (cambia la scala a metà curva).
+
 ## 5. Domande per Michele
 
 1. **Spalle in bolla**: alcuni istruttori criticano le "spalle orizzontali" come obiettivo assoluto (dicono che nello slalom stretto la spalla interna può scendere un po'). Per l'arco corto vuoi più tolleranza che per l'arco medio, o la stessa?
 2. **Consigli con l'effetto sugli sci**: gli studi dicono che si impara un po' meglio se il consiglio parla dell'effetto (es. «fai mordere lo spigolo dello sci esterno») invece che del corpo (es. «piega il ginocchio»). Vuoi riscrivere alcuni dei tuoi consigli così, o lasciarli come sono?
+3. **Colore della tuta nella guida**: la guida dice che una tuta scura sulla neve si vede meglio; Poser consiglia vestiti chiari o a contrasto. Dalla tua esperienza cosa scriviamo?
 
 ### Risposte di Michele
 - 14/12: spalle da metà curva "leggermente verso la punta esterna, quindi pochi gradi" → applicato nel ciclo 2.
