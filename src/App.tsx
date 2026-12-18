@@ -5,7 +5,7 @@ import { prendiVideoCondiviso } from './condiviso';
 import { posaPiuVicina, sagomaNormalizzata } from './sovrapponi';
 import { analizza, Annullata, DURATA_MAX_S, FotogrammiNeri, MSG_NON_TROVATO, trovaSciatore, type Analisi } from './analyze';
 import { convertiVideo, DURATA_MAX_CONVERSIONE_S } from './converti';
-import { fotogrammaNero, loadPose, motore } from './pose';
+import { fotogrammaNero, loadPose, modelloCaricato, motore } from './pose';
 import { disegnaLinee, disegnaPosa, pannello, posaVicina, type Punto, type Tratti } from './overlay';
 import type { Forma } from './linee';
 import { azioneTasto, apiceVicino } from './tasti';
@@ -47,7 +47,7 @@ export default function App() {
   const [nome, setNome] = useState('');
   const [tap, setTap] = useState<{ x: number; y: number; t: number } | null>(null);
   // esito del tocco: lo sciatore viene cercato subito, così si vede se è quello giusto prima di analizzare
-  const [selezione, setSelezione] = useState<{ stato: 'cerco' | 'trovato' | 'non trovato'; pts?: P2[]; nero?: boolean } | null>(null);
+  const [selezione, setSelezione] = useState<{ stato: 'cerco' | 'trovato' | 'non trovato'; pts?: P2[]; nero?: boolean; preparo?: boolean } | null>(null);
   const [progress, setProgress] = useState(0);
   const [inizioAnalisi, setInizioAnalisi] = useState(0);
   // quanto ha impiegato l'analisi su questo telefono (per capire la velocità sugli iPhone veri)
@@ -489,12 +489,13 @@ export default function App() {
   /** Cerca subito lo sciatore toccato e lo mostra (scheletro), oppure spiega perché non lo trova. */
   async function cercaSciatore(v: HTMLVideoElement, punto: { x: number; y: number; t: number }) {
     const n = ++toccoRef.current;
-    setSelezione({ stato: 'cerco' }); setErrore(null);
+    setSelezione({ stato: 'cerco', preparo: !modelloCaricato() }); setErrore(null);
     try { await loadPose(); } catch (err) {
       if (n === toccoRef.current) { setSelezione(null); setErrore(`Non riesco a caricare il modello: ${err instanceof Error ? err.message : String(err)}. Controlla la connessione e riprova.`); }
       return;
     }
     if (n !== toccoRef.current) return;
+    setSelezione({ stato: 'cerco' });
     // il telefono mostra il video ma non lascia leggere il fotogramma (HDR dell'iPhone): lo cercherà l'analisi
     if (fotogrammaNero(v)) { setSelezione({ stato: 'non trovato', nero: true }); return; }
     const trovato = trovaSciatore(v, v.videoWidth, v.videoHeight, punto);
@@ -691,7 +692,7 @@ export default function App() {
               onPointerMove={(e) => { if (fase === 'referto' && disegna) muoviLinea(e); }}
               onPointerUp={(e) => { if (fase === 'referto' && disegna) chiudiLinea(e); }}
               onPointerCancel={(e) => { if (fase === 'referto' && disegna) chiudiLinea(e); }} />
-            {fase === 'tocco' && (statoVideo === 'pronto' || statoVideo === 'carico') && <span className="stage-hint">{!tap ? 'Tocca lo sciatore' : selezione?.stato === 'cerco' ? 'Cerco lo sciatore…' : selezione?.stato === 'trovato' ? 'Sciatore trovato' : selezione?.nero ? 'Sciatore scelto' : 'Non lo trovo: tocca di nuovo'}</span>}
+            {fase === 'tocco' && (statoVideo === 'pronto' || statoVideo === 'carico') && <span className="stage-hint">{!tap ? 'Tocca lo sciatore' : selezione?.stato === 'cerco' ? (selezione.preparo ? 'Preparo il programma, solo la prima volta…' : 'Cerco lo sciatore…') : selezione?.stato === 'trovato' ? 'Sciatore trovato' : selezione?.nero ? 'Sciatore scelto' : 'Non lo trovo: tocca di nuovo'}</span>}
             {statoVideo === 'fermo' && (
               <div className="stage-avviso">
                 <p>Il telefono non mostra ancora il video.</p>

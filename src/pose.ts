@@ -18,6 +18,9 @@ if (typeof window !== 'undefined' && window.fetch) {
 }
 let landmarker: PoseLandmarker | null = null;
 
+/** Vero quando il modello è già pronto (dopo il primo uso resta in memoria finché la pagina è aperta). */
+export const modelloCaricato = () => landmarker !== null;
+
 /** Una sola preparazione del modello alla volta, anche se la chiedono più parti dell'app insieme. */
 let inCorso: Promise<PoseLandmarker> | null = null;
 export function loadPose(): Promise<PoseLandmarker> {
