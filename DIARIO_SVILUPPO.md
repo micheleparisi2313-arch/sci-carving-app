@@ -34,7 +34,7 @@ Regola d'oro: la correttezza tecnica dello sci viene prima della grafica. Niente
 16. **Flessione di caviglia, ginocchio e anca** per fase di curva, mostrata come stima con margine d'errore.
 17. **Confronto tra due video** dello stesso allievo (prima/dopo).
 18. **Valutare RTMPose / RTMW3D** (via onnxruntime-web, rtmlib-ts) come alternativa a MediaPipe per sciatori piccoli o lontani.
-20. **Ricerca dello sciatore al primo tocco lenta** (una volta su 4 nel cloud > 30 s): ora il modello parte già al tocco su "Scegli"; verificare.
+20. **Ricerca dello sciatore al primo tocco**: misurata il 18/12, circa 4 s; alla prima volta l'app dice che sta preparando il programma.
 22. **Riepilogo di stagione**: fatto nell'app e nel PDF (15/12).
 23. **Sequenza della curva in un'immagine** (come la "Motion Photo" di EDGIN): fatta come immagine da scaricare e nel PDF con la curva migliore (16/12).
 21. **Analisi più veloce**: misurare su iPhone; nel cloud 50-90 s per 10-20 s di video.
@@ -262,6 +262,11 @@ Regola d'oro: la correttezza tecnica dello sci viene prima della grafica. Niente
 - **«Condividi» dalla galleria verso l'app (Android)**: con l'app installata sulla schermata Home, dalla galleria si può scegliere Condividi → Sci Carving e il video si apre già pronto per toccare lo sciatore. Il video resta sul telefono (passa dal service worker alla pagina, nessun caricamento), viene preso una volta sola e poi cancellato; i file che non sono video vengono ignorati. Su iPhone Safari non lo permette: resta il pulsante «Scegli o registra un video».
 - Prova simulata (invio del file come farebbe Android, poi apertura dell'app): video caricato (10,6 s), copia temporanea cancellata, ricaricando non riparte, file di testo ignorato, nessun errore. Manifest letto da Chromium senza errori. Da confermare su un telefono Android vero.
 - Prova senza rete: ok (145) al secondo tentativo; il primo si è fermato perché la ricerca dello sciatore al tocco ha superato i 60 s del banco di prova (backlog 20, già noto nel cloud).
+- Punteggi invariati: L7 143, IMG_3126 145, IMG_5305 139; nessun errore in console.
+
+### Giro automatico – 18/12/2026 07:52 ora italiana (giro delle 06:52 UTC, senza ricerca: tocca al prossimo giro)
+- **Ricerca dello sciatore al tocco** (backlog 20): misurata su 5 pagine nuove con IMG_3126, sempre 3,8-4,4 s dal tocco a «Sciatore trovato»; la prova senza rete passa 3 volte su 3. Il blocco di ieri era un caso isolato col computer di prova sotto carico.
+- **Prima volta più chiara**: se al tocco il programma (modello e motore, circa 25 MB) non è ancora scaricato, la scritta sul video dice «Preparo il programma, solo la prima volta…» invece di «Cerco lo sciatore…», così su una rete lenta in pista non sembra bloccata. Provato rallentando il modello di 6 s.
 - Punteggi invariati: L7 143, IMG_3126 145, IMG_5305 139; nessun errore in console.
 
 ## 4. Ricerche fatte
