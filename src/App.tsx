@@ -868,6 +868,7 @@ export default function App() {
 
               <Traccia curve={referto.curve} punti={referto.perCurva} onSelect={vaiA} />
               <p className="note">Punteggi sulla scala dello Ski:IQ di Carv: sciatore medio 100, esperto 125-140, professionista 140+. I criteri qui sotto restano su 100.</p>
+              <p className="sub referto-auto"><b>Referto automatico</b>: lo prepara il programma di intelligenza artificiale con i criteri del maestro {MAESTRO.nome}, che non ha ancora visto questo video. Per una sua correzione scrivigli su WhatsApp (più sotto).</p>
               {tempoAnalisi && <p className="sub tempo-analisi">Analisi fatta su questo dispositivo in {tempoAnalisi.sec} s per {tempoAnalisi.video} s di video ({tempoAnalisi.motore}).</p>}
 
               {puntiDiForza(referto.punti).length > 0 && (

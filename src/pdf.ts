@@ -129,7 +129,7 @@ export async function creaPdf(d: DatiReferto, fotogrammi: { img: string; w: numb
   doc.setTextColor(255, 255, 255); doc.setFont('helvetica', 'bold'); doc.setFontSize(17);
   doc.text('Analisi video della sciata', xt, 16);
   doc.setFont('helvetica', 'normal'); doc.setFontSize(9.5); doc.setTextColor(200, 210, 204);
-  doc.text(pulito(`a cura di ${MAESTRO.nome}, maestro di sci`), xt, 22.5);
+  doc.text(pulito(`con i criteri di ${MAESTRO.nome}, maestro di sci`), xt, 22.5);
   doc.setFontSize(8.5);
   doc.text(pulito(`${quando} · ${d.nome}`), xt, 28.5);
   doc.text(pulito(`livello ${d.livello} · arco ${d.arco}`), W - M, 28.5, { align: 'right' });
@@ -402,7 +402,7 @@ export async function creaPdf(d: DatiReferto, fotogrammi: { img: string; w: numb
   for (let p = 1; p <= n; p++) {
     doc.setPage(p);
     doc.setFont('helvetica', 'normal'); doc.setFontSize(7.5); doc.setTextColor(...ROCCIA);
-    doc.text(pulito(`${MAESTRO.nome} · maestro di sci · misure stimate dal video: dipendono dall'angolo di ripresa`), M, 290);
+    doc.text(pulito(`${MAESTRO.nome} · maestro di sci · referto automatico (intelligenza artificiale): misure stimate dal video, dipendono dall'angolo di ripresa`), M, 290);
     doc.text(`${p}/${n}`, W - M, 290, { align: 'right' });
   }
 
