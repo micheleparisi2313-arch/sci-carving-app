@@ -26,7 +26,7 @@ Regola d'oro: la correttezza tecnica dello sci viene prima della grafica. Niente
 7. **Esercizi correttivi** per ogni criterio (testi di Michele) nel referto e nel PDF.
 9. **Fasi della curva** (impostazione, conduzione, chiusura): mostrate sulla linea del tempo e sotto il video (16/12); manca usarle nei giudizi (serve il parere di Michele su cosa guardare in ogni fase).
 10. **Confronto con una curva di riferimento** (Livello 7): fatto il 18/12 come sagoma all'apice sovrapposta (indicativa), in arco medio e in arco corto.
-11. **Commento vocale di Michele** sul video scaricato (registrato dal telefono) per le correzioni a pagamento, come OnForm/Givego.
+11. **Commento vocale di Michele** sul video scaricato: fatto il 18/12 («Con il mio commento a voce»); da provare su iPhone.
 12. **Strumenti di disegno** sul fermo immagine: fatte le linee con l'angolo, l'angolo tra due linee, i cerchi, le frecce e "Togli l'ultimo" (15-16/12). Possibili in futuro: testo e colori.
 13. **Interfaccia da pista**: fatta la modalità Sole (15/12). Fatto anche il referto letto ad alta voce (15/12), ora in tre modi: breve, completo, curva per curva (17/12).
 14. **Alleggerire ancora**: fatta la foto in WebP (16/12); i caratteri non servono.
@@ -295,6 +295,11 @@ Regola d'oro: la correttezza tecnica dello sci viene prima della grafica. Niente
 - **Taglio automatico del video analizzato** (idea dall'«Auto Trim» di EDGIN, ricerca delle 13:52): la clip scaricata va dalla prima all'ultima curva con 0,8 s di margine, senza uscire dal tratto analizzato; senza curve resta tutto il tratto. Toglie i secondi iniziali e finali senza curve: IMG_3126 ora 9,0 s con la cartolina finale, L7 16,3 s. Funzione pura in src/taglio.ts con 3 test (67 in tutto); il banco di prova ora scarica anche il video (VIDDL).
 - Punteggi invariati: L7 143, IMG_3126 145, IMG_5305 139; nessun errore in console; accessibilità 0 problemi.
 
+### Giro automatico – 18/12/2026 21:52 ora italiana (giro delle 20:52 UTC, con ricerca avanzata)
+- **Commento a voce del maestro sul video analizzato** (backlog 11, dalla ricerca su OnForm e CoachCam): sotto «Scarica» c'è «Con il mio commento a voce». Se è acceso, il video analizzato si crea a metà velocità e senza il suo audio, mentre il microfono registra quello che Michele dice guardandolo; la voce finisce nel file (nome con «-commento»), che resta sul telefono. Se il microfono non è permesso, l'app lo dice e non registra niente. Formato: MP4 con H.264 e AAC dove c'è (Safari, Chrome), altrimenti H.264 con Opus o WebM. Prova nel cloud con microfono finto: MP4 H.264 + Opus di 14,9 s (8 s di sciata a metà velocità + cartolina), velocità del lettore rimessa a 1 dopo.
+- Da provare da Michele su iPhone: permesso del microfono in Safari e audio nel file scaricato.
+- Punteggi invariati: L7 143, IMG_3126 145, IMG_5305 139; nessun errore in console; accessibilità 0 problemi (chiaro e scuro).
+
 ## 4. Ricerche fatte
 
 - 14/12 Carv 25/26: percorso di coaching per "Skills" invece che per sole metriche ([blog Carv](https://getcarv.com/blog/skills-carvs-new-coaching-pathway-2), [novità 25/26](https://getcarv.com/whats-new), [changelog](https://carv.featurebase.app/changelog)). Idea: legare ogni criterio a un esercizio e a un obiettivo della settimana.
@@ -426,6 +431,12 @@ Regola d'oro: la correttezza tecnica dello sci viene prima della grafica. Niente
   - **rtmlib-ts** ([jsDelivr](https://www.jsdelivr.com/package/npm/rtmlib-ts)): versione 0.1.0, ancora acerba.
   - **Nordic Skiing Dataset** ([WACV 2026, workshop sugli sport invernali](https://openaccess.thecvf.com/content/WACV2026W/CV4WS/papers/Lundin_Nordic_Skiing_Dataset_NSD_A_Pose_Estimation_Dataset_for_Performance_WACVW_2026_paper.pdf)): un dataset di postura per lo sci nordico; non sono riuscito a leggere il testo da qui.
   - → Per ora resta MediaPipe: è l'unico con supporto ufficiale nel browser e i nostri punteggi sono stabili. RTMPose è il candidato per una futura app nativa o per un secondo motore sui video con sciatori piccoli, da provare solo se migliora quei casi senza cambiare i punteggi buoni.
+
+- 18/12 21:52 – Correzioni video con la voce dell'allenatore:
+  - **OnForm** ([App Store](https://apps.apple.com/us/app/id1490334045), versione 5.0.0): commento vocale registrato sopra il video, «Instructor Cam» col volto dell'allenatore, trascrizione del parlato (4.7.1) e riassunto con l'IA; disegni che compaiono in momenti precisi, confronto affiancato o sovrapposto, chat con gli atleti. Abbonamenti per allenatori da 19,99 a 59,99 $/mese.
+  - **CoachCam** ([App Store](https://apps.apple.com/us/app/id6764468152), versione 1.08): commento vocale con registrazione dello schermo durante la riproduzione, disegni (penna, cerchio, angolo), confronto affiancato; 4,99 $ una volta sola.
+  - **Registrazione nel browser** ([MDN, MediaStream Recording](https://developer.mozilla.org/en-US/docs/Web/API/MediaStream_Recording_API), [WebKit, MediaRecorder](https://webkit.org/blog/11353/mediarecorder-api/)): si può aggiungere la traccia del microfono allo stream del canvas e registrare video e voce insieme; Safari registra in MP4. C'è un bug aperto su iOS 26.6 per la rotazione dei video della fotocamera frontale ([WebKit 323550](https://bugs.webkit.org/show_bug.cgi?id=323550)), che non ci tocca perché registriamo il canvas.
+  - → Fatto il commento a voce. Possibili in futuro, se Michele lo usa: trascrizione del commento (sul telefono) e disegni che restano visibili nel video.
 
 ## 5. Domande per Michele
 

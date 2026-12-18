@@ -11,10 +11,15 @@ import { MAESTRO, LOGO_BIANCO, FOTO, immagine } from './brand';
 /** Per il video analizzato: i giudizi di ogni curva, mostrati nel riquadro mentre la curva scorre. */
 export type DatiCurve = { curve: Curva[]; perCurva: number[]; giudizi: Giudizio[][] };
 
-function pickMime(): string {
-  const options = ['video/mp4;codecs=avc1', 'video/mp4', 'video/webm;codecs=vp9', 'video/webm'];
+function pickMime(audio = false): string {
+  const options = audio
+    ? ['video/mp4;codecs=avc1,mp4a.40.2', 'video/mp4;codecs=avc1,opus', 'video/mp4', 'video/webm;codecs=vp9,opus', 'video/webm']
+    : ['video/mp4;codecs=avc1', 'video/mp4', 'video/webm;codecs=vp9', 'video/webm'];
   return options.find((m) => typeof MediaRecorder !== 'undefined' && MediaRecorder.isTypeSupported(m)) ?? '';
 }
+
+/** Velocità del video mentre il maestro lo commenta a voce. */
+export const RALLENTATO_VOCE = 0.5;
 
 export async function creaClip(
   video: HTMLVideoElement,
@@ -25,9 +30,11 @@ export async function creaClip(
   dati?: DatiCurve,
   nomeFile = 'sci-carving',
   camera?: Camera | null, // zoom sullo sciatore: video verticale 720x1280 che lo segue ingrandito
+  voce?: MediaStream | null, // commento a voce del maestro, registrato dal microfono mentre il video scorre
 ): Promise<File> {
   const [logo, foto] = await Promise.all([immagine(LOGO_BIANCO), immagine(FOTO)]);
-  const mime = pickMime();
+  const audio = voce?.getAudioTracks()[0] ?? null;
+  const mime = pickMime(!!audio);
   if (!mime) throw new Error('Questo browser non può registrare la clip. Prova con Chrome o Safari aggiornati.');
   const vw = video.videoWidth, vh = video.videoHeight;
   // video orizzontale con i giudizi: il riquadro va in una banda sotto il video, così non copre la sciata
@@ -44,6 +51,7 @@ export async function creaClip(
   const [t0, t1] = finestraClip(analisi.campioni[0]?.t ?? 0, analisi.campioni[analisi.campioni.length - 1]?.t ?? video.duration, dati?.curve ?? []);
 
   const stream = canvas.captureStream(30);
+  if (audio) stream.addTrack(audio);
   const rec = new MediaRecorder(stream, { mimeType: mime, videoBitsPerSecond: 4_000_000 });
   const chunks: Blob[] = [];
   rec.ondataavailable = (e) => e.data.size && chunks.push(e.data);
@@ -133,14 +141,17 @@ export async function creaClip(
 
   video.pause();
   await new Promise<void>((r) => { video.addEventListener('seeked', () => r(), { once: true }); video.currentTime = t0; });
+  // col commento a voce il video va a metà velocità (c'è il tempo di parlare) e senza audio (il microfono non lo riprende)
+  const velocita = video.playbackRate, muto = video.muted;
+  if (audio) { video.playbackRate = RALLENTATO_VOCE; video.muted = true; }
   draw();
   rec.start(250);
-  await video.play();
+  try { await video.play(); } catch (err) { video.playbackRate = velocita; video.muted = muto; throw err; }
   await new Promise<void>((resolve) => {
     const tick = () => {
       draw();
       onProgress((video.currentTime - t0) / Math.max(0.01, t1 - t0));
-      if (video.currentTime >= t1 || video.ended) { video.pause(); resolve(); return; }
+      if (video.currentTime >= t1 || video.ended) { video.pause(); video.playbackRate = velocita; video.muted = muto; resolve(); return; }
       requestAnimationFrame(tick);
     };
     requestAnimationFrame(tick);
