@@ -291,6 +291,10 @@ Regola d'oro: la correttezza tecnica dello sci viene prima della grafica. Niente
 - **Il Livello 7 anche nel PDF**: sotto «Le due curve sovrapposte all'apice» c'è «La tua migliore e il Livello 7», con la curva migliore dell'allievo sovrapposta al Livello 7 dello stesso lato e nello stesso tipo di arco, e la stessa avvertenza dell'app (confronto indicativo, altra angolazione). Il disegno delle sagome nel PDF ora è una funzione sola per le due coppie.
 - Punteggi invariati: L7 143, IMG_3126 145, IMG_5305 139; nessun errore in console; accessibilità 0 problemi.
 
+### Giro automatico – 18/12/2026 19:52 ora italiana (giro delle 18:52 UTC, senza ricerca: tocca al prossimo giro)
+- **Taglio automatico del video analizzato** (idea dall'«Auto Trim» di EDGIN, ricerca delle 13:52): la clip scaricata va dalla prima all'ultima curva con 0,8 s di margine, senza uscire dal tratto analizzato; senza curve resta tutto il tratto. Toglie i secondi iniziali e finali senza curve: IMG_3126 ora 9,0 s con la cartolina finale, L7 16,3 s. Funzione pura in src/taglio.ts con 3 test (67 in tutto); il banco di prova ora scarica anche il video (VIDDL).
+- Punteggi invariati: L7 143, IMG_3126 145, IMG_5305 139; nessun errore in console; accessibilità 0 problemi.
+
 ## 4. Ricerche fatte
 
 - 14/12 Carv 25/26: percorso di coaching per "Skills" invece che per sole metriche ([blog Carv](https://getcarv.com/blog/skills-carvs-new-coaching-pathway-2), [novità 25/26](https://getcarv.com/whats-new), [changelog](https://carv.featurebase.app/changelog)). Idea: legare ogni criterio a un esercizio e a un obiettivo della settimana.
