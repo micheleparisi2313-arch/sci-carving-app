@@ -309,6 +309,11 @@ Regola d'oro: la correttezza tecnica dello sci viene prima della grafica. Niente
 - **«La tua giornata» più utile** (dal riassunto del giorno del nuovo AI Coach di Carv, vedi ricerca): oltre a migliore e variazione del punteggio, ora dice quale criterio è salito di più e quale è sceso di più dalla prima all'ultima discesa di oggi (solo se di almeno 5 punti, sotto è rumore della misura) e «Nella prossima discesa pensa a …» con il focus dell'ultima analisi. Prova nel cloud: «salito di più Posizione di base (+14), sceso di più Spalle in bolla (−18)». 1 nuovo test (68 in tutto).
 - Punteggi invariati: L7 143, IMG_3126 145, IMG_5305 139; nessun errore in console; accessibilità 0 problemi.
 
+### Giro automatico – 19/12/2026 03:52 ora italiana (giro delle 02:52 UTC, senza ricerca: tocca al prossimo giro)
+- **«La tua giornata» anche nel referto PDF**: se oggi ci sono almeno due analisi, prima della stagione il PDF riporta discese di oggi, la migliore, la variazione dalla prima, il criterio salito e quello sceso di più e «Nella prossima discesa pensa a …».
+- Controlli d'insieme: commento a voce + disegno nello stesso video (IMG_3126, linea a 4 s): MP4 H.264 + audio, 18,6 s (sciata a metà velocità, 3 s di fermo sul disegno, cartolina); analisi senza rete dopo il primo uso: 145, come in linea (le due richieste fallite sono indirizzi temporanei «blob» di video già chiusi, non errori dell'app).
+- Punteggi invariati: L7 143, IMG_3126 145, IMG_5305 139; nessun errore in console; accessibilità 0 problemi.
+
 ## 4. Ricerche fatte
 
 - 14/12 Carv 25/26: percorso di coaching per "Skills" invece che per sole metriche ([blog Carv](https://getcarv.com/blog/skills-carvs-new-coaching-pathway-2), [novità 25/26](https://getcarv.com/whats-new), [changelog](https://carv.featurebase.app/changelog)). Idea: legare ogni criterio a un esercizio e a un obiettivo della settimana.

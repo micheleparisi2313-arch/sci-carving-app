@@ -17,7 +17,7 @@ import { creaCamera } from './zoom';
 import { CURVE_CLASSIFICA, CURVE_MINIME, carvingScore, giudizio7, punteggioClassifica, punteggioCurva, giudicaCurva, giudicaRitmo, priorita, puntiDiForza, OBIETTIVI, curveDaConfrontare, differenzeCurve, esitoFocus, punteggi, riconosciArco, scalaCarv, simmetria, sequenzaConFasi, cambioTraCurve, curvaModello, fasiCurva, faseA, variazioni, type Curva, type Esito, type Giudizio, type Livello } from './rules';
 import { affidabilita } from './affidabilita';
 import { ASCOLTI, parla, testoReferto, voceDisponibile, type Ascolto } from './voce';
-import { riepilogoStagione } from './stagione';
+import { riepilogoGiornata, riepilogoStagione } from './stagione';
 import { creaLinkSfida, esitoSfida, leggiSfida, testoSfida } from './sfida';
 import { cancellaDatiLocali, caricaStorico, fileStorico, salvaNelloStorico, salvaStorico, unisciStorico, type VoceStorico } from './storage';
 import { fotogrammaAnnotato, condividi, creaClip, sequenzaCurva } from './share';
@@ -580,7 +580,7 @@ export default function App() {
         nome: nome || 'video', data: new Date(), livello, arco: referto.arco,
         score: referto.score, aff: referto.aff, classifica: referto.classifica, curve: referto.curve, perCurva: referto.perCurva,
         giudizi: referto.giudizi, punti: referto.punti, top: referto.top, ritmo: referto.ritmo, simm: referto.simm,
-        stagione: riepilogoStagione(storico), sequenza, variazioni: Object.fromEntries(variazioni(referto.punti, precedente)), sagome: sagomePdf(),
+        stagione: riepilogoStagione(storico), giornata: riepilogoGiornata(storico), sequenza, variazioni: Object.fromEntries(variazioni(referto.punti, precedente)), sagome: sagomePdf(),
       }, foto.map((x, i) => ({ ...x, didascalia: `Curva ${i + 1} a ${curve[i].lato} · ${giudizio7(referto.perCurva[i])} ${scalaCarv(referto.perCurva[i])}` })));
       scarica(f);
       setScarico({ cosa: null, p: 1, msg: `Referto salvato: ${f.name}` });
