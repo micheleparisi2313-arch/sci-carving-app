@@ -1,4 +1,4 @@
-import { MAESTRO, LOGO_NERO, LOGO_BIANCO, FOTO } from './brand';
+import { MAESTRO, LOGO_NERO, LOGO_BIANCO, FOTO, linkCorrezione } from './brand';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { Sovrapposizione } from './Sovrapposizione';
 import { sagomaLivello7 } from './riferimento';
@@ -967,9 +967,9 @@ export default function App() {
                 <span>Con il mio commento a voce<small>Per il maestro: il video scorre a metà velocità e il microfono registra quello che dici. La voce resta nel video sul telefono, non va online.</small></span>
               </label>
               {scarico.cosa === 'video' && <p className="sub">{conVoce ? 'Registro: guarda il video qui sopra e parla ora. ' : ''}Il video si registra mentre scorre: tieni l'app aperta.</p>}
-              <a className="correzione" href={MAESTRO.whatsappLink} target="_blank" rel="noopener noreferrer">
+              <a className="correzione" href={linkCorrezione({ punti: referto.score.punti, curve: referto.curve.length, focus: referto.top[0]?.voce })} target="_blank" rel="noopener noreferrer">
                 <img src={LOGO_NERO} alt="" width="30" height="19" />
-                <span><b>Correzione video di {MAESTRO.nome}</b><small>Scrivimi su WhatsApp e mandami il referto e il video analizzato.</small></span>
+                <span><b>Correzione video di {MAESTRO.nome}</b><small>Si apre WhatsApp con un messaggio già scritto (punteggio, curve e focus): allega il referto e il video analizzato.</small></span>
               </a>
 
 
@@ -1122,7 +1122,7 @@ export default function App() {
             <li><b>Sul telefono restano</b> lo storico (data, nome del file, punteggi e focus di ogni analisi), il nome per le sfide e le preferenze (livello, modalità Sole, ascolto, avviso Installa). Li togli con «Cancella i miei dati da questo telefono» in «I tuoi progressi».</li>
             <li><b>Referto PDF, video analizzato e commento a voce</b> finiscono solo nei file che scarichi o condividi tu.</li>
             <li><b>Il link della sfida</b> contiene solo il punteggio e il nome che scegli di scrivere.</li>
-            <li><b>Niente account, pubblicità o statistiche</b>: l'app non chiama servizi esterni. Il programma si scarica dal sito (ospitato su GitHub Pages, che come ogni sito riceve l'indirizzo di rete del telefono) e poi resta sul telefono. WhatsApp si apre solo se tocchi il pulsante per scrivere al maestro.</li>
+            <li><b>Niente account, pubblicità o statistiche</b>: l'app non chiama servizi esterni. Il programma si scarica dal sito (ospitato su GitHub Pages, che come ogni sito riceve l'indirizzo di rete del telefono) e poi resta sul telefono. WhatsApp si apre solo se tocchi il pulsante per scrivere al maestro; dal referto con un messaggio già scritto (punteggio, curve e focus) che puoi cambiare prima di inviarlo.</li>
             <li><b>Il referto è automatico</b>: lo prepara un programma di intelligenza artificiale con i criteri del maestro.</li>
           </ul>
           <p>Questa è una spiegazione semplice, non ancora l'informativa privacy completa, che arriverà prima del lancio pubblico.</p>

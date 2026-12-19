@@ -11,6 +11,16 @@ export const MAESTRO = {
   whatsappLink: 'https://wa.me/393703182495',
 };
 
+/** Link WhatsApp per chiedere la correzione con un messaggio già scritto (idea dai servizi di correzione video:
+ *  il maestro sa subito di che sciata si parla). Contiene solo punteggio, curve e focus; l'allievo lo vede e lo può
+ *  cambiare in WhatsApp prima di inviarlo. Il video e il PDF li allega lui. */
+export function linkCorrezione(d: { punti: number; curve: number; focus?: string | null; data?: Date }): string {
+  const giorno = (d.data ?? new Date()).toLocaleDateString('it-IT', { day: 'numeric', month: 'long' });
+  const testo = `Ciao Michele, vorrei una tua correzione video. Analisi del ${giorno}: Carving Score ${Math.round(d.punti)}, ${d.curve} ${d.curve === 1 ? 'curva' : 'curve'}`
+    + (d.focus ? `, focus: ${d.focus}` : '') + '. Ti mando il referto PDF e il video analizzato.';
+  return `${MAESTRO.whatsappLink}?text=${encodeURIComponent(testo)}`;
+}
+
 const base = import.meta.env.BASE_URL;
 export const LOGO_BIANCO = `${base}brand/logo-mp-bianco.png`;
 export const LOGO_NERO = `${base}brand/logo-mp-nero.png`;
