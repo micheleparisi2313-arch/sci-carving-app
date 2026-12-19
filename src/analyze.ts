@@ -50,6 +50,8 @@ export class FotogrammiNeri extends Error {}
 
 /** Quanti secondi di sciata analizzare al massimo: bastano per 8-15 curve e tengono l'attesa sotto controllo. */
 export const DURATA_MAX_S = 20;
+/** Durata massima di un video da convertire sul telefono (iPhone HEVC/HDR), in secondi. */
+export const DURATA_MAX_CONVERSIONE_S = 90;
 
 /** Fotogrammi analizzati al secondo: 15 bastano anche per l'arco corto (una curva = 8-10 fotogrammi). */
 export const FPS = 15;
