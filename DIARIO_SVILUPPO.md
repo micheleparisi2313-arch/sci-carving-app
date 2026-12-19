@@ -318,6 +318,11 @@ Regola d'oro: la correttezza tecnica dello sci viene prima della grafica. Niente
 - **«Dove finiscono i tuoi dati»** (lista legale del 27/11, dalla ricerca qui sotto): in fondo alla pagina, una sezione che si apre con un tocco e spiega in parole semplici cosa succede a video, storico, preferenze, file scaricati, link della sfida, servizi esterni (nessuno; il sito è su GitHub Pages) e referto automatico. Dice chiaramente che non è ancora l'informativa privacy completa. Accessibilità 0 problemi in chiaro, scuro e Sole.
 - Punteggi: L7 143 (141 in un passaggio in modalità Sole, dentro la variazione nota di ±2), IMG_3126 145, IMG_5305 139; nessun errore in console.
 
+### Giro automatico – 19/12/2026 07:52 ora italiana (giro delle 06:52 UTC, senza ricerca: tocca al prossimo giro)
+- **Prima pagina più leggera**: il codice del referto PDF, delle immagini/video da condividere e della conversione dei video iPhone ora si carica solo quando serve (e a pagina ferma, per restare sul telefono senza rete). JavaScript della prima pagina da 350 a 333 KB (da 115 a 109 KB compressi). `scarica` è in src/file.ts; la durata massima di conversione in analyze.ts.
+- Prova senza rete estesa: dopo il primo uso, analisi (145), referto PDF e video analizzato funzionano anche offline (2 passaggi su 3; nel terzo la ricerca dello sciatore al tocco ha superato i 60 s del banco di prova sotto carico, il caso già visto il 18/12).
+- Punteggi invariati: L7 143, IMG_3126 145, IMG_5305 139; nessun errore in console; accessibilità 0 problemi.
+
 ## 4. Ricerche fatte
 
 - 14/12 Carv 25/26: percorso di coaching per "Skills" invece che per sole metriche ([blog Carv](https://getcarv.com/blog/skills-carvs-new-coaching-pathway-2), [novità 25/26](https://getcarv.com/whats-new), [changelog](https://carv.featurebase.app/changelog)). Idea: legare ogni criterio a un esercizio e a un obiettivo della settimana.

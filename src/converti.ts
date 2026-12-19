@@ -6,7 +6,8 @@
 // 2. FFmpeg in WebAssembly: più lento ma legge qualsiasi formato, anche dove il telefono non ha il decoder.
 
 /** Oltre questa durata converto solo l'inizio: l'analisi usa comunque al massimo 25 s dal momento toccato. */
-export const DURATA_MAX_CONVERSIONE_S = 90;
+import { DURATA_MAX_CONVERSIONE_S } from './analyze';
+export { DURATA_MAX_CONVERSIONE_S };
 const LATO_CORTO = 1080;
 const FPS_MAX = 30;
 

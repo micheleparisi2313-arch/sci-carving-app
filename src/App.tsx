@@ -4,13 +4,15 @@ import { Sovrapposizione } from './Sovrapposizione';
 import { sagomaLivello7 } from './riferimento';
 import { prendiVideoCondiviso } from './condiviso';
 import { posaPiuVicina, sagomaNormalizzata } from './sovrapponi';
-import { analizza, Annullata, DURATA_MAX_S, FotogrammiNeri, MSG_NON_TROVATO, trovaSciatore, type Analisi } from './analyze';
-import { convertiVideo, DURATA_MAX_CONVERSIONE_S } from './converti';
+import { analizza, Annullata, DURATA_MAX_CONVERSIONE_S, DURATA_MAX_S, FotogrammiNeri, MSG_NON_TROVATO, trovaSciatore, type Analisi } from './analyze';
 import { fotogrammaNero, loadPose, modelloCaricato, motore } from './pose';
 import { disegnaLinee, disegnaPosa, pannello, posaVicina, type Punto, type Tratti } from './overlay';
 import type { Forma } from './linee';
 import { azioneTasto, apiceVicino } from './tasti';
-import { creaPdf, fotogrammiApice, scarica } from './pdf';
+import { scarica } from './file';
+// PDF, immagini e video da condividere si caricano solo quando servono: la prima pagina resta leggera
+const modPdf = () => import('./pdf');
+const modShare = () => import('./share');
 import type { P2 } from './metrics';
 import { trovaCurve } from './turns';
 import { creaCamera } from './zoom';
@@ -20,7 +22,6 @@ import { ASCOLTI, parla, testoReferto, voceDisponibile, type Ascolto } from './v
 import { riepilogoGiornata, riepilogoStagione } from './stagione';
 import { creaLinkSfida, esitoSfida, leggiSfida, testoSfida } from './sfida';
 import { cancellaDatiLocali, caricaStorico, fileStorico, salvaNelloStorico, salvaStorico, unisciStorico, type VoceStorico } from './storage';
-import { fotogrammaAnnotato, condividi, creaClip, sequenzaCurva } from './share';
 import { Progressi, RiepilogoGiornata, RiepilogoStagione } from './Progressi';
 import { Installa } from './Installa';
 import { Traccia } from './Traccia';
@@ -253,6 +254,7 @@ export default function App() {
     setStatoVideo('converto'); setConversione({ p: 0, metodo: '' });
     const lock = await schermoAcceso();
     try {
+      const { convertiVideo } = await import('./converti');
       const b = await convertiVideo(f, (p, metodo) => setConversione({ p, metodo }));
       if (fileRef.current !== f) return false; // nel frattempo è stato scelto un altro video
       setStatoVideo('carico');
@@ -298,6 +300,7 @@ export default function App() {
     if (!v || !analisi || !referto || scarico.cosa) return;
     v.pause();
     try {
+      const { fotogrammaAnnotato, condividi } = await modShare();
       const f = await fotogrammaAnnotato(v, analisi, { curve: referto.curve, perCurva: referto.perCurva, giudizi: referto.giudizi }, zoom ? camera : null,
         Math.abs(v.currentTime - tratti.current.t) < 0.04 ? tratti.current.linee : []);
       const esito = await condividi(f);
@@ -317,6 +320,7 @@ export default function App() {
       .sort((a, b) => a.d - b.d)[0].j;
     setScarico({ cosa: 'sequenza', p: 0 });
     try {
+      const { sequenzaCurva, condividi } = await modShare();
       const f = await sequenzaCurva(v, analisi, referto.curve[i], i, referto.perCurva[i]);
       v.currentTime = t;
       const esito = await condividi(f);
@@ -370,6 +374,7 @@ export default function App() {
     if (!v || !analisi || !referto || caricoConfronto) return;
     setCaricoConfronto(true);
     try {
+      const { fotogrammiApice } = await modPdf();
       const f = await fotogrammiApice(v, analisi, sel.map((i) => referto.curve[i].apice), 480);
       setFotoConfronto({ chiave: sel.join('-'), img: f.map((x) => x.img) });
     } finally { setCaricoConfronto(false); }
@@ -567,6 +572,7 @@ export default function App() {
     try {
       // un fotogramma all'apice di ogni curva (al massimo 12), con i puntini del tronco
       const curve = referto.curve.slice(0, 12);
+      const { creaPdf, fotogrammiApice } = await modPdf();
       const foto = await fotogrammiApice(v, analisi, curve.map((c) => c.apice));
       // la curva migliore in sequenza (inizio, apice, fine), se ci sono almeno due curve
       let sequenza = null;
@@ -603,6 +609,7 @@ export default function App() {
           return;
         }
       }
+      const { creaClip } = await modShare();
       const f = await creaClip(v, analisi, `Carving Score ${referto.score.punti}`,
         `${referto.score.fascia} · ${giudizio7(referto.score.base)} · ${referto.curve.length} ${referto.curve.length === 1 ? 'curva' : 'curve'}`,
         (p) => setScarico({ cosa: 'video', p }),

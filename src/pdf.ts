@@ -431,9 +431,4 @@ export async function creaPdf(d: DatiReferto, fotogrammi: { img: string; w: numb
 }
 
 /** Scarica un file sul telefono o sul computer (su iPhone apre il foglio di condivisione se serve). */
-export function scarica(file: File) {
-  const a = document.createElement('a');
-  a.href = URL.createObjectURL(file); a.download = file.name;
-  document.body.appendChild(a); a.click(); a.remove();
-  setTimeout(() => URL.revokeObjectURL(a.href), 30_000);
-}
+export { scarica } from './file';
