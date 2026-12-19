@@ -1107,7 +1107,20 @@ export default function App() {
           </a>
         </div>
       </section>
-      <footer className="piede"><img src={LOGO_NERO} alt="" width="28" height="18" /><span>{MAESTRO.nome} · {MAESTRO.tagline}</span><small>L'analisi avviene sul telefono: il video non lascia il tuo dispositivo. Dopo il primo uso funziona anche senza rete.</small></footer>
+      <footer className="piede"><img src={LOGO_NERO} alt="" width="28" height="18" /><span>{MAESTRO.nome} · {MAESTRO.tagline}</span><small>L'analisi avviene sul telefono: il video non lascia il tuo dispositivo. Dopo il primo uso funziona anche senza rete.</small>
+        <details className="dati-info">
+          <summary>Dove finiscono i tuoi dati</summary>
+          <ul>
+            <li><b>Il video</b> si legge e si analizza su questo telefono. Non viene caricato online e l'app non lo conserva: quando chiudi la pagina resta solo il file originale nella tua galleria.</li>
+            <li><b>Sul telefono restano</b> lo storico (data, nome del file, punteggi e focus di ogni analisi), il nome per le sfide e le preferenze (livello, modalità Sole, ascolto, avviso Installa). Li togli con «Cancella i miei dati da questo telefono» in «I tuoi progressi».</li>
+            <li><b>Referto PDF, video analizzato e commento a voce</b> finiscono solo nei file che scarichi o condividi tu.</li>
+            <li><b>Il link della sfida</b> contiene solo il punteggio e il nome che scegli di scrivere.</li>
+            <li><b>Niente account, pubblicità o statistiche</b>: l'app non chiama servizi esterni. Il programma si scarica dal sito (ospitato su GitHub Pages, che come ogni sito riceve l'indirizzo di rete del telefono) e poi resta sul telefono. WhatsApp si apre solo se tocchi il pulsante per scrivere al maestro.</li>
+            <li><b>Il referto è automatico</b>: lo prepara un programma di intelligenza artificiale con i criteri del maestro.</li>
+          </ul>
+          <p>Questa è una spiegazione semplice, non ancora l'informativa privacy completa, che arriverà prima del lancio pubblico.</p>
+        </details>
+      </footer>
     </main>
   );
 }

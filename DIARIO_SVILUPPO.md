@@ -314,6 +314,10 @@ Regola d'oro: la correttezza tecnica dello sci viene prima della grafica. Niente
 - Controlli d'insieme: commento a voce + disegno nello stesso video (IMG_3126, linea a 4 s): MP4 H.264 + audio, 18,6 s (sciata a metà velocità, 3 s di fermo sul disegno, cartolina); analisi senza rete dopo il primo uso: 145, come in linea (le due richieste fallite sono indirizzi temporanei «blob» di video già chiusi, non errori dell'app).
 - Punteggi invariati: L7 143, IMG_3126 145, IMG_5305 139; nessun errore in console; accessibilità 0 problemi.
 
+### Giro automatico – 19/12/2026 05:52 ora italiana (giro delle 04:52 UTC, con ricerca avanzata)
+- **«Dove finiscono i tuoi dati»** (lista legale del 27/11, dalla ricerca qui sotto): in fondo alla pagina, una sezione che si apre con un tocco e spiega in parole semplici cosa succede a video, storico, preferenze, file scaricati, link della sfida, servizi esterni (nessuno; il sito è su GitHub Pages) e referto automatico. Dice chiaramente che non è ancora l'informativa privacy completa. Accessibilità 0 problemi in chiaro, scuro e Sole.
+- Punteggi: L7 143 (141 in un passaggio in modalità Sole, dentro la variazione nota di ±2), IMG_3126 145, IMG_5305 139; nessun errore in console.
+
 ## 4. Ricerche fatte
 
 - 14/12 Carv 25/26: percorso di coaching per "Skills" invece che per sole metriche ([blog Carv](https://getcarv.com/blog/skills-carvs-new-coaching-pathway-2), [novità 25/26](https://getcarv.com/whats-new), [changelog](https://carv.featurebase.app/changelog)). Idea: legare ogni criterio a un esercizio e a un obiettivo della settimana.
@@ -455,6 +459,11 @@ Regola d'oro: la correttezza tecnica dello sci viene prima della grafica. Niente
 - 19/12 01:52 – Carv a inizio stagione e trascrizione della voce:
   - **Carv 26/27** ([Blister, 27/11/2026](https://blisterreview.com/industry-news/blister-x-carv-how-our-review-process-continues-to-evolve)): AI Coach da inizio dicembre, che impara dalla sciata, risponde alle domande e fa un **riassunto del giorno** (come è cambiata la sciata e su cosa lavorare dopo); analisi più fine di curve corte e sciata parallela; 249 $/anno coi sensori negli USA. Dalle note dell'app ([App Store](https://apps.apple.com/us/app/carv-digital-ski-coach/id1238683093)): mappa della giornata col punteggio migliore, modalità indoor, sci col solo telefono, rivedere la giornata. → Fatto il riassunto della giornata con salito/sceso e prossimo focus.
   - **Trascrizione del commento a voce** ([MDN, processLocally](https://developer.mozilla.org/docs/Web/API/SpeechRecognition/processLocally), [W3C TAG, Web Speech sul dispositivo](https://tag-github-bot.w3.org/gh/w3ctag/design-reviews/1038)): la Web Speech API ha ora un'opzione per riconoscere la voce solo sul dispositivo; senza, il browser può mandare l'audio a un server. Il supporto non è uniforme e su iPhone non è garantito. → Non la faccio ora: la regola è che niente esca dal telefono, e un testo sbagliato nel referto sarebbe peggio di nessun testo.
+
+- 19/12 05:52 – Trasparenza sui dati (non è consulenza legale):
+  - **Garante privacy, provvedimento del 23/09/2026** ([doc. web 10303009](https://www.garanteprivacy.it/garante/doc.jsp?ID=10303009)): multa di 1.000 € a una piattaforma che usava un'informativa privacy presa da un modello generico in inglese, senza finalità, basi giuridiche, destinatari e tempi di conservazione. → L'informativa vera di Michele va scritta su misura (titolare, finalità, conservazione, minori), non copiata da un modello.
+  - **localStorage e consenso** ([Kukie, aggiornato a ottobre 2026](https://kukie.io/blog/local-storage-session-storage-cookies-law), che cita le Linee guida EDPB 2/2023 sull'art. 5(3) della direttiva ePrivacy): salvare dati sul telefono richiede consenso salvo che sia strettamente necessario al servizio chiesto dall'utente; le preferenze salvate a lungo sono un caso dubbio. → Lo storico è la funzione che l'allievo usa; per le preferenze (livello, Sole, ascolto) chiedere al consulente se serve un consenso. Non usiamo né tracciamento né statistiche.
+  - → Fatta la spiegazione semplice nell'app; l'informativa completa resta nella lista per il lancio.
 
 ## 5. Domande per Michele
 
