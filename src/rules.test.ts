@@ -414,8 +414,20 @@ describe('la giornata sulla neve', () => {
     const oggi = new Date('2026-12-16T15:00:00');
     const v = (ora: string, score: number, nome = 'x') => ({ data: new Date(`2026-12-16T${ora}`).toISOString(), nome, curve: 6, score, scala: 'carv' as const, punti: [] });
     const g = riepilogoGiornata([v('14:00:00', 138, 'c'), v('10:00:00', 130, 'a'), v('12:00:00', 141, 'b'), { ...v('09:00:00', 150), data: '2026-12-10T09:00:00Z' }], oggi);
-    expect(g).toEqual({ analisi: 3, migliore: 141, prima: 130, ultima: 138, nomeMigliore: 'b' });
+    expect(g).toMatchObject({ analisi: 3, migliore: 141, prima: 130, ultima: 138, nomeMigliore: 'b', su: null, giu: null, prossimo: null });
     expect(riepilogoGiornata([v('10:00:00', 130)], oggi)).toBeNull();
+  });
+  it('dice il criterio salito e quello sceso di più, e su cosa lavorare dopo', async () => {
+    const { riepilogoGiornata } = await import('./stagione');
+    const oggi = new Date('2026-12-16T15:00:00');
+    const v = (ora: string, punti: [string, number][], focus?: string) => ({ data: new Date(`2026-12-16T${ora}`).toISOString(), nome: 'x', curve: 6, score: 140, scala: 'carv' as const, punti: punti.map(([voce, p]) => ({ voce, punti: p })), focus });
+    const g = riepilogoGiornata([
+      v('10:00:00', [['Spalle in bolla', 60], ['Angolazione', 80], ['Sci paralleli', 70]]),
+      v('14:00:00', [['Spalle in bolla', 75], ['Angolazione', 72], ['Sci paralleli', 73]], 'Angolazione'),
+    ], oggi)!;
+    expect(g.su).toEqual({ voce: 'Spalle in bolla', diff: 15 });
+    expect(g.giu).toEqual({ voce: 'Angolazione', diff: -8 });
+    expect(g.prossimo).toBe('Angolazione');
   });
 });
 

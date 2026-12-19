@@ -52,7 +52,18 @@ export function riepilogoStagione(storico: VoceStorico[], oggi = new Date()): St
   };
 }
 
-export type Giornata = { analisi: number; migliore: number; prima: number; ultima: number; nomeMigliore: string };
+export type Variazione = { voce: string; diff: number };
+export type Giornata = {
+  analisi: number; migliore: number; prima: number; ultima: number; nomeMigliore: string;
+  /** Idea dal riassunto del giorno di Carv 26/27 (come è cambiata la sciata e su cosa lavorare): il criterio salito e quello sceso di più
+   *  dalla prima all'ultima discesa di oggi, solo se di almeno SOGLIA_GIORNATA punti. */
+  su: Variazione | null; giu: Variazione | null;
+  /** Il criterio su cui lavorare nella prossima discesa: il focus dell'ultima analisi. */
+  prossimo: string | null;
+};
+
+/** Variazione minima di un criterio, in punti, per dirla nella giornata (sotto è rumore della misura). */
+export const SOGLIA_GIORNATA = 5;
 
 /** La giornata di oggi sulla neve: servono almeno due analisi nello stesso giorno. */
 export function riepilogoGiornata(storico: VoceStorico[], oggi = new Date()): Giornata | null {
@@ -60,7 +71,16 @@ export function riepilogoGiornata(storico: VoceStorico[], oggi = new Date()): Gi
     .sort((a, b) => a.data.localeCompare(b.data));                 // dalla prima della giornata
   if (g.length < 2) return null;
   const m = g.reduce((a, x) => (scoreCarv(x) > scoreCarv(a) ? x : a), g[0]);
-  return { analisi: g.length, migliore: scoreCarv(m), prima: scoreCarv(g[0]), ultima: scoreCarv(g[g.length - 1]), nomeMigliore: m.nome };
+  const primo = g[0], ultimo = g[g.length - 1];
+  const diffs = ultimo.punti
+    .map((u) => ({ voce: u.voce, diff: u.punti - (primo.punti.find((p) => p.voce === u.voce)?.punti ?? NaN) }))
+    .filter((x) => Number.isFinite(x.diff));
+  const su = diffs.reduce<Variazione | null>((a, x) => (x.diff >= SOGLIA_GIORNATA && (!a || x.diff > a.diff) ? x : a), null);
+  const giu = diffs.reduce<Variazione | null>((a, x) => (x.diff <= -SOGLIA_GIORNATA && (!a || x.diff < a.diff) ? x : a), null);
+  return {
+    analisi: g.length, migliore: scoreCarv(m), prima: scoreCarv(primo), ultima: scoreCarv(ultimo), nomeMigliore: m.nome,
+    su, giu, prossimo: ultimo.focus ?? null,
+  };
 }
 
 /** Periodo del grafico dei progressi, come i filtri delle classifiche di Carv. */
