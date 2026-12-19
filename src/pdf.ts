@@ -5,7 +5,7 @@ import type { Analisi } from './analyze';
 import { disegnaPosa, posaVicina } from './overlay';
 import { creaCamera } from './zoom';
 import { MAESTRO, LOGO_BIANCO, FOTO, dataUrl } from './brand';
-import type { Stagione } from './stagione';
+import type { Giornata, Stagione } from './stagione';
 import { riquadro, type Sagoma } from './sovrapponi';
 import { EDGES } from './pose';
 import { FASCE, OBIETTIVI, curveDaConfrontare, differenzeCurve, giudizio7, puntiDiForza, scalaCarv, type Curva, type Esito, type Giudizio } from './rules';
@@ -26,6 +26,8 @@ export type DatiReferto = {
   ritmo: Giudizio | null;
   simm: { destra: number; sinistra: number; esito: Esito } | null;
   stagione?: Stagione | null;
+  /** La giornata di oggi, se ci sono almeno due analisi oggi. */
+  giornata?: Giornata | null;
   /** Criteri cambiati di almeno 3 punti rispetto all'analisi precedente. */
   variazioni?: Record<string, number>;
   /** Sagome all'apice della curva migliore e della peggiore, allineate sul bacino (vedi sovrapponi.ts). */
@@ -348,6 +350,19 @@ export async function creaPdf(d: DatiReferto, fotogrammi: { img: string; w: numb
     });
     y += h + 8;
     testo('Guarda come cambiano spalle, bacino e ginocchia lungo la curva: è la tua curva da ripetere.', 8.5, { color: ROCCIA });
+  }
+
+  // --- la giornata di oggi (dallo storico sul telefono) ---
+  const gg = d.giornata;
+  if (gg) {
+    spazio(40);
+    titolo('La tua giornata');
+    const dg = gg.ultima - gg.prima;
+    testo(`${gg.analisi} discese analizzate oggi, la migliore ${gg.migliore}${gg.nomeMigliore ? ` (${gg.nomeMigliore})` : ''}; dalla prima di oggi ${dg > 0 ? `+${dg}` : dg}.`, 9.5);
+    if (gg.su) testo(`Salito di più: ${gg.su.voce} (+${gg.su.diff}).`, 9.5);
+    if (gg.giu) testo(`Sceso di più: ${gg.giu.voce} (-${Math.abs(gg.giu.diff)}).`, 9.5);
+    if (gg.prossimo) testo(`Nella prossima discesa pensa a: ${gg.prossimo}.`, 9.5, { bold: true });
+    y += 2;
   }
 
   // --- la stagione dell'allievo (dallo storico sul telefono) ---
