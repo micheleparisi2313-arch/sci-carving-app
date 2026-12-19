@@ -323,6 +323,10 @@ Regola d'oro: la correttezza tecnica dello sci viene prima della grafica. Niente
 - Prova senza rete estesa: dopo il primo uso, analisi (145), referto PDF e video analizzato funzionano anche offline (2 passaggi su 3; nel terzo la ricerca dello sciatore al tocco ha superato i 60 s del banco di prova sotto carico, il caso già visto il 18/12).
 - Punteggi invariati: L7 143, IMG_3126 145, IMG_5305 139; nessun errore in console; accessibilità 0 problemi.
 
+### Giro automatico – 19/12/2026 09:52 ora italiana (giro delle 08:52 UTC, con ricerca avanzata)
+- **Richiesta di correzione con il messaggio già scritto**: il pulsante «Correzione video di Michele Parisi» nel referto apre WhatsApp con «Ciao Michele, vorrei una tua correzione video. Analisi del 19 dicembre: Carving Score 145, 4 curve, focus: Posizione di base. Ti mando il referto PDF e il video analizzato.». Solo punteggio, curve e focus; l'allievo lo vede e lo può cambiare prima di inviarlo. Aggiornata anche «Dove finiscono i tuoi dati». 2 nuovi test (70 in tutto).
+- Punteggi invariati: L7 143, IMG_3126 145, IMG_5305 139; nessun errore in console; accessibilità 0 problemi.
+
 ## 4. Ricerche fatte
 
 - 14/12 Carv 25/26: percorso di coaching per "Skills" invece che per sole metriche ([blog Carv](https://getcarv.com/blog/skills-carvs-new-coaching-pathway-2), [novità 25/26](https://getcarv.com/whats-new), [changelog](https://carv.featurebase.app/changelog)). Idea: legare ogni criterio a un esercizio e a un obiettivo della settimana.
@@ -469,6 +473,13 @@ Regola d'oro: la correttezza tecnica dello sci viene prima della grafica. Niente
   - **Garante privacy, provvedimento del 23/09/2026** ([doc. web 10303009](https://www.garanteprivacy.it/garante/doc.jsp?ID=10303009)): multa di 1.000 € a una piattaforma che usava un'informativa privacy presa da un modello generico in inglese, senza finalità, basi giuridiche, destinatari e tempi di conservazione. → L'informativa vera di Michele va scritta su misura (titolare, finalità, conservazione, minori), non copiata da un modello.
   - **localStorage e consenso** ([Kukie, aggiornato a ottobre 2026](https://kukie.io/blog/local-storage-session-storage-cookies-law), che cita le Linee guida EDPB 2/2023 sull'art. 5(3) della direttiva ePrivacy): salvare dati sul telefono richiede consenso salvo che sia strettamente necessario al servizio chiesto dall'utente; le preferenze salvate a lungo sono un caso dubbio. → Lo storico è la funzione che l'allievo usa; per le preferenze (livello, Sole, ascolto) chiedere al consulente se serve un consenso. Non usiamo né tracciamento né statistiche.
   - → Fatta la spiegazione semplice nell'app; l'informativa completa resta nella lista per il lancio.
+
+- 19/12 09:52 – Quanto costano le correzioni video dei maestri (per il futuro livello a pagamento, niente pagamenti nell'app per ora):
+  - **Maestro su Fiverr** ([Scott Bowie](https://fiverr.com/scott_bowie/improve-your-skiing-with-video-feedback)): analisi da video o foto con piano di miglioramento ed esercizi (anche in PDF), consegna in 2 giorni; 25 $ in vetrina, 50 $ negli ordini recensiti; 5,0 su 11 recensioni.
+  - **Maestro CSIA livello 4** ([Altus Mountain Guides, prova pilota](https://altusmountainguides.rezdy.com/426470/ski-video-feedback-pilot?lang=en)): 20 dollari canadesi per un video fino a 5 minuti (posizione ripresa di lato + sciata da davanti e di lato), caricamento dal link della prenotazione.
+  - **Analisi con l'IA nello sci di fondo** ([FF Skis, aggiornata il 14/12/2026](https://ffskis.com/?p=8841)): controllo rapido gratis (voto, un punto forte, un difetto), analisi completa 24 € (punteggio, 6 voti, 12 fotogrammi annotati, esercizi), 5 analisi 89 €; dicono che un allenatore dovrebbe rivedere il referto prima di darlo all'atleta. Richiede l'accesso con Google e il caricamento del video su un server.
+  - **Strumenti per allenatori** ([confronto VisualEyes 2026](https://www.visualeyesapp.com/blog/best-video-analysis-apps-for-coaches), [OnForm in italiano, Kiryoku](https://kiryoku.it/onform-la-nuova-alternativa-a-coachs-eye/)): OnForm e simili restano strumenti generici, non specifici per lo sci.
+  - → Il mercato paga 20-50 per una correzione fatta da una persona e circa 24 € per un'analisi automatica completa. La nostra analisi automatica resta gratis e sul telefono; il valore a pagamento è la correzione di Michele. Fatto il messaggio già scritto per chiederla.
 
 ## 5. Domande per Michele
 
