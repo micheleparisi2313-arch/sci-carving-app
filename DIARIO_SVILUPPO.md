@@ -7,17 +7,18 @@ Regola d'oro: la correttezza tecnica dello sci viene prima della grafica. Niente
 
 ## 1. Stato attuale dell'app
 
-**Funziona (verificato nel cloud con Chromium, 14/12/2026)**
-- Caricamento video, tocco sullo sciatore con conferma (scheletro o "Non lo trovo"), analisi sul telefono con MediaPipe, zoom sullo sciatore.
-- Video HEVC/HDR dell'iPhone: conversione sul telefono (src/converti.ts) se il browser non lo legge.
-- Referto: Carving Score sulla scala Ski:IQ di Carv, 5 criteri del maestro + 3 metriche degli sci, curva per curva, ritmo, simmetria, classifica (5 curve di fila).
-- Download del referto PDF e del video analizzato, ora con il marchio di Michele.
-- Punteggi di riferimento (rigidi): Livello 7 = 143, IMG_3126 (Michele, Carv 156) = 144, IMG_5305 = 132.
+**Funziona (collaudo finale nel cloud con Chromium, 19/12/2026 11:52)**
+- Caricamento video (anche HEVC/HDR dell'iPhone, convertito sul telefono), tocco sullo sciatore con conferma, analisi sul telefono con MediaPipe, zoom sullo sciatore, annulla.
+- Referto: Carving Score sulla scala Ski:IQ di Carv, 5 criteri del maestro + 3 metriche degli sci, curva per curva con fasi, ritmo, simmetria, affidabilità, focus unico con «Guardati quando lo fai bene», confronto tra due curve e con la sagoma del Livello 7 (arco corto e medio), ascolto a voce in tre modi, modalità Sole, tasti rapidi, dichiarazione che il referto è automatico.
+- Download: referto PDF col marchio di Michele (anche sagome, Livello 7, giornata, stagione, sequenza), video analizzato (tagliato sulle curve, con commento a voce facoltativo e fermo di 3 s sui disegni), foto annotata, sequenza della curva.
+- Progressi: storico sul telefono, grafico per periodo, giornata (criterio salito/sceso, prossimo focus), stagione, record, sfida con link, salva/riprendi/cancella i dati, «Dove finiscono i tuoi dati».
+- Funziona senza rete dopo il primo uso (analisi, PDF, video); installabile; su Android riceve video condivisi dalla galleria.
+- Punteggi di riferimento (stabili dal 15/12): Livello 7 = 143 (±2), IMG_3126 (Michele, Carv 156) = 145, IMG_5305 = 139. 70 test automatici, 0 errori in console, accessibilità 0 problemi in chiaro, scuro e Sole.
 
-**Da verificare / non funziona ancora bene**
-- Michele segnalava video fermi, che non si caricano e analisi sbagliate: corretti i casi riprodotti nel cloud (sessione del 14/12). Da confermare su iPhone vero.
-- Velocità: 50-100 s per analizzare 10-20 s di video nel cloud (CPU); su iPhone non misurata.
-- Le misure 3D (spalle alle punte, bacino centrale) dipendono dall'angolo di ripresa.
+**Da verificare su telefono vero (non possibile nel cloud)**
+- iPhone: lettura dei video HEVC, velocità dell'analisi, voce, permesso del microfono e audio nel video col commento.
+- Android: ricezione dei video dalla galleria (condividi → Sci Carving).
+- Nel cloud: 45-100 s per 8-14 s di video (CPU). Le misure 3D (spalle alle punte, bacino) dipendono dall'angolo di ripresa.
 
 ## 2. Backlog (impatto alto e sforzo basso in cima)
 
@@ -326,6 +327,11 @@ Regola d'oro: la correttezza tecnica dello sci viene prima della grafica. Niente
 ### Giro automatico – 19/12/2026 09:52 ora italiana (giro delle 08:52 UTC, con ricerca avanzata)
 - **Richiesta di correzione con il messaggio già scritto**: il pulsante «Correzione video di Michele Parisi» nel referto apre WhatsApp con «Ciao Michele, vorrei una tua correzione video. Analisi del 19 dicembre: Carving Score 145, 4 curve, focus: Posizione di base. Ti mando il referto PDF e il video analizzato.». Solo punteggio, curve e focus; l'allievo lo vede e lo può cambiare prima di inviarlo. Aggiornata anche «Dove finiscono i tuoi dati». 2 nuovi test (70 in tutto).
 - Punteggi invariati: L7 143, IMG_3126 145, IMG_5305 139; nessun errore in console; accessibilità 0 problemi.
+
+### Giro automatico – 19/12/2026 11:52 ora italiana (giro delle 10:52 UTC, ultimo giro: senza ricerca)
+- **Collaudo finale** di tutto quello che è stato aggiunto: 3 video del banco di prova in chiaro, scuro e Sole con accessibilità (0 problemi), referto PDF, link WhatsApp già scritto, Livello 7, «Dove finiscono i tuoi dati», giornata con storico di oggi, video con commento a voce + disegno (18,8 s, H.264 + audio), prova senza rete (analisi 145, PDF e video scaricati). 70 test passati.
+- Aggiornato il punto 1 del diario (stato attuale) per chi riprende il lavoro.
+- Punteggi invariati: L7 143, IMG_3126 145, IMG_5305 139; nessun errore in console.
 
 ## 4. Ricerche fatte
 
