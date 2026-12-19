@@ -416,3 +416,8 @@ html.sole .voto { color: #fff; } /* in modalità Sole i colori dei giudizi sono 
 .con-voce { display: flex; gap: 10px; align-items: flex-start; margin-top: 10px; font-weight: 600; cursor: pointer; }
 .con-voce input { width: 20px; height: 20px; margin-top: 2px; accent-color: var(--abete); flex: none; }
 .con-voce small { display: block; font-weight: 400; color: var(--muted, inherit); margin-top: 2px; }
+/* «Dove finiscono i tuoi dati» nel piè di pagina */
+.dati-info { max-width: 34em; margin-top: 4px; text-align: left; font-size: 13px; color: var(--text); }
+.dati-info summary { text-align: center; cursor: pointer; color: var(--abete); font-weight: 600; text-decoration: underline; text-underline-offset: 3px; padding: 6px 0; }
+.dati-info ul { margin: 8px 0; padding-left: 1.2em; display: grid; gap: 6px; }
+.dati-info p { color: var(--muted); font-size: 12px; }
