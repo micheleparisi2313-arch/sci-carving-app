@@ -88,6 +88,13 @@ export function RiepilogoGiornata({ storico }: { storico: VoceStorico[] }) {
         <p><b className={d >= 3 ? 'su' : d <= -3 ? 'giu' : ''}>{d > 0 ? `+${d}` : d}</b><small>dalla prima di oggi</small></p>
       </div>
       <p className="stagione-riga">{d >= 3 ? 'Stai entrando nella giornata: continua così.' : d <= -3 ? 'Il punteggio è sceso dalla prima discesa di oggi: se senti la stanchezza, fai una pausa.' : 'Giornata costante.'}</p>
+      {(g.su || g.giu) && (
+        <p className="stagione-riga">
+          {g.su && <>Dalla prima discesa è salito di più <b>{g.su.voce}</b> (+{g.su.diff}). </>}
+          {g.giu && <>È sceso di più <b>{g.giu.voce}</b> (−{Math.abs(g.giu.diff)}).</>}
+        </p>
+      )}
+      {g.prossimo && <p className="stagione-riga">Nella prossima discesa pensa a <b>{g.prossimo}</b>.</p>}
     </div>
   );
 }

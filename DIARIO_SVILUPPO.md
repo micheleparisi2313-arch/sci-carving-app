@@ -305,6 +305,10 @@ Regola d'oro: la correttezza tecnica dello sci viene prima della grafica. Niente
 - Prova nel cloud su IMG_3126 con una linea a 4 s: video da 9,0 a 12,7 s, il fermo immagine mostra la linea con il suo angolo (17°).
 - Punteggi invariati: L7 143, IMG_3126 145, IMG_5305 139; nessun errore in console; accessibilità 0 problemi.
 
+### Giro automatico – 19/12/2026 01:52 ora italiana (giro delle 00:52 UTC, con ricerca avanzata)
+- **«La tua giornata» più utile** (dal riassunto del giorno del nuovo AI Coach di Carv, vedi ricerca): oltre a migliore e variazione del punteggio, ora dice quale criterio è salito di più e quale è sceso di più dalla prima all'ultima discesa di oggi (solo se di almeno 5 punti, sotto è rumore della misura) e «Nella prossima discesa pensa a …» con il focus dell'ultima analisi. Prova nel cloud: «salito di più Posizione di base (+14), sceso di più Spalle in bolla (−18)». 1 nuovo test (68 in tutto).
+- Punteggi invariati: L7 143, IMG_3126 145, IMG_5305 139; nessun errore in console; accessibilità 0 problemi.
+
 ## 4. Ricerche fatte
 
 - 14/12 Carv 25/26: percorso di coaching per "Skills" invece che per sole metriche ([blog Carv](https://getcarv.com/blog/skills-carvs-new-coaching-pathway-2), [novità 25/26](https://getcarv.com/whats-new), [changelog](https://carv.featurebase.app/changelog)). Idea: legare ogni criterio a un esercizio e a un obiettivo della settimana.
@@ -442,6 +446,10 @@ Regola d'oro: la correttezza tecnica dello sci viene prima della grafica. Niente
   - **CoachCam** ([App Store](https://apps.apple.com/us/app/id6764468152), versione 1.08): commento vocale con registrazione dello schermo durante la riproduzione, disegni (penna, cerchio, angolo), confronto affiancato; 4,99 $ una volta sola.
   - **Registrazione nel browser** ([MDN, MediaStream Recording](https://developer.mozilla.org/en-US/docs/Web/API/MediaStream_Recording_API), [WebKit, MediaRecorder](https://webkit.org/blog/11353/mediarecorder-api/)): si può aggiungere la traccia del microfono allo stream del canvas e registrare video e voce insieme; Safari registra in MP4. C'è un bug aperto su iOS 26.6 per la rotazione dei video della fotocamera frontale ([WebKit 323550](https://bugs.webkit.org/show_bug.cgi?id=323550)), che non ci tocca perché registriamo il canvas.
   - → Fatto il commento a voce. Possibile in futuro, se Michele lo usa: trascrizione del commento (sul telefono). I disegni nel video sono fatti (23:52).
+
+- 19/12 01:52 – Carv a inizio stagione e trascrizione della voce:
+  - **Carv 26/27** ([Blister, 27/11/2026](https://blisterreview.com/industry-news/blister-x-carv-how-our-review-process-continues-to-evolve)): AI Coach da inizio dicembre, che impara dalla sciata, risponde alle domande e fa un **riassunto del giorno** (come è cambiata la sciata e su cosa lavorare dopo); analisi più fine di curve corte e sciata parallela; 249 $/anno coi sensori negli USA. Dalle note dell'app ([App Store](https://apps.apple.com/us/app/carv-digital-ski-coach/id1238683093)): mappa della giornata col punteggio migliore, modalità indoor, sci col solo telefono, rivedere la giornata. → Fatto il riassunto della giornata con salito/sceso e prossimo focus.
+  - **Trascrizione del commento a voce** ([MDN, processLocally](https://developer.mozilla.org/docs/Web/API/SpeechRecognition/processLocally), [W3C TAG, Web Speech sul dispositivo](https://tag-github-bot.w3.org/gh/w3ctag/design-reviews/1038)): la Web Speech API ha ora un'opzione per riconoscere la voce solo sul dispositivo; senza, il browser può mandare l'audio a un server. Il supporto non è uniforme e su iPhone non è garantito. → Non la faccio ora: la regola è che niente esca dal telefono, e un testo sbagliato nel referto sarebbe peggio di nessun testo.
 
 ## 5. Domande per Michele
 
